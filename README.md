@@ -1,12 +1,14 @@
+# Nature Observations Viewer (iNaturalist & GBIF)
+
 Simple webpage to display iNaturalist or GBIF observations from an user or area, with dynamic query of their API.
 
-Generated with Gemini.
+A single-file, zero-build web application for exploring biodiversity observations from **iNaturalist** and **GBIF**, pairing a responsive observation feed with an interactive **Leaflet** map.
 
 <img width="1649" height="948" alt="image" src="https://github.com/user-attachments/assets/ea8487e7-4090-4bd2-a042-16f941fcd422" />
 
-# Observations Viewer (iNaturalist & GBIF)
+Generated with Gemini.
 
-A single-file, zero-build web application for exploring biodiversity observations from **iNaturalist** and **GBIF**, pairing a responsive observation feed with an interactive **Leaflet** map.
+Available at https://camillemonchicourt.github.io/Nature-Observations-Viewer/nov.html.
 
 ## Features
 
