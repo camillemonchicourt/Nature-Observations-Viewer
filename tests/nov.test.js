@@ -11,7 +11,7 @@ const cut = (from, to) => {
   return html.slice(a, b);
 };
 
-const http = new Function('fetch', `${cut('// Single entry point for API', '// Runs at most')}
+const http = new Function('fetch', `${cut('// API requests with automatic retries', 'const inBatches')}
   return { fetchJson, fetchWithRetry, errorKey };`);
 const reply = (status, body = {}) => ({ status, ok: status < 400, headers: { get: () => null },
   json: async () => body, text: async () => 'detail' });
@@ -66,7 +66,7 @@ test('GBIF pages are newest first, without duplicates', async () => {
 
 test('card renders with its photo controls and credit', () => {
   const state = { cardPhotoIdx: new Map([['1', 1]]), source: 'inat', activeId: null };
-  const photos = cut('// ---------- Photo component', 'const formatHumanDate');
+  const photos = cut('// ---------- Photo Component', 'const formatHumanDate');
   const card = cut('buildCardHtml(obs) {', '\n      };\n\n      // ---------- Localization');
   const build = new Function('state', 'escapeHtml', 't', 'getTaxonLabel', 'formatHumanDate', 'TAXON_ICONS', 'TAXON_COLORS',
     `const ui = {}; ${photos} return ({ ${card.slice(0, card.indexOf('\n        },') + 11)} }).buildCardHtml;`)(
@@ -75,4 +75,26 @@ test('card renders with its photo controls and credit', () => {
   assert.match(out, /b\.jpg/);
   assert.match(out, /2\/2/);
   assert.match(out, /CC BY/);
+});
+
+test('exports CSV and GeoJSON, keeping negative coordinates numeric', () => {
+  const files = [];
+  const state = { source: 'inat', lang: 'fr', totalResults: 1, observations: [{ id: 1, _source: 'inat',
+    _coords: [44.5, -6.1], _user: '=cmd', _taxonGroup: 'Mammalia', iconic_taxon_name: 'Mammalia', taxon: { preferred_common_name: 'Écureuil, roux' }, obscured: true,
+    public_positional_accuracy: 28000, positional_accuracy: 5, _photos: [] }] };
+  const run = new Function('state', 'dom', 't', 'Blob', 'URL', 'document', 'setTimeout',
+    `${cut('const exporter = (() => {', '// ---------- Lightbox')} return exporter;`);
+  const exporter = run(state, { exportLabel: { classList: { add() {}, remove() {} } } }, String,
+    function Blob(parts) { this.text = parts[0]; },
+    { createObjectURL: (b) => { files.push(b.text); return 'u'; }, revokeObjectURL() {} },
+    { createElement: () => ({ click() {}, remove() {} }), body: { appendChild() {}, removeChild() {} } },
+    () => 0);
+  exporter.exportCsv();
+  exporter.exportGeojson();
+  assert.match(files[0], /"Écureuil, roux"/);
+  assert.match(files[0], /'=cmd/);
+  assert.match(files[0], /,-6\.1,/);
+  assert.match(files[0], /,Animalia,Mammals,/);
+  assert.match(files[0], /,28000,Coordinates obscured,/);
+  assert.deepStrictEqual(JSON.parse(files[1]).features[0].geometry.coordinates, [-6.1, 44.5]);
 });
