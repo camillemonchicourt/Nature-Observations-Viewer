@@ -13,6 +13,7 @@
   <!-- Leaflet CSS & JS -->
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+  <!-- Styles: layout, map, tooltips, scrollbars, and loading state -->
   <style>
     body { font-family: 'Inter', sans-serif; }
     .leaflet-popup-content-wrapper { border-radius: 0.75rem; padding: 0; overflow: hidden; }
@@ -31,8 +32,6 @@
       #list-panel::-webkit-scrollbar-thumb { background: #d6d3d1; border-radius: 9999px; }
       #list-panel::-webkit-scrollbar-track { background: transparent; }
     }
-  </style>
-  <style>
     #load-more-btn[aria-busy="true"] { opacity: .75; cursor: progress; }
     #load-more-btn[aria-busy="true"]::before {
       content: ""; display: inline-block; width: 1em; height: 1em; margin-right: .5em; vertical-align: -.15em;
@@ -47,7 +46,7 @@
   <!-- Header -->
   <header class="bg-white border-b border-stone-200 px-4 py-3 sm:px-6 shrink-0 z-30">
     <div class="max-w-[1920px] mx-auto flex flex-col gap-3">
-      <!-- Top row: Title, source switcher, language switcher -->
+      <!-- Top row: title, source switcher, language, share -->
       <div class="flex flex-wrap items-center justify-between gap-3">
         <div class="flex items-center gap-3 min-w-0">
           <div class="w-9 h-9 rounded-xl bg-emerald-600 text-white flex items-center justify-center shrink-0 shadow-sm">
@@ -95,7 +94,7 @@
         </div>
       </div>
 
-      <!-- Search & Filters row -->
+      <!-- Search & filters row -->
       <div class="flex flex-col sm:flex-row sm:items-center gap-2.5 flex-wrap">
         <form id="search-form" class="flex items-center gap-2 flex-1 min-w-[220px] max-w-md">
           <div class="relative flex-1">
@@ -141,22 +140,22 @@
     </div>
   </header>
 
-  <!-- Mobile view toggle -->
+  <!-- Mobile List / Map toggle -->
   <div class="lg:hidden bg-white border-b border-stone-200 px-4 py-2 flex gap-2 shrink-0">
     <button type="button" id="mobile-list-btn" class="flex-1 py-1.5 rounded-lg text-xs font-semibold bg-emerald-600 text-white cursor-pointer">Liste</button>
     <button type="button" id="mobile-map-btn" class="flex-1 py-1.5 rounded-lg text-xs font-semibold bg-stone-100 text-stone-700 cursor-pointer">Carte</button>
   </div>
 
-  <!-- Main Content -->
+  <!-- Main content -->
   <main class="flex-1 flex flex-col lg:flex-row min-h-0 relative">
-    <!-- Left: Observations List -->
+    <!-- Left: Observations list -->
     <section id="list-panel" class="w-full lg:w-[52%] xl:w-[48%] lg:overflow-y-auto p-4 sm:p-5 flex flex-col gap-4 relative">
       <!-- Status / Empty / Error message -->
       <div id="status-box" class="hidden rounded-2xl border border-stone-200 bg-white p-8 text-center text-stone-600 shadow-sm">
         <p id="status-title" class="text-base font-semibold text-stone-800"></p>
         <p id="status-desc" class="text-sm text-stone-500 mt-1"></p>
         <p id="status-detail" class="hidden text-xs text-stone-400 mt-2 break-words"></p>
-        <button id="status-retry" type="button" class="hidden mt-4 px-4 py-2 rounded-xl border border-stone-300 text-sm font-medium text-stone-700 hover:bg-stone-50"></button>
+        <button id="status-retry" type="button" class="hidden mt-4 px-4 py-2 rounded-xl border border-stone-300 text-sm font-medium text-stone-700 hover:bg-stone-50 cursor-pointer"></button>
       </div>
 
       <!-- Cards Grid -->
@@ -169,7 +168,7 @@
         </button>
       </div>
 
-      <!-- Result count, repeated at the end of the list -->
+      <!-- Result count repeated at bottom of list -->
       <p id="stats-bottom" class="text-center text-sm text-stone-600 font-medium"></p>
 
       <!-- Footer -->
@@ -178,7 +177,7 @@
         <span id="footer-right">Cliquez sur une observation pour l'ouvrir complète sur iNaturalist.org.</span>
       </footer>
 
-      <!-- Floating Scroll Top / Bottom Buttons -->
+      <!-- Floating top/bottom list buttons -->
       <div class="fixed bottom-5 right-5 lg:right-auto lg:left-[calc(52%-3.75rem)] xl:left-[calc(48%-3.75rem)] z-30 flex flex-col gap-2">
         <button id="scroll-top-btn" type="button" title="Haut de la liste" aria-label="Haut de la liste"
           class="w-10 h-10 rounded-full bg-white/95 hover:bg-white border border-stone-300 shadow-md flex items-center justify-center text-stone-700 hover:text-emerald-700 transition cursor-pointer">
@@ -195,9 +194,9 @@
       </div>
     </section>
 
-    <!-- Right: Map Panel -->
+    <!-- Right: Map panel -->
     <aside id="map-panel" class="hidden lg:block w-full lg:w-[48%] xl:w-[52%] relative border-l border-stone-200 bg-stone-200">
-      <!-- Address Search (Nominatim) Top Left -->
+      <!-- Address search (Nominatim) top-left -->
       <div class="absolute top-3 left-14 right-3 sm:right-auto sm:w-64 md:w-72 z-20">
         <div class="relative">
           <form id="address-form" class="flex items-center bg-white/95 backdrop-blur-sm border border-stone-200 rounded-xl shadow-sm overflow-hidden">
@@ -214,7 +213,7 @@
         </div>
       </div>
 
-      <!-- Map Controls Top Right -->
+      <!-- Layer controls top-right -->
       <div class="absolute top-14 sm:top-3 right-3 z-20 flex flex-wrap items-center justify-end gap-2">
         <div class="inline-flex bg-white/95 backdrop-blur-sm border border-stone-200 p-1 rounded-xl shadow-sm" role="group" aria-label="Fond de carte">
           <button type="button" data-layer="osm" class="layer-btn px-2.5 py-1 rounded-lg text-xs font-semibold transition bg-emerald-600 text-white cursor-pointer">OSM</button>
@@ -223,7 +222,7 @@
         </div>
       </div>
 
-      <!-- Map tools, placed by Leaflet under the zoom buttons -->
+      <!-- Map tools (placed by Leaflet below zoom controls) -->
       <div id="map-tools" class="hidden leaflet-bar leaflet-control">
         <button id="locate-btn" type="button" title="Ma position GPS" aria-label="Ma position GPS" class="w-[30px] h-[30px] flex items-center justify-center bg-white hover:bg-stone-50 text-stone-700 hover:text-emerald-700 cursor-pointer border-b border-stone-300">
           <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
@@ -235,23 +234,23 @@
         <button id="world-view-btn" type="button" title="Vue monde" aria-label="Vue monde" class="w-[30px] h-[30px] flex items-center justify-center bg-white hover:bg-stone-50 text-stone-700 hover:text-emerald-700 cursor-pointer">
           <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
             <circle cx="12" cy="12" r="9" />
-            <path d="M3 12h18M12 3c2.5 2.5 3.8 5.5 3.8 9S14.5 18.500 12 21c-2.500-2.500-3.8-5.500-3.8-9S9.500 5.5 12 3z" />
+            <path d="M3 12h18M12 3c2.5 2.5 3.8 5.5 3.8 9S14.5 18.5 12 21c-2.5-2.5-3.8-5.5-3.8-9S9.5 5.5 12 3z" />
           </svg>
         </button>
       </div>
 
-      <!-- Map Container -->
+      <!-- Map container -->
       <div id="map" class="w-full h-[70vh] lg:h-full z-10"></div>
 
       <!-- Map message (GPS) -->
       <div id="map-message" role="status" class="hidden absolute top-28 sm:top-16 left-1/2 -translate-x-1/2 z-30 w-max max-w-[90%] bg-white border border-stone-300 rounded-xl shadow-md px-3 py-2 text-xs text-stone-700 text-center"></div>
 
-      <!-- Taxon Color Legend -->
+      <!-- Taxon color legend -->
       <div id="map-legend" class="absolute bottom-4 left-4 z-20 bg-white/95 backdrop-blur-sm border border-stone-200 rounded-xl shadow-sm px-3 py-2 flex flex-wrap items-center gap-x-3 gap-y-1.5 text-[11px] text-stone-700 max-w-[calc(100%-2rem)]"></div>
     </aside>
   </main>
 
-  <!-- Full-size Photo Lightbox Modal -->
+  <!-- Fullscreen photo lightbox -->
   <div id="photo-modal" class="hidden fixed inset-0 z-[1000] bg-black/90 backdrop-blur-sm flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-label="Photo en grand format">
     <button id="photo-modal-close" type="button" aria-label="Fermer" class="absolute top-4 right-4 w-10 h-10 rounded-full bg-white/15 hover:bg-white/30 text-white flex items-center justify-center text-2xl font-bold cursor-pointer transition z-10">×</button>
     <button id="photo-modal-prev" type="button" aria-label="Photo précédente" class="hidden absolute left-3 sm:left-6 top-1/2 -translate-y-1/2 w-10 h-10 sm:w-12 sm:h-12 rounded-full bg-white/15 hover:bg-white/30 text-white flex items-center justify-center text-2xl cursor-pointer transition z-10">‹</button>
@@ -265,16 +264,15 @@
     <button id="photo-modal-next" type="button" aria-label="Photo suivante" class="hidden absolute right-3 sm:right-6 top-1/2 -translate-y-1/2 w-10 h-10 sm:w-12 sm:h-12 rounded-full bg-white/15 hover:bg-white/30 text-white flex items-center justify-center text-2xl cursor-pointer transition z-10">›</button>
   </div>
 
-  <!-- Instant Taxon Tooltip -->
+  <!-- Instant taxon tooltip -->
   <div id="taxon-tooltip" class="hidden px-2.5 py-1 rounded-lg bg-stone-900/95 text-white text-[11px] font-semibold shadow-lg whitespace-nowrap"></div>
 
   <script>
     (() => {
       'use strict';
 
-      // Sections: i18n · config and helpers · state · photo component · DOM · URL state · map
-      // · normalizers · API connectors (same contract: fetchBatch({ reset, signal }) returns
-      // { results, total, hasMore }) · UI · localisation · fetch runner · lightbox · events · boot
+      // Sections: i18n · config & helpers · TTL cache · state · photo component · DOM · URL state · map
+      // · normalizers · API connectors · UI · localization · fetch runner · lightbox · events · boot
 
       // ---------- i18n Dictionary ----------
       const I18N = {
@@ -288,6 +286,7 @@
           worldView: 'Vue monde',
           shareLink: 'Partager',
           linkCopied: 'Lien copié !',
+          linkCopyFailed: 'Échec de copie',
           filterAll: 'Toutes',
           filterResearch: 'Validées',
           filterUnvalidated: 'Non validées',
@@ -346,6 +345,7 @@
           worldView: 'World view',
           shareLink: 'Share',
           linkCopied: 'Link copied!',
+          linkCopyFailed: 'Copy failed',
           filterAll: 'All',
           filterResearch: 'Research grade',
           filterUnvalidated: 'Needs ID',
@@ -404,6 +404,7 @@
           worldView: 'Vista mundial',
           shareLink: 'Compartir',
           linkCopied: '¡Enlace copiado!',
+          linkCopyFailed: 'Error al copiar',
           filterAll: 'Todas',
           filterResearch: 'Validadas',
           filterUnvalidated: 'Por confirmar',
@@ -462,6 +463,7 @@
           worldView: 'Weltansicht',
           shareLink: 'Teilen',
           linkCopied: 'Link kopiert!',
+          linkCopyFailed: 'Kopieren fehlgeschlagen',
           filterAll: 'Alle',
           filterResearch: 'Bestätigt',
           filterUnvalidated: 'Zu prüfen',
@@ -520,6 +522,7 @@
           worldView: 'Vista mondiale',
           shareLink: 'Condividi',
           linkCopied: 'Link copiato!',
+          linkCopyFailed: 'Copia non riuscita',
           filterAll: 'Tutte',
           filterResearch: 'Validate',
           filterUnvalidated: 'Da confermare',
@@ -549,7 +552,7 @@
           taxonAll: 'Tutti i gruppi',
           taxonAves: 'Uccelli',
           taxonMammalia: 'Mammiferi',
-          taxonHerps: 'Rettili e anfibi',
+          taxonHerps: 'Reptili e anfibi',
           taxonActinopterygii: 'Pesci',
           taxonInsecta: 'Insetti',
           taxonArachnida: 'Ragni e aracnidi',
@@ -570,7 +573,7 @@
         }
       };
 
-      // Single source of truth for taxonomic groups: menu, legend, markers and API queries
+      // Single source of truth for taxonomic groups
       const GROUPS = {
         Aves: { icon: '🐦', color: '#0066ff', gbif: [212] },
         Mammalia: { icon: '🦊', color: '#b45309', gbif: [359] },
@@ -590,13 +593,29 @@
       const TAXON_ICONS = byGroup(ALL_BADGES, 'icon');
       const GBIF_TAXON_KEYS = byGroup(GROUPS, 'gbif');
 
-      // Names resolved at runtime with the GBIF species/match API (no class for ray-finned fishes)
       const GBIF_FISH_ORDERS = ['Perciformes', 'Cypriniformes', 'Salmoniformes', 'Gadiformes', 'Pleuronectiformes', 'Scorpaeniformes', 'Syngnathiformes', 'Anguilliformes', 'Tetraodontiformes', 'Clupeiformes', 'Siluriformes', 'Characiformes', 'Cichliformes', 'Gobiiformes', 'Blenniiformes', 'Mugiliformes', 'Esociformes', 'Acipenseriformes', 'Beloniformes', 'Carangiformes', 'Acanthuriformes', 'Spariformes', 'Labriformes', 'Scombriformes', 'Lophiiformes', 'Atheriniformes', 'Cyprinodontiformes', 'Gasterosteiformes', 'Beryciformes', 'Zeiformes', 'Myctophiformes', 'Osmeriformes', 'Aulopiformes', 'Ophidiiformes', 'Gobiesociformes'];
       const GBIF_EXTRA_NAMES = {
         Actinopterygii: ['Elasmobranchii', 'Holocephali', 'Petromyzonti', 'Myxini', ...GBIF_FISH_ORDERS],
       };
 
-      // Badge and colour of each observation
+      // GBIF cache lifetimes (TTL)
+      const CACHE_TTL_FOUND_MS = 24 * 60 * 60 * 1000; // 24h for resolved values
+      const CACHE_TTL_MISS_MS = 15 * 60 * 1000;       // 15 min for misses / transient errors
+
+      const getCached = (cache, key) => {
+        const entry = cache.get(key);
+        if (!entry) return { hit: false, value: undefined };
+        if (Date.now() > entry.expiresAt) {
+          cache.delete(key);
+          return { hit: false, value: undefined };
+        }
+        return { hit: true, value: entry.value };
+      };
+
+      const setCached = (cache, key, value, ttlMs) => {
+        cache.set(key, { value, expiresAt: Date.now() + ttlMs });
+      };
+
       const mapGbifTaxonGroup = (occ) => {
         const hit = Object.entries(GBIF_TAXON_KEYS).find(([, keys]) =>
           keys.some((k) => [occ.kingdomKey, occ.phylumKey, occ.classKey].includes(k)));
@@ -623,7 +642,8 @@
       const state = {
         source: 'inat',
         lang: detectLang(),
-        user: DEFAULT_USER,
+        user: '',
+        userCleared: false,
         taxonGroup: '',
         filter: 'all',
         useBounds: false,
@@ -655,7 +675,7 @@
         return typeof val === 'function' ? val(...args) : val;
       };
 
-      // Single entry point for API requests: retries on rate limit or temporary outage
+      // API requests with automatic retries on rate limiting or temporary unavailability
       const RETRY_STATUS = [429, 502, 503, 504];
       const wait = (ms, signal) => new Promise((resolve, reject) => {
         signal?.throwIfAborted();
@@ -684,50 +704,68 @@
         if (!res.ok) throw httpError(res.status, (await res.text().catch(() => '')).slice(0, 200));
         return res.json();
       };
-      // Fills a cache for the missing keys (failures are ignored and retried later)
-      const fillCache = async (keys, { has, load, max }) => {
-        const missing = [...new Set(keys.filter(Boolean))].filter((k) => !has(k)).slice(0, max);
-        await inBatches(missing, 6, load);
-      };
-      // Adds vernacular names (current language) and dataset titles to GBIF results
-      const LANG_CODES = { fr: ['fra', 'fr'], en: ['eng', 'en'], es: ['spa', 'es'], de: ['deu', 'ger', 'de'], it: ['ita', 'it'] };
-      const enrichGbif = async (results, signal) => {
-        const lang = state.lang;
-        const nameKey = (k) => `${k}:${lang}`;
-        await fillCache(results.filter((r) => !r.vernacularName).map((r) => r._taxonKey && String(r._taxonKey)), {
-          max: 40,
-          has: (k) => state.gbifVernacularCache.has(nameKey(k)),
-          load: async (k) => {
-            const data = await fetchJson(`https://api.gbif.org/v1/species/${encodeURIComponent(k)}/vernacularNames?limit=100`, signal);
-            const found = (LANG_CODES[lang] || [lang])
-              .map((code) => (data.results || []).find((i) => (i.language || '').toLowerCase() === code && i.vernacularName))
-              .find(Boolean);
-            state.gbifVernacularCache.set(nameKey(k), found?.vernacularName || '');
-          },
-        });
-        await fillCache(results.map((r) => r._datasetKey), {
-          max: 30,
-          has: (k) => state.gbifDatasetCache.has(k),
-          load: async (k) => {
-            const data = await fetchJson(`https://api.gbif.org/v1/dataset/${encodeURIComponent(k)}`, signal);
-            if (data.title) state.gbifDatasetCache.set(k, data.title);
-          },
-        });
-        results.forEach((r) => {
-          const name = !r.vernacularName && r._taxonKey && state.gbifVernacularCache.get(nameKey(r._taxonKey));
-          if (name) {
-            r._title = name;
-            r._sci = r.scientificName && r.scientificName !== name ? r.scientificName : '';
-          }
-          if (!r._dataset && r._datasetKey) r._dataset = state.gbifDatasetCache.get(r._datasetKey) || r._dataset;
-        });
-      };
 
-      // Runs at most `size` requests at a time
       const inBatches = async (items, size, task) => {
         for (let i = 0; i < items.length; i += size) {
           await Promise.allSettled(items.slice(i, i + size).map(task));
         }
+      };
+
+      const fillCache = async (keys, { has, load, max }) => {
+        const missing = [...new Set(keys.filter(Boolean))].filter((k) => !has(k)).slice(0, max);
+        await inBatches(missing, 6, load);
+      };
+
+      // GBIF enrichment (vernacular names and dataset titles) with TTL cache
+      const LANG_CODES = { fr: ['fra', 'fr'], en: ['eng', 'en'], es: ['spa', 'es'], de: ['deu', 'ger', 'de'], it: ['ita', 'it'] };
+      const enrichGbif = async (results, signal) => {
+        const lang = state.lang;
+        const nameKey = (k) => `${k}:${lang}`;
+
+        await fillCache(results.filter((r) => !r.vernacularName).map((r) => r._taxonKey && String(r._taxonKey)), {
+          max: 40,
+          has: (k) => getCached(state.gbifVernacularCache, nameKey(k)).hit,
+          load: async (k) => {
+            try {
+              const data = await fetchJson(`https://api.gbif.org/v1/species/${encodeURIComponent(k)}/vernacularNames?limit=100`, signal);
+              const found = (LANG_CODES[lang] || [lang])
+                .map((code) => (data.results || []).find((i) => (i.language || '').toLowerCase() === code && i.vernacularName))
+                .find(Boolean);
+              const val = found?.vernacularName || '';
+              setCached(state.gbifVernacularCache, nameKey(k), val, val ? CACHE_TTL_FOUND_MS : CACHE_TTL_MISS_MS);
+            } catch (err) {
+              if (err.name === 'AbortError') throw err;
+              setCached(state.gbifVernacularCache, nameKey(k), '', CACHE_TTL_MISS_MS);
+            }
+          },
+        });
+
+        await fillCache(results.map((r) => r._datasetKey), {
+          max: 30,
+          has: (k) => getCached(state.gbifDatasetCache, k).hit,
+          load: async (k) => {
+            try {
+              const data = await fetchJson(`https://api.gbif.org/v1/dataset/${encodeURIComponent(k)}`, signal);
+              const title = data.title || '';
+              setCached(state.gbifDatasetCache, k, title, title ? CACHE_TTL_FOUND_MS : CACHE_TTL_MISS_MS);
+            } catch (err) {
+              if (err.name === 'AbortError') throw err;
+              setCached(state.gbifDatasetCache, k, '', CACHE_TTL_MISS_MS);
+            }
+          },
+        });
+
+        results.forEach((r) => {
+          const cachedName = !r.vernacularName && r._taxonKey ? getCached(state.gbifVernacularCache, nameKey(r._taxonKey)).value : '';
+          if (cachedName) {
+            r._title = cachedName;
+            r._sci = r.scientificName && r.scientificName !== cachedName ? r.scientificName : '';
+          }
+          if (!r._dataset && r._datasetKey) {
+            const cachedDs = getCached(state.gbifDatasetCache, r._datasetKey).value;
+            if (cachedDs) r._dataset = cachedDs;
+          }
+        });
       };
 
       const escapeHtml = (str) => String(str ?? '').replace(/[&<>"']/g, (c) => ({
@@ -750,14 +788,13 @@
         return { obs, nextIdx, len };
       };
 
-      // ---------- Photo component (cards, popups, lightbox) ----------
+      // ---------- Photo Component (cards, popups, lightbox) ----------
       const photoView = (obs) => {
         const photos = obs._photos || [];
         const count = photos.length;
         const index = count ? (((state.cardPhotoIdx.get(String(obs.id)) || 0) % count) + count) % count : 0;
         return { count, index, thumb: photos[index]?.thumb || obs._thumb || '', credit: photos[index]?.credit || '' };
       };
-      // prefix: 'photo' on cards, 'popup' in map popups (used by the click handlers)
       const photoControlsHtml = (obsId, { count, index }, prefix, small = false) => {
         if (count <= 1) return '';
         const size = small ? 'w-6 h-6 text-sm' : 'w-7 h-7 text-base';
@@ -833,7 +870,6 @@
         photoModalCounter: document.getElementById('photo-modal-counter'),
         taxonTooltip: document.getElementById('taxon-tooltip'),
       };
-      // Labels are filled in by applyLanguage()
       dom.taxonSelect.append(...GROUP_IDS.map((id) => new Option(id, id)));
 
       const syncSourceAndFilterUI = () => {
@@ -856,9 +892,11 @@
       const urlState = (() => {
         const readInitial = () => {
           const params = new URLSearchParams(window.location.search);
+          const hasAnyParam = Array.from(params.keys()).length > 0;
           const src = params.get('source');
           const lang = params.get('lang');
-          const user = params.get('user');
+          const hasObserverParam = params.has('observer') || params.has('user');
+          const observer = params.has('observer') ? params.get('observer') : params.get('user');
           const taxon = params.get('taxon');
           const filter = params.get('filter');
           const layer = params.get('layer');
@@ -873,13 +911,27 @@
 
           if (src === 'inat' || src === 'gbif') state.source = src;
           if (lang && I18N[lang]) state.lang = lang;
-          if (params.has('user')) state.user = (user || '').trim();
+          if (hasObserverParam) {
+            state.user = (observer || '').trim();
+            state.userCleared = state.user === '';
+          } else if (!hasAnyParam) {
+            state.user = DEFAULT_USER;
+            state.userCleared = false;
+          } else {
+            state.user = '';
+            state.userCleared = true;
+          }
           if (taxon !== null) {
             const legacy = { Trees: 'Plantae', Flowers: 'Plantae', Algae: 'Plantae', SmallLand: 'Arachnida', MarineInverts: 'Mollusca' };
             const group = legacy[taxon] || taxon;
             state.taxonGroup = Object.prototype.hasOwnProperty.call(GBIF_TAXON_KEYS, group) ? group : '';
           }
-          if (filter && ['all', 'research', 'unvalidated'].includes(filter)) state.filter = filter;
+          // Symmetry with syncToUrl: validation filter only applies to iNaturalist
+          if (state.source === 'inat' && filter && ['all', 'research', 'unvalidated'].includes(filter)) {
+            state.filter = filter;
+          } else if (state.source === 'gbif') {
+            state.filter = 'all';
+          }
 
           const hasBounds = [swlat, swlng, nelat, nelng].every((n) => Number.isFinite(n));
           if (hasBounds) {
@@ -902,7 +954,7 @@
             const params = new URLSearchParams();
             params.set('source', state.source);
             params.set('lang', state.lang);
-            if (state.user) params.set('user', state.user);
+            if (state.user) params.set('observer', state.user);
             if (state.taxonGroup) params.set('taxon', state.taxonGroup);
             if (state.source === 'inat' && state.filter !== 'all') params.set('filter', state.filter);
             if (activeLayerKey && activeLayerKey !== 'osm') params.set('layer', activeLayerKey);
@@ -926,11 +978,40 @@
             const nextUrl = `${window.location.pathname}?${params.toString()}`;
             window.history.replaceState(null, '', nextUrl);
           } catch {
-            // Ignore history API restrictions
+            // Ignore History API restrictions
           }
         };
 
-        return { readInitial, syncToUrl };
+        const buildShareUrl = (activeLayerKey = 'osm') => {
+          const params = new URLSearchParams();
+          params.set('source', state.source);
+          params.set('lang', state.lang);
+          const currentUser = (dom.userInput?.value ?? state.user ?? '').trim();
+          if (currentUser) params.set('observer', currentUser);
+          if (state.taxonGroup) params.set('taxon', state.taxonGroup);
+          if (state.source === 'inat' && state.filter !== 'all') params.set('filter', state.filter);
+          if (activeLayerKey && activeLayerKey !== 'osm') params.set('layer', activeLayerKey);
+
+          if (state.useBounds && state.bounds) {
+            params.set('area', '1');
+            params.set('swlat', String(state.bounds.swlat));
+            params.set('swlng', String(state.bounds.swlng));
+            params.set('nelat', String(state.bounds.nelat));
+            params.set('nelng', String(state.bounds.nelng));
+          } else if (mapCtrl?.map) {
+            const c = mapCtrl.map.getCenter();
+            const z = mapCtrl.map.getZoom();
+            if (Number.isFinite(c.lat) && Number.isFinite(c.lng) && Number.isFinite(z)) {
+              params.set('lat', c.lat.toFixed(5));
+              params.set('lng', c.lng.toFixed(5));
+              params.set('zoom', String(z));
+            }
+          }
+
+          return `${window.location.origin}${window.location.pathname}?${params.toString()}`;
+        };
+
+        return { readInitial, syncToUrl, buildShareUrl };
       })();
 
       // ---------- Map Controller ----------
@@ -1036,12 +1117,12 @@
             const url = escapeHtml(obs._url);
             const icon = escapeHtml(TAXON_ICONS[grp] || TAXON_ICONS.default);
             const groupLabel = escapeHtml(getTaxonLabel(grp));
-            // Popup content is built only when the popup opens
+            // Lazy popups: HTML is built on open
             marker.bindPopup(() => {
               const view = photoView(obs);
               const photoHtml = view.thumb
                 ? `<div class="relative bg-stone-100">
-                  <img data-photo-img src="${escapeHtml(view.thumb)}" alt="${title}" data-popup-open-photo="${escapeHtml(String(obs.id))}" class="w-full h-48 object-cover block cursor-zoom-in" onerror="this.style.display='none'" />
+                  <img data-photo-img src="${escapeHtml(view.thumb)}" alt="${title}" data-popup-open-photo="${escapeHtml(String(obs.id))}" class="w-full h-48 object-cover block cursor-zoom-in" />
                   ${photoControlsHtml(obs.id, view, 'popup', true)}
                 </div>`
                 : '';
@@ -1065,6 +1146,11 @@
               const el = ev.popup?.getElement();
               if (!el || el.dataset.carouselBound) return;
               el.dataset.carouselBound = '1';
+              // Cleanly hide broken popup image without inline handler
+              const popupImg = el.querySelector('[data-photo-img]');
+              if (popupImg) {
+                popupImg.addEventListener('error', () => { popupImg.style.display = 'none'; }, { once: true });
+              }
               el.addEventListener('click', (clickEv) => {
                 const photoEl = clickEv.target.closest('[data-popup-open-photo]');
                 if (photoEl) {
@@ -1080,13 +1166,18 @@
                 clickEv.stopPropagation();
                 const isPrev = navBtn.hasAttribute('data-popup-prev');
                 const id = String(navBtn.dataset.popupPrev || navBtn.dataset.popupNext);
-                const { obs: targetObs, nextIdx, len } = cycleCardPhoto(id, isPrev ? -1 : 1);
+                const { obs: targetObs, len } = cycleCardPhoto(id, isPrev ? -1 : 1);
                 if (!targetObs || len <= 1) return;
                 const view = photoView(targetObs);
                 const img = el.querySelector('[data-photo-img]');
-                if (img && view.thumb) img.src = view.thumb;
-                el.querySelector('[data-photo-counter]').textContent = `${view.index + 1}/${view.count}`;
-                el.querySelector('[data-photo-credit]').textContent = view.credit;
+                if (img && view.thumb) {
+                  img.style.display = '';
+                  img.src = view.thumb;
+                }
+                const counterEl = el.querySelector('[data-photo-counter]');
+                if (counterEl) counterEl.textContent = `${view.index + 1}/${view.count}`;
+                const creditEl = el.querySelector('[data-photo-credit]');
+                if (creditEl) creditEl.textContent = view.credit;
                 rerenderCard(targetObs);
                 state.photoIndex.set(id, targetObs);
               });
@@ -1122,9 +1213,7 @@
           const marker = markers.get(String(obs.id));
 
           map.once('moveend', () => {
-            if (marker) {
-              marker.openPopup();
-            }
+            if (marker) marker.openPopup();
           });
 
           if (map.getZoom() === targetZoom && map.getCenter().equals(L.latLng(obs._coords), 1e-4)) {
@@ -1193,11 +1282,11 @@
             return { thumb, full: url, credit };
           });
         const taxonKey = occ.taxonKey || occ.speciesKey || occ.acceptedTaxonKey || '';
-        const cachedVernacular = taxonKey ? state.gbifVernacularCache.get(`${taxonKey}:${state.lang}`) : '';
+        const cachedVernacular = taxonKey ? getCached(state.gbifVernacularCache, `${taxonKey}:${state.lang}`).value : '';
         const title = occ.vernacularName || cachedVernacular || occ.species || occ.scientificName || `#${occ.key}`;
         const sci = occ.scientificName && occ.scientificName !== title ? occ.scientificName : '';
         const datasetKey = occ.datasetKey || '';
-        const cachedDataset = datasetKey ? state.gbifDatasetCache.get(datasetKey) : '';
+        const cachedDataset = datasetKey ? getCached(state.gbifDatasetCache, datasetKey).value : '';
         return {
           ...occ,
           id: occ.key,
@@ -1251,23 +1340,26 @@
               p.set('swlng', state.bounds.swlng.toFixed(5));
             }
 
-            let res;
+            // Clean v2 -> v1 fallback: only update state.apiVersion after JSON success,
+            // and return directly on 422 without redundant retry or v1 fallback.
+            let data;
             try {
-              state.apiVersion = 'v2';
               const v2Params = new URLSearchParams(p);
               v2Params.set('fields', '(id:!t,uri:!t,observed_on:!t,observed_on_string:!t,quality_grade:!t,species_guess:!t,iconic_taxon_name:!t,geojson:!t,photos:(url:!t,attribution:!t,license_code:!t),taxon:(ancestor_ids:!t,name:!t,preferred_common_name:!t,iconic_taxon_name:!t),user:(login:!t))');
-              res = await fetchWithRetry(`https://api.inaturalist.org/v2/observations?${v2Params}`, { signal });
+              const res = await fetchWithRetry(`https://api.inaturalist.org/v2/observations?${v2Params}`, { signal });
               if (res.status === 422) return { results: [], total: 0, hasMore: false };
               if (!res.ok) throw httpError(res.status);
+              data = await res.json();
+              state.apiVersion = 'v2';
             } catch (err) {
               if (err.name === 'AbortError') throw err;
-              state.apiVersion = 'v1';
-              res = await fetchWithRetry(`https://api.inaturalist.org/v1/observations?${p}`, { signal });
+              const res = await fetchWithRetry(`https://api.inaturalist.org/v1/observations?${p}`, { signal });
               if (res.status === 422) return { results: [], total: 0, hasMore: false };
               if (!res.ok) throw httpError(res.status);
+              data = await res.json();
+              state.apiVersion = 'v1';
             }
 
-            const data = await res.json();
             signal.throwIfAborted();
             state.inatPage = page;
             const rawResults = data.results || [];
@@ -1289,7 +1381,7 @@
               const names = GBIF_EXTRA_NAMES[state.taxonGroup] || [];
               const matched = await Promise.all(names.map(async (name) => {
                 if (!state.gbifNameKeys.has(name)) {
-                  const m = await fetchJson(`https://api.gbif.org/v1/species/match?kingdom=Animalia&name=${name}`, signal);
+                  const m = await fetchJson(`https://api.gbif.org/v1/species/match?kingdom=Animalia&name=${encodeURIComponent(name)}`, signal);
                   state.gbifNameKeys.set(name, m.matchType === 'EXACT' ? m.usageKey : null);
                 }
                 return state.gbifNameKeys.get(name);
@@ -1301,7 +1393,6 @@
               const ring = (w, e) => `POLYGON((${w} ${swlat},${e} ${swlat},${e} ${nelat},${w} ${nelat},${w} ${swlat}))`;
               const spans = swlng <= nelng ? [[swlng, nelng]] : [[swlng, 180], [-180, nelng]];
               spans.forEach(([w, e]) => {
-                // Keep each polygon narrower than a hemisphere
                 const parts = Math.max(1, Math.ceil((e - w) / 170));
                 const step = (e - w) / parts;
                 for (let k = 0; k < parts && step > 0; k += 1) {
@@ -1316,7 +1407,6 @@
               return fetchJson(`https://api.gbif.org/v1/occurrence/search?${p}`, signal);
             };
             const newestFirst = (a, b) => (b.eventDate || '').localeCompare(a.eventDate || '');
-            // Splits a query into date slices, most recent first
             const slicesBy = async (field, params) => {
               const d = await search({ ...params, limit: 0, facet: field, facetLimit: 500 });
               return (d.facets?.[0]?.counts || [])
@@ -1330,7 +1420,6 @@
               const slices = total <= GBIF_SORT_LIMIT ? [{ params: {}, n: total }] : await slicesBy('year', {});
               cur = { total, slices, buffer: [], offset: 0 };
             }
-            // Work on a copy so that a failed request can be retried
             const next = { ...cur, slices: [...cur.slices], buffer: [...cur.buffer] };
             while (next.buffer.length < state.pageSize && next.slices.length) {
               const slice = next.slices[0];
@@ -1346,7 +1435,6 @@
               } else if (slice.params.year && !slice.params.month) {
                 next.slices.splice(0, 1, ...(await slicesBy('month', slice.params)));
               } else {
-                // Very dense month: paged as returned by GBIF
                 const d = await search({ ...slice.params, limit: 300, offset: next.offset });
                 const rows = d.results || [];
                 next.buffer.push(...rows.sort(newestFirst));
@@ -1358,7 +1446,6 @@
               }
             }
             const results = next.buffer.splice(0, state.pageSize).map(normalizeGbifOcc);
-
             await enrichGbif(results, signal);
 
             signal.throwIfAborted();
@@ -1394,14 +1481,16 @@
         buildCardHtml(obs) {
           const grp = obs._taxonGroup || 'default';
           const icon = TAXON_ICONS[grp] || TAXON_ICONS.default;
+          const safeIcon = escapeHtml(icon);
           const groupLabel = getTaxonLabel(grp);
           const isActive = state.activeId === String(obs.id);
           const view = photoView(obs);
           const activePhoto = view.thumb;
 
+          // No inline onerror innerHTML: handled by capturing error delegate on dom.obsGrid
           const photoHtml = activePhoto
-            ? `<img src="${escapeHtml(activePhoto)}" alt="${escapeHtml(obs._title)}" loading="lazy" class="w-full h-56 sm:h-60 object-cover cursor-zoom-in" data-open-photo="${escapeHtml(String(obs.id))}" onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'w-full h-56 sm:h-60 bg-stone-100 flex flex-col items-center justify-center text-stone-400 text-sm gap-1',innerHTML:'<span class=text-2xl>${icon}</span><span>${escapeHtml(t('noPhoto'))}</span>'}))" />`
-            : `<div class="w-full h-56 sm:h-60 bg-stone-100 flex flex-col items-center justify-center text-stone-400 text-sm gap-1"><span class="text-2xl">${icon}</span><span>${escapeHtml(t('noPhoto'))}</span></div>`;
+            ? `<img src="${escapeHtml(activePhoto)}" alt="${escapeHtml(obs._title)}" loading="lazy" class="w-full h-56 sm:h-60 object-cover cursor-zoom-in" data-open-photo="${escapeHtml(String(obs.id))}" data-fallback-icon="${safeIcon}" />`
+            : `<div class="w-full h-56 sm:h-60 bg-stone-100 flex flex-col items-center justify-center text-stone-400 text-sm gap-1"><span class="text-2xl">${safeIcon}</span><span>${escapeHtml(t('noPhoto'))}</span></div>`;
 
           const badge = state.source === 'inat'
             ? (obs._quality === 'research'
@@ -1423,7 +1512,7 @@
               <div class="p-3.5 flex-1 flex flex-col gap-1.5">
                 <div class="flex items-start justify-between gap-2">
                   <div class="flex items-center gap-1.5 min-w-0">
-                    <span class="text-base leading-none shrink-0 cursor-help" data-taxon-tooltip="${escapeHtml(groupLabel)}" aria-label="${escapeHtml(groupLabel)}">${icon}</span>
+                    <span class="text-base leading-none shrink-0 cursor-help" data-taxon-tooltip="${escapeHtml(groupLabel)}" aria-label="${escapeHtml(groupLabel)}">${safeIcon}</span>
                     <span class="text-left text-base font-semibold text-stone-900 hover:text-emerald-700 line-clamp-1">${escapeHtml(obs._title)}</span>
                   </div>
                   ${badge}
@@ -1684,6 +1773,7 @@
       dom.clearUserBtn.addEventListener('click', () => {
         dom.userInput.value = '';
         state.user = '';
+        state.userCleared = true;
         syncClearUserBtn();
         const hasBounds = Boolean(mapCtrl.captureCurrentBounds());
         urlState.syncToUrl(mapCtrl.getActiveLayerKey());
@@ -1692,6 +1782,7 @@
       dom.searchForm.addEventListener('submit', (e) => {
         e.preventDefault();
         state.user = dom.userInput.value.trim();
+        state.userCleared = state.user === '';
         state.useBounds = false;
         state.bounds = null;
         urlState.syncToUrl(mapCtrl.getActiveLayerKey());
@@ -1727,30 +1818,40 @@
         loadObservations({ reset: true, fitMap: false });
       });
 
-      // Share current URL
-      dom.shareUrlBtn.addEventListener('click', () => {
-        urlState.syncToUrl(mapCtrl.getActiveLayerKey());
-        const href = window.location.href;
+      // Resilient URL sharing with localized success / failure feedback
+      let shareTimer;
+      dom.shareUrlBtn.addEventListener('click', async () => {
+        const activeLayer = mapCtrl.getActiveLayerKey();
+        urlState.syncToUrl(activeLayer);
+        const href = urlState.buildShareUrl(activeLayer);
         let copied = false;
         try {
-          const ta = document.createElement('textarea');
-          ta.value = href;
-          ta.style.position = 'fixed';
-          ta.style.opacity = '0';
-          document.body.appendChild(ta);
-          ta.select();
-          copied = document.execCommand('copy');
-          document.body.removeChild(ta);
+          if (navigator.clipboard?.writeText) {
+            await navigator.clipboard.writeText(href);
+            copied = true;
+          }
         } catch {
           copied = false;
         }
-        if (copied) {
-          const prev = dom.shareUrlLabel.textContent;
-          dom.shareUrlLabel.textContent = t('linkCopied');
-          setTimeout(() => {
-            dom.shareUrlLabel.textContent = prev;
-          }, 1600);
+        if (!copied) {
+          try {
+            const ta = document.createElement('textarea');
+            ta.value = href;
+            ta.style.position = 'fixed';
+            ta.style.opacity = '0';
+            document.body.appendChild(ta);
+            ta.select();
+            copied = document.execCommand('copy');
+            document.body.removeChild(ta);
+          } catch {
+            copied = false;
+          }
         }
+        clearTimeout(shareTimer);
+        dom.shareUrlLabel.textContent = copied ? t('linkCopied') : t('linkCopyFailed');
+        shareTimer = setTimeout(() => {
+          dom.shareUrlLabel.textContent = t('shareLink');
+        }, 1800);
       });
 
       // Load more button
@@ -1796,7 +1897,6 @@
           (pos) => { done(); showMapMessage(''); showPosition(pos); },
           (err) => {
             done();
-            // No precise fix (indoors, weak signal): try again with network positioning
             if (precise && err.code !== 1) { locate(false); return; }
             showMapMessage(t(err.code === 1 ? 'locateDenied' : 'locateError'), 8000);
           },
@@ -1808,7 +1908,22 @@
         else showMapMessage(t('locateError'), 8000);
       });
 
-      // Cards delegation: carousel, lightbox, external link, map focus
+      // Clean image fallback via capturing listener on dom.obsGrid (replaces inline onerror)
+      dom.obsGrid.addEventListener('error', (e) => {
+        const img = e.target;
+        if (!(img instanceof HTMLImageElement) || !img.dataset.fallbackIcon) return;
+        const placeholder = document.createElement('div');
+        placeholder.className = 'w-full h-56 sm:h-60 bg-stone-100 flex flex-col items-center justify-center text-stone-400 text-sm gap-1';
+        const iconSpan = document.createElement('span');
+        iconSpan.className = 'text-2xl';
+        iconSpan.textContent = img.dataset.fallbackIcon;
+        const textSpan = document.createElement('span');
+        textSpan.textContent = t('noPhoto');
+        placeholder.append(iconSpan, textSpan);
+        img.replaceWith(placeholder);
+      }, true);
+
+      // Card click delegation: carousel, lightbox, external link, map focus
       dom.obsGrid.addEventListener('click', (e) => {
         const navBtn = e.target.closest('[data-photo-prev], [data-photo-next]');
         if (navBtn) {
@@ -1879,8 +1994,13 @@
         mapCtrl.map.setView([parseFloat(li.dataset.lat), parseFloat(li.dataset.lon)], 15, { animate: true });
         dom.addressResults.classList.add('hidden');
       });
+      document.addEventListener('click', (e) => {
+        if (!e.target.closest('#address-form, #address-results')) {
+          dom.addressResults.classList.add('hidden');
+        }
+      });
 
-      // Mobile view toggle
+      // Mobile List / Map toggle
       dom.mobileListBtn.addEventListener('click', () => {
         dom.mobileListBtn.className = 'flex-1 py-1.5 rounded-lg text-xs font-semibold bg-emerald-600 text-white cursor-pointer';
         dom.mobileMapBtn.className = 'flex-1 py-1.5 rounded-lg text-xs font-semibold bg-stone-100 text-stone-700 cursor-pointer';
@@ -1895,13 +2015,11 @@
         mapCtrl.invalidateSize();
       });
 
-      // Scroll buttons
-      // The list panel scrolls on desktop, the whole page on phones
+      // Scroll top/bottom buttons
       const scrollList = (toBottom) => {
         const panel = dom.listPanel;
         const panelScrolls = /auto|scroll/.test(getComputedStyle(panel).overflowY) && panel.scrollHeight > panel.clientHeight;
         if (panelScrolls) panel.scrollTo({ top: toBottom ? panel.scrollHeight : 0, behavior: 'smooth' });
-        // On phones, stop at the end of the list rather than below the map
         else panel.scrollIntoView({ behavior: 'smooth', block: toBottom ? 'end' : 'start' });
       };
       dom.scrollTopBtn.addEventListener('click', () => scrollList(false));
@@ -1927,7 +2045,7 @@
         if (e.key === 'ArrowRight') dom.photoModalNext.click();
       });
 
-      // Instant taxon tooltip for list cards and Leaflet popups
+      // Instant tooltip for cards and Leaflet popups
       const positionTaxonTooltip = (target) => {
         const label = target?.dataset?.taxonTooltip;
         if (!label) return;
