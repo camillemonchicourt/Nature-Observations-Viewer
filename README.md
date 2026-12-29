@@ -6,7 +6,7 @@ A single-file, zero-build web application for exploring biodiversity observation
 
 <img width="1649" height="948" alt="image" src="https://github.com/user-attachments/assets/ea8487e7-4090-4bd2-a042-16f941fcd422" />
 
-Generated with Gemini.
+Generated with Gemini, improved with Claude.
 
 Available at https://camillemonchicourt.github.io/Nature-Observations-Viewer/nov.html.
 
@@ -14,7 +14,7 @@ Available at https://camillemonchicourt.github.io/Nature-Observations-Viewer/nov
 
 - **Dual Data Source Switching**: Switch seamlessly between **iNaturalist** (API v2 with automatic fallback to API v1) and **GBIF** (Occurrence Search API) without reloading the page.
 - **Observer & Area Search**: Search observations by observer username (`user_login` on iNaturalist, `recordedBy` on GBIF), clear the filter to browse globally, or query within the current map viewport (**Search this area**).
-- **Taxonomic Group Filtering & Classification**: Filter by curated groups (Birds, Mammals, Reptiles & amphibians, Fish, Insects, Spiders/worms/snails, Crustaceans, Marine invertebrates, Trees, Flowers & plants, Algae, Fungi), including client-side refinement and GBIF fallback keys for fish (`Actinopterygii`).
+- **Taxonomic Group Filtering**: Birds, Mammals, Reptiles & amphibians, Fish, Insects, Spiders & arachnids, Crustaceans, Molluscs, Plants and Fungi, all filtered by the APIs themselves (iNaturalist does not include sharks and rays in Fish; GBIF Crustaceans means Malacostraca only).
 - **Validation Status Filtering (iNaturalist)**: Filter by *All*, *Research grade*, or *Needs ID*.
 - **Synchronized List & Map View**:
   - Color-coded markers by taxonomic group with a live map legend.
@@ -32,7 +32,7 @@ Available at https://camillemonchicourt.github.io/Nature-Observations-Viewer/nov
 
 ## How It Works
 
-The entire application lives in a single HTML file (`refactorisation_et_nettoyage_du_code_source.html` / `inaturalist_viewer.html`) with no backend or bundler required:
+The entire application lives in a single HTML file (`nov.html`) with no backend or bundler required:
 
 1. **Styling & Dependencies**:
    - **Tailwind CSS** (CDN) for layout and responsive utilities.
@@ -40,7 +40,7 @@ The entire application lives in a single HTML file (`refactorisation_et_nettoyag
    - **Inter** (Google Fonts) for typography.
 
 2. **State & Localization (`state`, `I18N`, `applyLanguage`)**:
-   - Holds active filters, pagination cursors (`inatPage`, `gbifOffset`), deduplicated records (`observations`, `obsMap`), carousel indices (`cardPhotoIdx`), and in-memory caches (`gbifVernacularCache`, `gbifDatasetCache`).
+   - Holds active filters, pagination cursors (`inatPage`, `gbifCursor`), deduplicated records (`observations`, `obsMap`), carousel indices (`cardPhotoIdx`), and in-memory caches (`gbifVernacularCache`, `gbifDatasetCache`).
    - `t()` resolves localized strings and formatters with fallback to French.
 
 3. **URL Persistence (`urlState`)**:
@@ -49,9 +49,9 @@ The entire application lives in a single HTML file (`refactorisation_et_nettoyag
 
 4. **API Connectors & Normalization (`connectors`, `normalizeInatObs`, `normalizeGbifOcc`)**:
    - **iNaturalist**: Builds query parameters from `user`, `taxonGroup`, `filter`, and `bounds`, requests `/v2/observations` with field projection, and falls back to `/v1/observations` on network/HTTP errors.
-   - **GBIF**: Queries `/v1/occurrence/search` with `hasCoordinate=true` and optional bounding-box `POLYGON`, runs fallback `taxonKey` queries for `Actinopterygii` when empty, sorts results reverse-chronologically, and hydrates missing vernacular names and dataset titles asynchronously.
+   - **GBIF**: Queries `/v1/occurrence/search` with `hasCoordinate=true`, combines several `taxonKey` values per group, and returns the most recent observations first (full sort up to 1,500 results, then year and month slices; beyond that size, undated records are not listed).
    - Both connectors normalize records into a shared internal schema (`_coords`, `_taxonGroup`, `_photos`, `_title`, `_sci`, `_date`, `_user`, `_dataset`, `_url`, `_quality`).
 
 5. **Rendering & Event Delegation (`ui`, `mapCtrl`)**:
-   - `ui.render()` applies client-side taxon/quality filtering, stabilizes totals for client-side subgroups once pagination ends, rebuilds the card grid, and delegates clicks for carousels, lightbox triggers, external links, and map focusing.
+   - `ui.render()` rebuilds the card grid, and delegates clicks for carousels, lightbox triggers, external links, and map focusing.
    - `mapCtrl` manages Leaflet layers, recreates `L.circleMarker` instances per render, binds carousel-aware popups, and coordinates `moveend` before calling `openPopup()` in `focusObservation()`.

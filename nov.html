@@ -3,16 +3,16 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Observations iNaturalist</title>
+  <title>Nature Observations Viewer</title>
   <!-- Tailwind CSS -->
-  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <!-- Google Font: Inter -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <!-- Leaflet CSS & JS -->
-  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
-  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
   <style>
     body { font-family: 'Inter', sans-serif; }
     .leaflet-popup-content-wrapper { border-radius: 0.75rem; padding: 0; overflow: hidden; }
@@ -84,7 +84,7 @@
             <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-stone-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
               <path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
             </svg>
-            <input id="user-input" type="text" value="camille44478" placeholder="Identifiant de l'observateur..." autocomplete="off"
+            <input id="user-input" type="text" placeholder="Identifiant de l'observateur..." autocomplete="off"
               class="w-full pl-9 pr-8 py-2 bg-stone-50 border border-stone-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white transition" />
             <button id="clear-user-btn" type="button" title="Vider" aria-label="Vider"
               class="hidden absolute right-2 top-1/2 -translate-y-1/2 w-5 h-5 rounded-full bg-stone-200 hover:bg-stone-300 text-stone-600 flex items-center justify-center text-xs font-bold cursor-pointer">
@@ -105,12 +105,10 @@
           <option value="Herps">🦎 Reptiles &amp; amphibiens</option>
           <option value="Actinopterygii">🐟 Poissons</option>
           <option value="Insecta">🦋 Insectes</option>
-          <option value="SmallLand">🕷️ Araignées, vers &amp; escargots</option>
+          <option value="Arachnida">🕷️ Araignées &amp; arachnides</option>
           <option value="Malacostraca">🦀 Crustacés</option>
-          <option value="MarineInverts">🪼 Invertébrés marins</option>
-          <option value="Trees">🌳 Arbres</option>
-          <option value="Flowers">🌸 Fleurs &amp; plantes</option>
-          <option value="Algae">🌊 Algues</option>
+          <option value="Mollusca">🐌 Mollusques</option>
+          <option value="Plantae">🌿 Plantes</option>
           <option value="Fungi">🍄 Champignons</option>
         </select>
 
@@ -298,12 +296,10 @@
           taxonHerps: 'Reptiles & amphibiens',
           taxonActinopterygii: 'Poissons',
           taxonInsecta: 'Insectes',
-          taxonSmallLand: 'Araignées, vers & escargots',
+          taxonArachnida: 'Araignées & arachnides',
+          taxonMollusca: 'Mollusques',
+          taxonPlantae: 'Plantes',
           taxonMalacostraca: 'Crustacés',
-          taxonMarineInverts: 'Invertébrés marins',
-          taxonTrees: 'Arbres',
-          taxonFlowers: 'Fleurs & plantes',
-          taxonAlgae: 'Algues',
           taxonFungi: 'Champignons',
           taxonAnimalia: 'Autres animaux',
           layerOsm: 'OSM',
@@ -352,12 +348,10 @@
           taxonHerps: 'Reptiles & amphibians',
           taxonActinopterygii: 'Fish',
           taxonInsecta: 'Insects',
-          taxonSmallLand: 'Spiders, worms & snails',
+          taxonArachnida: 'Spiders & arachnids',
+          taxonMollusca: 'Molluscs',
+          taxonPlantae: 'Plants',
           taxonMalacostraca: 'Crustaceans',
-          taxonMarineInverts: 'Marine invertebrates',
-          taxonTrees: 'Trees',
-          taxonFlowers: 'Flowers & plants',
-          taxonAlgae: 'Algae',
           taxonFungi: 'Fungi',
           taxonAnimalia: 'Other animals',
           layerOsm: 'OSM',
@@ -406,12 +400,10 @@
           taxonHerps: 'Reptiles y anfibios',
           taxonActinopterygii: 'Peces',
           taxonInsecta: 'Insectos',
-          taxonSmallLand: 'Arañas, gusanos y caracoles',
+          taxonArachnida: 'Arañas y arácnidos',
+          taxonMollusca: 'Moluscos',
+          taxonPlantae: 'Plantas',
           taxonMalacostraca: 'Crustáceos',
-          taxonMarineInverts: 'Invertebrados marinos',
-          taxonTrees: 'Árboles',
-          taxonFlowers: 'Flores y plantas',
-          taxonAlgae: 'Algas',
           taxonFungi: 'Hongos',
           taxonAnimalia: 'Otros animales',
           layerOsm: 'OSM',
@@ -460,12 +452,10 @@
           taxonHerps: 'Reptilien & Amphibien',
           taxonActinopterygii: 'Fische',
           taxonInsecta: 'Insekten',
-          taxonSmallLand: 'Spinnen, Würmer & Schnecken',
+          taxonArachnida: 'Spinnentiere',
+          taxonMollusca: 'Weichtiere',
+          taxonPlantae: 'Pflanzen',
           taxonMalacostraca: 'Krebstiere',
-          taxonMarineInverts: 'Meereswirbellose',
-          taxonTrees: 'Bäume',
-          taxonFlowers: 'Blumen & Pflanzen',
-          taxonAlgae: 'Algen',
           taxonFungi: 'Pilze',
           taxonAnimalia: 'Andere Tiere',
           layerOsm: 'OSM',
@@ -514,12 +504,10 @@
           taxonHerps: 'Rettili e anfibi',
           taxonActinopterygii: 'Pesci',
           taxonInsecta: 'Insetti',
-          taxonSmallLand: 'Ragni, vermi e lumache',
+          taxonArachnida: 'Ragni e aracnidi',
+          taxonMollusca: 'Molluschi',
+          taxonPlantae: 'Piante',
           taxonMalacostraca: 'Crostacei',
-          taxonMarineInverts: 'Invertebrati marini',
-          taxonTrees: 'Alberi',
-          taxonFlowers: 'Fiori e piante',
-          taxonAlgae: 'Alghe',
           taxonFungi: 'Funghi',
           taxonAnimalia: 'Altri animali',
           layerOsm: 'OSM',
@@ -539,12 +527,10 @@
         Herps: '#15803d',
         Actinopterygii: '#1e1b4b',
         Insecta: '#ff6d00',
-        SmallLand: '#7e22ce',
+        Arachnida: '#7e22ce',
         Malacostraca: '#dc2626',
-        MarineInverts: '#0891b2',
-        Trees: '#166534',
-        Flowers: '#ec4899',
-        Algae: '#0d9488',
+        Mollusca: '#0891b2',
+        Plantae: '#16a34a',
         Fungi: '#e11d48',
         Animalia: '#64748b',
         default: '#475569',
@@ -556,94 +542,48 @@
         Herps: '🦎',
         Actinopterygii: '🐟',
         Insecta: '🦋',
-        SmallLand: '🕷️',
+        Arachnida: '🕷️',
         Malacostraca: '🦀',
-        MarineInverts: '🪼',
-        Trees: '🌳',
-        Flowers: '🌸',
-        Algae: '🌊',
+        Mollusca: '🐌',
+        Plantae: '🌿',
         Fungi: '🍄',
         Animalia: '🐾',
         default: '🔍',
       };
 
+      // Every group maps directly to an API parameter: no filtering in the browser
       const GBIF_TAXON_KEYS = {
-        Aves: { key: 212, param: 'classKey' },
-        Mammalia: { key: 359, param: 'classKey' },
-        Herps: { key: 358, param: 'classKey' },
-        Actinopterygii: { key: 204, param: 'classKey', fallbackKeys: [11418114, 11493978, 743] },
-        Insecta: { key: 216, param: 'classKey' },
-        SmallLand: { key: 367, param: 'classKey' },
-        Malacostraca: { key: 229, param: 'classKey' },
-        MarineInverts: { key: 43, param: 'phylumKey' },
-        Trees: { key: 6, param: 'kingdomKey' },
-        Flowers: { key: 6, param: 'kingdomKey' },
-        Algae: { key: 6, param: 'kingdomKey' },
-        Fungi: { key: 5, param: 'kingdomKey' },
+        Aves: [212],
+        Mammalia: [359],
+        Herps: [11592253, 11418114, 11493978, 131],
+        Actinopterygii: [],
+        Insecta: [216],
+        Arachnida: [367],
+        Malacostraca: [229],
+        Mollusca: [52],
+        Plantae: [6],
+        Fungi: [5],
+      };
+      // Names resolved at runtime with the GBIF species/match API (no class for ray-finned fishes)
+      const GBIF_FISH_ORDERS = ['Perciformes', 'Cypriniformes', 'Salmoniformes', 'Gadiformes', 'Pleuronectiformes', 'Scorpaeniformes', 'Syngnathiformes', 'Anguilliformes', 'Tetraodontiformes', 'Clupeiformes', 'Siluriformes', 'Characiformes', 'Cichliformes', 'Gobiiformes', 'Blenniiformes', 'Mugiliformes', 'Esociformes', 'Acipenseriformes', 'Beloniformes', 'Carangiformes', 'Acanthuriformes', 'Spariformes', 'Labriformes', 'Scombriformes', 'Lophiiformes', 'Atheriniformes', 'Cyprinodontiformes', 'Gasterosteiformes', 'Beryciformes', 'Zeiformes', 'Myctophiformes', 'Osmeriformes', 'Aulopiformes', 'Ophidiiformes', 'Gobiesociformes'];
+      const GBIF_EXTRA_NAMES = {
+        Actinopterygii: ['Elasmobranchii', 'Holocephali', 'Petromyzonti', 'Myxini', ...GBIF_FISH_ORDERS],
       };
 
-      const classifyPlant = (text) => {
-        if (/(algue|fucus|laminaria|ulva|sargassum|posidonia|cystoseira|padina|codium|kelp|seaweed|chlorophyta|rhodophyta|phaeophyceae|wakame|nori)/.test(text)) return 'Algae';
-        if (/(primula|primevère|primevere|coucou|violette|viola|anémone|anemone|jonquille|narcisse|orchidée|orchidee|coquelicot|marguerite|pâquerette|paquerette|bouton d'or|renoncule|campanule|digitale|lavande|thym|romarin|sauge|menthe|trèfle|trefle|luzerne|pissenlit|chardon|bleuet|iris|tulipe|crocus|cyclamen|gentiane|edelweiss|myosotis|silène|silene|géranium|geranium|épilobe|epilobe|consoude|bourrache|vipérine|viperine|achillée|achillee|armoise|absinthe|tanaisie|matricaria|camomille|centaurée|centauree|scabieuse|knautie|succise|lin|euphorbe|saxifrage|sedum|joubarbe|orpin|sédum|oxalide|oseille|rumex|plantain|berce|angélique|angelique|carotte sauvage|fenouil|persil|céleri|celeri|lierre|hedera|clématite|clematite|chèvrefeuille|chevrefeuille|volubilis|liseron|fraisier|fragaria|framboisier|mûrier|murier|rubus idaeus|rosa canina|rosa agrestis|églantier|eglantier)/.test(text)) return 'Flowers';
-        if (/(chêne|chene|hêtre|hetre|pin\b|sapin|épicéa|epicea|mélèze|meleze|cèdre|cedre|cyprès|cypres|genévrier|genevrier|if\b|bouleau|aulne|charme|érable|erable|frêne|frene|peuplier|saule|tilleul|orme|platane|châtaignier|chataignier|noyer|olivier|figuier|laurier|buis|genêt|genet|ajonc|bruyère|bruyere|aubépine|aubepine|prunellier|noisetier|sureau|fusain|troène|troene|cornouiller|viorne|arbuste|arbrisseau|quercus|fagus|pinus|abies|picea|larix|cedrus|cupressus|juniperus|betula|alnus|carpinus|acer\b|fraxinus|populus|salix|tilia|ulmus|platanus|castanea|juglans|olea|ficus|laurus|buxus|cytisus|ulex|erica|crataegus|prunus|corylus|sambucus|cornus|viburnum|pinopsida|ginkgo)/.test(text)) return 'Trees';
-        return 'Flowers';
-      };
-
-      const isLandMollusk = (text) => /(escargot|limace|helix|cepaea|arion|deroceras|limax|cornu|pomatias|clausilia|milax|testacella|succinea|zonites|oxychilus|monacha|theba|cernuella|xeropicta|helicella|cochlicella|eobania|otala|rumina|land snail|slug)/.test(text);
-
+      // Badge and colour of each observation
       const mapGbifTaxonGroup = (occ) => {
-        const cls = occ.class || '';
-        const phylum = occ.phylum || '';
-        const ck = occ.classKey;
-        const text = `${occ.vernacularName || ''} ${occ.scientificName || ''} ${occ.species || ''} ${occ.order || ''} ${cls}`.toLowerCase();
-        if (ck === 212 || cls === 'Aves') return 'Aves';
-        if (ck === 359 || cls === 'Mammalia') return 'Mammalia';
-        if (
-          ck === 358 || ck === 11592253 || ck === 11418114 || ck === 11493978 ||
-          ['Reptilia', 'Squamata', 'Testudines', 'Crocodylia', 'Rhynchocephalia'].includes(cls) ||
-          ck === 131 || cls === 'Amphibia'
-        ) return 'Herps';
-        if (
-          ck === 204 ||
-          ['Actinopterygii', 'Actinopteri', 'Teleostei', 'Elasmobranchii', 'Chondrichthyes', 'Sarcopterygii', 'Cephalaspidomorphi', 'Petromyzontida', 'Myxini'].includes(cls) ||
-          ['Perciformes', 'Spariformes', 'Acanthuriformes', 'Euacanthomorphacea', 'Cypriniformes', 'Salmoniformes', 'Gadiformes', 'Pleuronectiformes', 'Scorpaeniformes', 'Syngnathiformes', 'Anguilliformes', 'Tetraodontiformes', 'Clupeiformes', 'Siluriformes', 'Labriformes', 'Blenniiformes', 'Gobiiformes'].includes(occ.order || '')
-        ) return 'Actinopterygii';
-        if (ck === 216 || cls === 'Insecta') return 'Insecta';
-        if (
-          ck === 367 || cls === 'Arachnida' ||
-          ['Chilopoda', 'Diplopoda', 'Pauropoda', 'Symphyla', 'Clitellata'].includes(cls) ||
-          occ.order === 'Scutigeromorpha' || occ.order === 'Crassiclitellata' ||
-          /(armadillidium|porcellio|oniscus|cloporte|armadille)/.test(text)
-        ) return 'SmallLand';
-        if (ck === 229 || cls === 'Malacostraca' || cls === 'Maxillopoda' || cls === 'Thecostraca' || occ.order === 'Decapoda' || /(eubrachyura|brachyura)/.test(text)) return 'Malacostraca';
-        if (occ.phylumKey === 52 || phylum === 'Mollusca') return isLandMollusk(text) ? 'SmallLand' : 'MarineInverts';
-        if (
-          occ.phylumKey === 43 || phylum === 'Cnidaria' ||
-          occ.phylumKey === 50 || phylum === 'Echinodermata' || ['Asteroidea', 'Echinoidea', 'Holothuroidea', 'Ophiuroidea', 'Crinoidea'].includes(cls) ||
-          occ.phylumKey === 105 || phylum === 'Porifera' || ['Demospongiae', 'Calcarea', 'Hexactinellida', 'Homoscleromorpha'].includes(cls) ||
-          occ.phylumKey === 42 || ['Annelida', 'Platyhelminthes', 'Nemertea', 'Nematoda', 'Sipuncula', 'Ctenophora', 'Brachiopoda'].includes(phylum) || ['Polychaeta', 'Turbellaria', 'Rhabditophora', 'Tentaculata', 'Nuda', 'Ascidiacea', 'Lingulata', 'Paterinata', 'Craniata'].includes(cls) ||
-          /(discina|discinidae|lingula)/.test(text)
-        ) return 'MarineInverts';
-        if (occ.kingdomKey === 6 || occ.kingdom === 'Plantae') return classifyPlant(text);
-        if (occ.kingdomKey === 4 || occ.kingdom === 'Chromista' || /(ochrophyta|phaeophyceae|dictyota|padina)/.test(text)) return 'Algae';
-        if (occ.kingdomKey === 5 || occ.kingdom === 'Fungi') return 'Fungi';
-        if (occ.kingdomKey === 1 || occ.kingdom === 'Animalia') return 'Animalia';
-        return 'default';
+        const hit = Object.entries(GBIF_TAXON_KEYS).find(([, keys]) =>
+          keys.some((k) => [occ.kingdomKey, occ.phylumKey, occ.classKey].includes(k)));
+        if (hit) return hit[0];
+        if (GBIF_FISH_ORDERS.includes(occ.order) || ['Elasmobranchii', 'Holocephali', 'Petromyzonti', 'Myxini'].includes(occ.class)) return 'Actinopterygii';
+        return occ.kingdomKey === 1 ? 'Animalia' : 'default';
       };
 
       const inferInatTaxonGroup = (obs) => {
+        if (obs.taxon?.ancestor_ids?.includes(state.crustaceaId) || state.taxonGroup === 'Malacostraca') return 'Malacostraca';
         const raw = obs.iconic_taxon_name || obs.taxon?.iconic_taxon_name || 'default';
-        const text = `${obs.taxon?.preferred_common_name || ''} ${obs.species_guess || ''} ${obs.taxon?.name || ''}`.toLowerCase();
-        if (raw === 'Plantae') return classifyPlant(text);
-        if (raw === 'Chromista') return 'Algae';
         if (raw === 'Reptilia' || raw === 'Amphibia') return 'Herps';
-        if (raw === 'Arachnida') return 'SmallLand';
-        if (raw === 'Mollusca') return isLandMollusk(text) ? 'SmallLand' : 'MarineInverts';
-        if (raw && raw !== 'Animalia' && raw !== 'default') return raw;
-        if (/(scutigère|scutigere|scolopendre|iule|glomis|mille-pattes|mille pattes|scutigera|scolopendra|julus|juliformia|cryptodesmidae|ver de terre|lombric|lumbricus|eisenia|dendrobaena|armadille|armadillidium|cloporte|porcellio|oniscus)/.test(text)) return 'SmallLand';
-        if (/(crabe|étrille|etrille|tourteau|araignée de mer|crevette|bouquet|gambas|homard|langoust|bernard-l'ermite|balane|chthamale|chthamalus|porcellane|porcellana|pisidia|pachygrapsus|palaemon|necora|carcinus|maja|galathea|eubrachyura|brachyura)/.test(text)) return 'Malacostraca';
-        if (/(anémone|anemone|actinie|méduse|meduse|corail|gorgone|hydre|physalie|groseille de mer|pleurobrachia|cténophore|ctenophore|ascidie|ascidia|ciona|actinia|anemonia|aurelia|pelagia|alcyonium|étoile de mer|etoile de mer|oursin|holothurie|concombre de mer|ophiure|comatule|asterias|marthasterias|paracentrotus|arbacia|sphaerechinus|holothuria|ophiothrix|éponge|eponge|clione|cliona|crambe|axinella|aplysina|spongia|ver plat|planaire|sabelle|acromegalomma|spirographe|néréis|nereis|arénicole|arenicole|sangsue|tubifex|sabellaria|prostheceraeus|thysanozoon|discina|brachiopod)/.test(text)) return 'MarineInverts';
-        return raw;
+        return TAXON_COLORS[raw] ? raw : 'default';
       };
 
       const detectLang = () => {
@@ -652,10 +592,12 @@
       };
 
       // ---------- State ----------
+      const GBIF_SORT_LIMIT = 1500; // above this, results are sliced by year, then month
+      const DEFAULT_USER = 'camille44478';
       const state = {
         source: 'inat',
         lang: detectLang(),
-        user: 'camille44478',
+        user: DEFAULT_USER,
         taxonGroup: '',
         filter: 'all',
         useBounds: false,
@@ -664,10 +606,12 @@
         obsMap: new Map(),
         totalResults: 0,
         pageSize: 200,
-        gbifOffset: 0,
+        gbifCursor: null,
+        gbifNameKeys: new Map(),
         gbifVernacularCache: new Map(),
         gbifDatasetCache: new Map(),
         inatPage: 0,
+        crustaceaId: null,
         apiVersion: 'v2',
         loading: false,
         abortCtrl: null,
@@ -804,7 +748,11 @@
           if (src === 'inat' || src === 'gbif') state.source = src;
           if (lang && I18N[lang]) state.lang = lang;
           if (params.has('user')) state.user = (user || '').trim();
-          if (taxon !== null) state.taxonGroup = taxon;
+          if (taxon !== null) {
+            const legacy = { Trees: 'Plantae', Flowers: 'Plantae', Algae: 'Plantae', SmallLand: 'Arachnida', MarineInverts: 'Mollusca' };
+            const group = legacy[taxon] || taxon;
+            state.taxonGroup = Object.prototype.hasOwnProperty.call(GBIF_TAXON_KEYS, group) ? group : '';
+          }
           if (filter && ['all', 'research', 'unvalidated'].includes(filter)) state.filter = filter;
 
           const hasBounds = [swlat, swlng, nelat, nelng].every((n) => Number.isFinite(n));
@@ -861,7 +809,7 @@
 
       // ---------- Map Controller ----------
       const mapCtrl = (() => {
-        const map = L.map('map', { worldWrap: true, maxZoom: 22 }).setView([46.6, 2.5], 5);
+        const map = L.map('map', { preferCanvas: true, worldWrap: true, maxZoom: 22 }).setView([46.6, 2.5], 5);
 
         const layers = {
           osm: L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', {
@@ -976,6 +924,7 @@
               <div>
                 ${popupPhotoHtml}
                 <div class="p-2.5">
+                  <div class="photo-credit text-[10px] text-stone-400">${escapeHtml(photos[popupIdx]?.credit || '')}</div>
                   <div class="flex items-center gap-1.5 text-xs font-semibold text-stone-900">
                     <span class="shrink-0 cursor-help" data-taxon-tooltip="${groupLabel}" aria-label="${groupLabel}">${icon}</span>
                     <span class="line-clamp-1">${title}</span>
@@ -1011,6 +960,8 @@
                 const counter = el.querySelector('span');
                 if (img && targetObs._photos[nextIdx]?.thumb) img.src = targetObs._photos[nextIdx].thumb;
                 if (counter) counter.textContent = `${nextIdx + 1}/${len}`;
+                const creditEl = el.querySelector('.photo-credit');
+                if (creditEl) creditEl.textContent = targetObs._photos[nextIdx]?.credit || '';
                 const card = document.querySelector(`.obs-card[data-obs-id="${CSS.escape(id)}"]`);
                 if (card) {
                   card.outerHTML = ui.buildCardHtml(targetObs);
@@ -1085,6 +1036,7 @@
         const photos = (obs.photos || []).map((p) => ({
           thumb: (p.url || '').replace('square', 'medium'),
           full: (p.url || '').replace('square', 'original'),
+          credit: p.attribution || p.license_code || '',
         })).filter((p) => p.thumb);
         const title = obs.taxon?.preferred_common_name || obs.species_guess || obs.taxon?.name || `#${obs.id}`;
         const sci = obs.taxon?.name && obs.taxon.name !== title ? obs.taxon.name : '';
@@ -1114,7 +1066,9 @@
           .filter((m) => m.type === 'StillImage' && (m.identifier || m.references))
           .map((m) => {
             const url = m.identifier || m.references;
-            return { thumb: url, full: url };
+            const thumb = /inaturalist/.test(url) ? url.replace('/original.', '/medium.') : url;
+            const credit = [m.rightsHolder || m.creator, m.license].filter(Boolean).join(' · ');
+            return { thumb, full: url, credit };
           });
         const taxonKey = occ.taxonKey || occ.speciesKey || occ.acceptedTaxonKey || '';
         const cachedVernacular = taxonKey ? state.gbifVernacularCache.get(`${taxonKey}:${state.lang}`) : '';
@@ -1146,30 +1100,25 @@
       const connectors = {
         inat: {
           async fetchBatch({ reset, signal }) {
-            if (reset) {
-              state.inatPage = 1;
-            } else {
-              state.inatPage += 1;
-            }
+            const page = reset ? 1 : state.inatPage + 1;
 
             const p = new URLSearchParams({
               per_page: String(state.pageSize),
-              page: String(state.inatPage),
+              page: String(page),
               order: 'desc',
               order_by: 'observed_on',
               locale: state.lang,
             });
             if (state.user) p.set('user_login', state.user);
-            if (state.taxonGroup) {
-              if (['Trees', 'Flowers', 'Algae'].includes(state.taxonGroup)) {
-                p.set('iconic_taxa', 'Plantae');
-              } else if (state.taxonGroup === 'Herps') {
-                p.set('iconic_taxa', 'Reptilia,Amphibia');
-              } else if (['MarineInverts', 'Malacostraca', 'SmallLand'].includes(state.taxonGroup)) {
-                p.set('iconic_taxa', 'Animalia');
-              } else {
-                p.set('iconic_taxa', state.taxonGroup);
-              }
+            if (!state.crustaceaId) {
+              const r = await fetch('https://api.inaturalist.org/v1/taxa?q=Crustacea&rank=subphylum', { signal });
+              if (r.ok) state.crustaceaId = (await r.json()).results?.find((x) => x.name === 'Crustacea')?.id || null;
+            }
+            if (state.taxonGroup === 'Malacostraca') {
+              if (!state.crustaceaId) throw new Error('Crustacea not found');
+              p.set('taxon_id', String(state.crustaceaId));
+            } else if (state.taxonGroup) {
+              p.set('iconic_taxa', state.taxonGroup === 'Herps' ? 'Reptilia,Amphibia' : state.taxonGroup);
             }
             if (state.filter === 'research') p.set('quality_grade', 'research');
             if (state.filter === 'unvalidated') p.set('quality_grade', 'needs_id,casual');
@@ -1184,7 +1133,7 @@
             try {
               state.apiVersion = 'v2';
               const v2Params = new URLSearchParams(p);
-              v2Params.set('fields', '(id:!t,uri:!t,observed_on:!t,observed_on_string:!t,quality_grade:!t,species_guess:!t,iconic_taxon_name:!t,geojson:!t,photos:(url:!t),taxon:(name:!t,preferred_common_name:!t,iconic_taxon_name:!t),user:(login:!t))');
+              v2Params.set('fields', '(id:!t,uri:!t,observed_on:!t,observed_on_string:!t,quality_grade:!t,species_guess:!t,iconic_taxon_name:!t,geojson:!t,photos:(url:!t,attribution:!t,license_code:!t),taxon:(ancestor_ids:!t,name:!t,preferred_common_name:!t,iconic_taxon_name:!t),user:(login:!t))');
               res = await fetch(`https://api.inaturalist.org/v2/observations?${v2Params}`, { signal });
               if (res.status === 422) return { results: [], total: 0, hasMore: false };
               if (!res.ok) throw new Error(`HTTP ${res.status}`);
@@ -1197,6 +1146,8 @@
             }
 
             const data = await res.json();
+            signal.throwIfAborted();
+            state.inatPage = page;
             const rawResults = data.results || [];
             const results = rawResults.map(normalizeInatObs);
             const rawTotal = data.total_results ?? results.length;
@@ -1209,51 +1160,89 @@
 
         gbif: {
           async fetchBatch({ reset, signal }) {
-            if (reset) state.gbifOffset = 0;
-
-            const p = new URLSearchParams({
-              limit: String(state.pageSize),
-              offset: String(state.gbifOffset),
-              hasCoordinate: 'true',
-            });
-            if (state.user) p.set('recordedBy', state.user);
-            if (state.taxonGroup && GBIF_TAXON_KEYS[state.taxonGroup]) {
-              const cfg = GBIF_TAXON_KEYS[state.taxonGroup];
-              p.set(cfg.param, String(cfg.key));
+            const base = new URLSearchParams({ hasCoordinate: 'true' });
+            if (state.user) base.set('recordedBy', state.user);
+            if (GBIF_TAXON_KEYS[state.taxonGroup]) {
+              const keys = [...GBIF_TAXON_KEYS[state.taxonGroup]];
+              const names = GBIF_EXTRA_NAMES[state.taxonGroup] || [];
+              const matched = await Promise.all(names.map(async (name) => {
+                if (!state.gbifNameKeys.has(name)) {
+                  const r = await fetch(`https://api.gbif.org/v1/species/match?kingdom=Animalia&name=${name}`, { signal });
+                  if (!r.ok) throw new Error(`HTTP ${r.status}`);
+                  const m = await r.json();
+                  state.gbifNameKeys.set(name, m.matchType === 'EXACT' ? m.usageKey : null);
+                }
+                return state.gbifNameKeys.get(name);
+              }));
+              [...keys, ...matched.filter(Boolean)].forEach((k) => base.append('taxonKey', String(k)));
             }
             if (state.useBounds && state.bounds) {
-              const b = state.bounds;
-              if (b.swlng <= b.nelng) {
-                p.set('geometry', `POLYGON((${b.swlng} ${b.swlat},${b.nelng} ${b.swlat},${b.nelng} ${b.nelat},${b.swlng} ${b.nelat},${b.swlng} ${b.swlat}))`);
-              }
+              const { swlat, swlng, nelat, nelng } = state.bounds;
+              const ring = (w, e) => `POLYGON((${w} ${swlat},${e} ${swlat},${e} ${nelat},${w} ${nelat},${w} ${swlat}))`;
+              const spans = swlng <= nelng ? [[swlng, nelng]] : [[swlng, 180], [-180, nelng]];
+              spans.forEach(([w, e]) => {
+                // Keep each polygon narrower than a hemisphere
+                const parts = Math.max(1, Math.ceil((e - w) / 170));
+                const step = (e - w) / parts;
+                for (let k = 0; k < parts && step > 0; k += 1) {
+                  base.append('geometry', ring(Number((w + k * step).toFixed(5)), Number((w + (k + 1) * step).toFixed(5))));
+                }
+              });
             }
 
-            const res = await fetch(`https://api.gbif.org/v1/occurrence/search?${p}`, { signal });
-            if (!res.ok) throw new Error(`HTTP ${res.status}`);
-            let data = await res.json();
-            let rawResults = data.results || [];
+            const search = async (extra) => {
+              const p = new URLSearchParams(base);
+              Object.entries(extra).forEach(([k, v]) => p.set(k, String(v)));
+              const res = await fetch(`https://api.gbif.org/v1/occurrence/search?${p}`, { signal });
+              if (!res.ok) {
+                const detail = (await res.text().catch(() => '')).slice(0, 200);
+                throw new Error(`HTTP ${res.status} ${detail}`);
+              }
+              return res.json();
+            };
+            const newestFirst = (a, b) => (b.eventDate || '').localeCompare(a.eventDate || '');
+            // Splits a query into date slices, most recent first
+            const slicesBy = async (field, params) => {
+              const d = await search({ ...params, limit: 0, facet: field, facetLimit: 500 });
+              return (d.facets?.[0]?.counts || [])
+                .map((c) => ({ params: { ...params, [field]: c.name }, n: c.count }))
+                .sort((a, b) => Number(b.params[field]) - Number(a.params[field]));
+            };
 
-            if (rawResults.length === 0 && state.taxonGroup === 'Actinopterygii') {
-              const cfg = GBIF_TAXON_KEYS.Actinopterygii;
-              for (const fk of (cfg.fallbackKeys || [])) {
-                const fp = new URLSearchParams(p);
-                fp.delete('classKey');
-                fp.delete('taxonKey');
-                fp.set('taxonKey', String(fk));
-                const fRes = await fetch(`https://api.gbif.org/v1/occurrence/search?${fp}`, { signal });
-                if (!fRes.ok) continue;
-                const fData = await fRes.json();
-                if ((fData.results || []).length > 0) {
-                  data = fData;
-                  rawResults = fData.results;
-                  break;
+            let cur = reset ? null : state.gbifCursor;
+            if (!cur) {
+              const total = (await search({ limit: 0 })).count || 0;
+              const slices = total <= GBIF_SORT_LIMIT ? [{ params: {}, n: total }] : await slicesBy('year', {});
+              cur = { total, slices, buffer: [], offset: 0 };
+            }
+            // Work on a copy so that a failed request can be retried
+            const next = { ...cur, slices: [...cur.slices], buffer: [...cur.buffer] };
+            while (next.buffer.length < state.pageSize && next.slices.length) {
+              const slice = next.slices[0];
+              if (slice.n <= GBIF_SORT_LIMIT) {
+                const all = [];
+                for (let offset = 0; offset < slice.n; offset += 300) {
+                  const d = await search({ ...slice.params, limit: 300, offset });
+                  all.push(...(d.results || []));
+                  if (d.endOfRecords) break;
+                }
+                next.buffer.push(...all.sort(newestFirst));
+                next.slices.shift();
+              } else if (slice.params.year && !slice.params.month) {
+                next.slices.splice(0, 1, ...(await slicesBy('month', slice.params)));
+              } else {
+                // Very dense month: paged as returned by GBIF
+                const d = await search({ ...slice.params, limit: 300, offset: next.offset });
+                const rows = d.results || [];
+                next.buffer.push(...rows.sort(newestFirst));
+                next.offset += rows.length;
+                if (d.endOfRecords || !rows.length || next.offset >= 99000) {
+                  next.slices.shift();
+                  next.offset = 0;
                 }
               }
             }
-
-            const results = rawResults
-              .map(normalizeGbifOcc)
-              .sort((a, b) => (b._date || '').localeCompare(a._date || ''));
+            const results = next.buffer.splice(0, state.pageSize).map(normalizeGbifOcc);
 
             // Resolve vernacular names in the current UI language via GBIF species vernacularNames API
             const missingTaxonKeys = [...new Set(
@@ -1327,15 +1316,10 @@
               });
             }
 
-            state.gbifOffset += rawResults.length;
-            const rawCount = data.count ?? results.length;
-            const total = reset
-              ? rawCount
-              : (state.totalResults && rawCount > state.totalResults * 100 && state.gbifOffset <= state.pageSize * 2
-                ? state.totalResults
-                : Math.max(state.totalResults || 0, rawCount));
-            const hasMore = !data.endOfRecords && rawResults.length > 0 && state.gbifOffset < total;
-            return { results, total, hasMore };
+            signal.throwIfAborted();
+            state.gbifCursor = next;
+            const hasMore = next.buffer.length > 0 || next.slices.length > 0;
+            return { results, total: next.total, hasMore };
           },
         },
       };
@@ -1388,6 +1372,7 @@
             <article data-obs-id="${escapeHtml(String(obs.id))}" class="obs-card bg-white rounded-2xl border border-stone-200 overflow-hidden shadow-sm hover:shadow-md transition flex flex-col cursor-pointer ${isActive ? 'card-active' : ''}">
               <div class="relative">
                 ${photoHtml}
+                ${photos[photoIdx]?.credit ? `<div class="absolute bottom-2 left-2 max-w-[70%] truncate px-2 py-0.5 rounded-full bg-black/55 text-white text-[10px] pointer-events-none" title="${escapeHtml(photos[photoIdx].credit)}">${escapeHtml(photos[photoIdx].credit)}</div>` : ''}
                 ${carouselControls}
               </div>
               <div class="p-3.5 flex-1 flex flex-col gap-1.5">
@@ -1420,12 +1405,10 @@
             ['Herps', 'taxonHerps'],
             ['Actinopterygii', 'taxonActinopterygii'],
             ['Insecta', 'taxonInsecta'],
-            ['SmallLand', 'taxonSmallLand'],
+            ['Arachnida', 'taxonArachnida'],
             ['Malacostraca', 'taxonMalacostraca'],
-            ['MarineInverts', 'taxonMarineInverts'],
-            ['Trees', 'taxonTrees'],
-            ['Flowers', 'taxonFlowers'],
-            ['Algae', 'taxonAlgae'],
+            ['Mollusca', 'taxonMollusca'],
+            ['Plantae', 'taxonPlantae'],
             ['Fungi', 'taxonFungi'],
             ['Animalia', 'taxonAnimalia'],
           ];
@@ -1437,14 +1420,7 @@
           `).join('');
         },
         render(fitMap = false) {
-          const visible = state.observations.filter((obs) => {
-            if (state.taxonGroup && obs._taxonGroup !== state.taxonGroup) return false;
-            if (state.source === 'inat') {
-              if (state.filter === 'research' && obs._quality !== 'research') return false;
-              if (state.filter === 'unvalidated' && obs._quality === 'research') return false;
-            }
-            return true;
-          });
+          const visible = state.observations;
 
           state.photoIndex.clear();
           visible.forEach((obs) => {
@@ -1461,18 +1437,7 @@
 
           ui.hideStatus();
           dom.obsGrid.innerHTML = visible.map((o) => ui.buildCardHtml(o)).join('');
-          const isClientSubgroup = Boolean(state.taxonGroup) && (
-            state.source === 'inat'
-              ? ['Trees', 'Flowers', 'Algae', 'MarineInverts', 'Malacostraca', 'SmallLand', 'Herps'].includes(state.taxonGroup)
-              : ['Trees', 'Flowers', 'Algae', 'SmallLand', 'Herps'].includes(state.taxonGroup)
-          );
-          const hasMoreLoaded = !dom.loadMoreWrap.classList.contains('hidden');
-          const effectiveTotal = isClientSubgroup
-            ? (hasMoreLoaded ? Math.max(visible.length, state.totalResults || visible.length) : visible.length)
-            : Math.max(state.totalResults || 0, state.observations.length);
-          dom.stats.textContent = isClientSubgroup && !hasMoreLoaded
-            ? t('loadedCount', visible.length, visible.length)
-            : t('loadedCount', visible.length, effectiveTotal);
+          dom.stats.textContent = t('loadedCount', visible.length, Math.max(state.totalResults || 0, visible.length));
           mapCtrl.renderMarkers(visible, fitMap);
         },
       };
@@ -1527,12 +1492,10 @@
           Herps: `🦎 ${t('taxonHerps')}`,
           Actinopterygii: `🐟 ${t('taxonActinopterygii')}`,
           Insecta: `🦋 ${t('taxonInsecta')}`,
-          SmallLand: `🕷️ ${t('taxonSmallLand')}`,
+          Arachnida: `🕷️ ${t('taxonArachnida')}`,
           Malacostraca: `🦀 ${t('taxonMalacostraca')}`,
-          MarineInverts: `🪼 ${t('taxonMarineInverts')}`,
-          Trees: `🌳 ${t('taxonTrees')}`,
-          Flowers: `🌸 ${t('taxonFlowers')}`,
-          Algae: `🌊 ${t('taxonAlgae')}`,
+          Mollusca: `🐌 ${t('taxonMollusca')}`,
+          Plantae: `🌿 ${t('taxonPlantae')}`,
           Fungi: `🍄 ${t('taxonFungi')}`,
         };
         Array.from(dom.taxonSelect.options).forEach((opt) => {
@@ -1553,6 +1516,7 @@
       const loadObservations = async ({ reset = true, fitMap = true } = {}) => {
         if (state.abortCtrl) state.abortCtrl.abort();
         state.abortCtrl = new AbortController();
+        const ctrl = state.abortCtrl;
         state.loading = true;
 
         if (reset) {
@@ -1561,7 +1525,7 @@
           state.photoIndex.clear();
           state.totalResults = 0;
           state.inatPage = 0;
-          state.gbifOffset = 0;
+          state.gbifCursor = null;
           dom.obsGrid.innerHTML = '';
           dom.loadMoreWrap.classList.add('hidden');
           ui.showStatus(t('loading'));
@@ -1571,7 +1535,7 @@
         try {
           const { results, total, hasMore } = await connectors[state.source].fetchBatch({
             reset,
-            signal: state.abortCtrl.signal,
+            signal: ctrl.signal,
           });
           applyLanguage();
 
@@ -1589,6 +1553,7 @@
             state.totalResults = Math.max(state.totalResults || 0, total || 0, state.observations.length);
           }
 
+          state.hasMore = hasMore;
           ui.render(fitMap && reset);
 
           dom.loadMoreWrap.classList.toggle('hidden', !hasMore);
@@ -1597,8 +1562,10 @@
           if (err.name === 'AbortError') return;
           ui.showStatus(t('errorTitle'), err.message || String(err));
         } finally {
-          state.loading = false;
-          dom.loadMoreBtn.disabled = false;
+          if (ctrl === state.abortCtrl) {
+            state.loading = false;
+            dom.loadMoreBtn.disabled = false;
+          }
         }
       };
 
@@ -1608,7 +1575,7 @@
         if (!obs || !obs._photos?.length) return;
         state.lightboxItems = obs._photos.map((p) => ({
           url: p.full || p.thumb,
-          caption: obs._title,
+          caption: [obs._title, p.credit].filter(Boolean).join(' — '),
         }));
         state.lightboxIdx = Math.max(0, Math.min(startIdx, state.lightboxItems.length - 1));
         renderLightbox();
@@ -1875,8 +1842,16 @@
       });
 
       // Scroll buttons
-      dom.scrollTopBtn.addEventListener('click', () => dom.listPanel.scrollTo({ top: 0, behavior: 'smooth' }));
-      dom.scrollBottomBtn.addEventListener('click', () => dom.listPanel.scrollTo({ top: dom.listPanel.scrollHeight, behavior: 'smooth' }));
+      // The list panel scrolls on desktop, the whole page on phones
+      const scrollList = (toBottom) => {
+        const panel = dom.listPanel;
+        const panelScrolls = /auto|scroll/.test(getComputedStyle(panel).overflowY) && panel.scrollHeight > panel.clientHeight;
+        if (panelScrolls) panel.scrollTo({ top: toBottom ? panel.scrollHeight : 0, behavior: 'smooth' });
+        // On phones, stop at the end of the list rather than below the map
+        else panel.scrollIntoView({ behavior: 'smooth', block: toBottom ? 'end' : 'start' });
+      };
+      dom.scrollTopBtn.addEventListener('click', () => scrollList(false));
+      dom.scrollBottomBtn.addEventListener('click', () => scrollList(true));
 
       // Lightbox controls
       dom.photoModalClose.addEventListener('click', closeLightbox);
