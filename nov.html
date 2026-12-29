@@ -1812,7 +1812,7 @@
             license: (inat ? o.license_code : o.license) || '',
             references: o._url || '',
             associatedMedia: (o._photos || []).map((p) => p.full || p.thumb).join(' | '),
-            mediaCredits: (o._photos || []).map((p) => p.credit).filter(Boolean).join(' | '),
+            mediaCredits: (o._photos || []).map((p) => p.credit || '').join(' | '),
           };
         };
 
