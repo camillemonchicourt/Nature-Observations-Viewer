@@ -100,16 +100,6 @@
         <select id="taxon-select" aria-label="Filtrer par groupe taxonomique"
           class="px-3 py-2 bg-white border border-stone-200 rounded-xl text-xs sm:text-sm font-medium text-stone-700 cursor-pointer focus:outline-none focus:ring-2 focus:ring-emerald-500">
           <option value="">🔍 Tous les groupes</option>
-          <option value="Aves">🐦 Oiseaux</option>
-          <option value="Mammalia">🦊 Mammifères</option>
-          <option value="Herps">🦎 Reptiles &amp; amphibiens</option>
-          <option value="Actinopterygii">🐟 Poissons</option>
-          <option value="Insecta">🦋 Insectes</option>
-          <option value="Arachnida">🕷️ Araignées &amp; arachnides</option>
-          <option value="Malacostraca">🦀 Crustacés</option>
-          <option value="Mollusca">🐌 Mollusques</option>
-          <option value="Plantae">🌿 Plantes</option>
-          <option value="Fungi">🍄 Champignons</option>
         </select>
 
         <!-- Validation Filter (hidden in GBIF mode) -->
@@ -147,6 +137,8 @@
       <div id="status-box" class="hidden rounded-2xl border border-stone-200 bg-white p-8 text-center text-stone-600 shadow-sm">
         <p id="status-title" class="text-base font-semibold text-stone-800"></p>
         <p id="status-desc" class="text-sm text-stone-500 mt-1"></p>
+        <p id="status-detail" class="hidden text-xs text-stone-400 mt-2 break-words"></p>
+        <button id="status-retry" type="button" class="hidden mt-4 px-4 py-2 rounded-xl border border-stone-300 text-sm font-medium text-stone-700 hover:bg-stone-50"></button>
       </div>
 
       <!-- Cards Grid -->
@@ -257,6 +249,10 @@
     (() => {
       'use strict';
 
+      // Sections: i18n · config and helpers · state · photo component · DOM · URL state · map
+      // · normalizers · API connectors (same contract: fetchBatch({ reset, signal }) returns
+      // { results, total, hasMore }) · UI · localisation · fetch runner · lightbox · events · boot
+
       // ---------- i18n Dictionary ----------
       const I18N = {
         fr: {
@@ -279,6 +275,11 @@
           emptyTitle: 'Aucune observation trouvée',
           emptyDesc: 'Essayez un autre observateur, une autre zone ou un autre filtre.',
           errorTitle: 'Erreur de chargement',
+          errorRateLimit: 'Trop de requêtes : patientez un instant avant de réessayer.',
+          errorServer: 'Le service de données est momentanément indisponible.',
+          errorNetwork: 'Connexion impossible : vérifiez votre accès à Internet.',
+          errorRequest: 'La demande n’a pas pu être traitée.',
+          retry: 'Réessayer',
           loadMore: "Charger plus d'observations",
           loadedCount: (n, total) => `${n.toLocaleString('fr-FR')} affichés sur ${total.toLocaleString('fr-FR')} au total`,
           footerLeft: (src) => `Données fournies en temps réel par l'API publique ${src}.`,
@@ -331,6 +332,11 @@
           emptyTitle: 'No observations found',
           emptyDesc: 'Try another observer, area, or filter.',
           errorTitle: 'Loading error',
+          errorRateLimit: 'Too many requests: please wait a moment before retrying.',
+          errorServer: 'The data service is temporarily unavailable.',
+          errorNetwork: 'Connection failed: please check your Internet access.',
+          errorRequest: 'The request could not be processed.',
+          retry: 'Retry',
           loadMore: 'Load more observations',
           loadedCount: (n, total) => `${n.toLocaleString('en-US')} shown of ${total.toLocaleString('en-US')} total`,
           footerLeft: (src) => `Real-time data provided by the public ${src} API.`,
@@ -383,6 +389,11 @@
           emptyTitle: 'No se encontraron observaciones',
           emptyDesc: 'Prueba otro observador, zona o filtro.',
           errorTitle: 'Error de carga',
+          errorRateLimit: 'Demasiadas solicitudes: espere un momento antes de reintentar.',
+          errorServer: 'El servicio de datos no está disponible temporalmente.',
+          errorNetwork: 'Sin conexión: compruebe su acceso a Internet.',
+          errorRequest: 'No se pudo procesar la solicitud.',
+          retry: 'Reintentar',
           loadMore: 'Cargar más observaciones',
           loadedCount: (n, total) => `${n.toLocaleString('es-ES')} mostradas de ${total.toLocaleString('es-ES')}`,
           footerLeft: (src) => `Datos en tiempo real de la API pública de ${src}.`,
@@ -435,6 +446,11 @@
           emptyTitle: 'Keine Beobachtungen gefunden',
           emptyDesc: 'Versuche einen anderen Beobachter, Bereich oder Filter.',
           errorTitle: 'Ladefehler',
+          errorRateLimit: 'Zu viele Anfragen: bitte kurz warten und erneut versuchen.',
+          errorServer: 'Der Datendienst ist vorübergehend nicht verfügbar.',
+          errorNetwork: 'Keine Verbindung: bitte Internetzugang prüfen.',
+          errorRequest: 'Die Anfrage konnte nicht verarbeitet werden.',
+          retry: 'Erneut versuchen',
           loadMore: 'Mehr Beobachtungen laden',
           loadedCount: (n, total) => `${n.toLocaleString('de-DE')} von ${total.toLocaleString('de-DE')} gesamt`,
           footerLeft: (src) => `Echtzeitdaten der öffentlichen ${src}-API.`,
@@ -487,6 +503,11 @@
           emptyTitle: 'Nessuna osservazione trovata',
           emptyDesc: 'Prova un altro osservatore, zona o filtro.',
           errorTitle: 'Errore di caricamento',
+          errorRateLimit: 'Troppe richieste: attendere un momento prima di riprovare.',
+          errorServer: 'Il servizio dati è temporaneamente non disponibile.',
+          errorNetwork: 'Connessione non riuscita: controllare l’accesso a Internet.',
+          errorRequest: 'Impossibile elaborare la richiesta.',
+          retry: 'Riprova',
           loadMore: 'Carica altre osservazioni',
           loadedCount: (n, total) => `${n.toLocaleString('it-IT')} di ${total.toLocaleString('it-IT')} totali`,
           footerLeft: (src) => `Dati in tempo reale dall'API pubblica ${src}.`,
@@ -521,49 +542,26 @@
         }
       };
 
-      const TAXON_COLORS = {
-        Aves: '#0066ff',
-        Mammalia: '#b45309',
-        Herps: '#15803d',
-        Actinopterygii: '#1e1b4b',
-        Insecta: '#ff6d00',
-        Arachnida: '#7e22ce',
-        Malacostraca: '#dc2626',
-        Mollusca: '#0891b2',
-        Plantae: '#16a34a',
-        Fungi: '#e11d48',
-        Animalia: '#64748b',
-        default: '#475569',
+      // Single source of truth for taxonomic groups: menu, legend, markers and API queries
+      const GROUPS = {
+        Aves: { icon: '🐦', color: '#0066ff', gbif: [212] },
+        Mammalia: { icon: '🦊', color: '#b45309', gbif: [359] },
+        Herps: { icon: '🦎', color: '#15803d', gbif: [11592253, 11418114, 11493978, 131], inat: 'Reptilia,Amphibia' },
+        Actinopterygii: { icon: '🐟', color: '#1e1b4b', gbif: [] },
+        Insecta: { icon: '🦋', color: '#ff6d00', gbif: [216] },
+        Arachnida: { icon: '🕷️', color: '#7e22ce', gbif: [367] },
+        Malacostraca: { icon: '🦀', color: '#dc2626', gbif: [229] },
+        Mollusca: { icon: '🐌', color: '#0891b2', gbif: [52] },
+        Plantae: { icon: '🌿', color: '#16a34a', gbif: [6] },
+        Fungi: { icon: '🍄', color: '#e11d48', gbif: [5] },
       };
+      const GROUP_IDS = Object.keys(GROUPS);
+      const ALL_BADGES = { ...GROUPS, Animalia: { icon: '🐾', color: '#64748b' }, default: { icon: '🔍', color: '#475569' } };
+      const byGroup = (groups, field) => Object.fromEntries(Object.entries(groups).map(([id, g]) => [id, g[field]]));
+      const TAXON_COLORS = byGroup(ALL_BADGES, 'color');
+      const TAXON_ICONS = byGroup(ALL_BADGES, 'icon');
+      const GBIF_TAXON_KEYS = byGroup(GROUPS, 'gbif');
 
-      const TAXON_ICONS = {
-        Aves: '🐦',
-        Mammalia: '🦊',
-        Herps: '🦎',
-        Actinopterygii: '🐟',
-        Insecta: '🦋',
-        Arachnida: '🕷️',
-        Malacostraca: '🦀',
-        Mollusca: '🐌',
-        Plantae: '🌿',
-        Fungi: '🍄',
-        Animalia: '🐾',
-        default: '🔍',
-      };
-
-      // Every group maps directly to an API parameter: no filtering in the browser
-      const GBIF_TAXON_KEYS = {
-        Aves: [212],
-        Mammalia: [359],
-        Herps: [11592253, 11418114, 11493978, 131],
-        Actinopterygii: [],
-        Insecta: [216],
-        Arachnida: [367],
-        Malacostraca: [229],
-        Mollusca: [52],
-        Plantae: [6],
-        Fungi: [5],
-      };
       // Names resolved at runtime with the GBIF species/match API (no class for ray-finned fishes)
       const GBIF_FISH_ORDERS = ['Perciformes', 'Cypriniformes', 'Salmoniformes', 'Gadiformes', 'Pleuronectiformes', 'Scorpaeniformes', 'Syngnathiformes', 'Anguilliformes', 'Tetraodontiformes', 'Clupeiformes', 'Siluriformes', 'Characiformes', 'Cichliformes', 'Gobiiformes', 'Blenniiformes', 'Mugiliformes', 'Esociformes', 'Acipenseriformes', 'Beloniformes', 'Carangiformes', 'Acanthuriformes', 'Spariformes', 'Labriformes', 'Scombriformes', 'Lophiiformes', 'Atheriniformes', 'Cyprinodontiformes', 'Gasterosteiformes', 'Beryciformes', 'Zeiformes', 'Myctophiformes', 'Osmeriformes', 'Aulopiformes', 'Ophidiiformes', 'Gobiesociformes'];
       const GBIF_EXTRA_NAMES = {
@@ -629,6 +627,81 @@
         return typeof val === 'function' ? val(...args) : val;
       };
 
+      // Single entry point for API requests: retries on rate limit or temporary outage
+      const RETRY_STATUS = [429, 502, 503, 504];
+      const wait = (ms, signal) => new Promise((resolve, reject) => {
+        signal?.throwIfAborted();
+        const onAbort = () => { clearTimeout(timer); reject(signal.reason); };
+        const timer = setTimeout(() => { signal?.removeEventListener('abort', onAbort); resolve(); }, ms);
+        signal?.addEventListener('abort', onAbort, { once: true });
+      });
+      const fetchWithRetry = async (url, { signal, delay = 1000 } = {}) => {
+        for (let attempt = 0; ; attempt += 1) {
+          const res = await fetch(url, { signal });
+          if (attempt >= 2 || !RETRY_STATUS.includes(res.status)) return res;
+          const asked = Number(res.headers?.get('Retry-After')) * 1000;
+          await wait(Math.min(asked || delay * 2 ** attempt, 10000), signal);
+        }
+      };
+      const httpError = (status, detail = '') =>
+        Object.assign(new Error(`HTTP ${status} ${detail}`.trim()), { status });
+      const errorKey = (err) => {
+        if (err.status === 429) return 'errorRateLimit';
+        if (err.status >= 500) return 'errorServer';
+        if (err.name === 'TypeError') return 'errorNetwork';
+        return 'errorRequest';
+      };
+      const fetchJson = async (url, signal) => {
+        const res = await fetchWithRetry(url, { signal });
+        if (!res.ok) throw httpError(res.status, (await res.text().catch(() => '')).slice(0, 200));
+        return res.json();
+      };
+      // Fills a cache for the missing keys (failures are ignored and retried later)
+      const fillCache = async (keys, { has, load, max }) => {
+        const missing = [...new Set(keys.filter(Boolean))].filter((k) => !has(k)).slice(0, max);
+        await inBatches(missing, 6, load);
+      };
+      // Adds vernacular names (current language) and dataset titles to GBIF results
+      const LANG_CODES = { fr: ['fra', 'fr'], en: ['eng', 'en'], es: ['spa', 'es'], de: ['deu', 'ger', 'de'], it: ['ita', 'it'] };
+      const enrichGbif = async (results, signal) => {
+        const lang = state.lang;
+        const nameKey = (k) => `${k}:${lang}`;
+        await fillCache(results.filter((r) => !r.vernacularName).map((r) => r._taxonKey && String(r._taxonKey)), {
+          max: 40,
+          has: (k) => state.gbifVernacularCache.has(nameKey(k)),
+          load: async (k) => {
+            const data = await fetchJson(`https://api.gbif.org/v1/species/${encodeURIComponent(k)}/vernacularNames?limit=100`, signal);
+            const found = (LANG_CODES[lang] || [lang])
+              .map((code) => (data.results || []).find((i) => (i.language || '').toLowerCase() === code && i.vernacularName))
+              .find(Boolean);
+            state.gbifVernacularCache.set(nameKey(k), found?.vernacularName || '');
+          },
+        });
+        await fillCache(results.map((r) => r._datasetKey), {
+          max: 30,
+          has: (k) => state.gbifDatasetCache.has(k),
+          load: async (k) => {
+            const data = await fetchJson(`https://api.gbif.org/v1/dataset/${encodeURIComponent(k)}`, signal);
+            if (data.title) state.gbifDatasetCache.set(k, data.title);
+          },
+        });
+        results.forEach((r) => {
+          const name = !r.vernacularName && r._taxonKey && state.gbifVernacularCache.get(nameKey(r._taxonKey));
+          if (name) {
+            r._title = name;
+            r._sci = r.scientificName && r.scientificName !== name ? r.scientificName : '';
+          }
+          if (!r._dataset && r._datasetKey) r._dataset = state.gbifDatasetCache.get(r._datasetKey) || r._dataset;
+        });
+      };
+
+      // Runs at most `size` requests at a time
+      const inBatches = async (items, size, task) => {
+        for (let i = 0; i < items.length; i += size) {
+          await Promise.allSettled(items.slice(i, i + size).map(task));
+        }
+      };
+
       const escapeHtml = (str) => String(str ?? '').replace(/[&<>"']/g, (c) => ({
         '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
       }[c]));
@@ -647,6 +720,26 @@
         const nextIdx = (cur + delta + len) % len;
         state.cardPhotoIdx.set(id, nextIdx);
         return { obs, nextIdx, len };
+      };
+
+      // ---------- Photo component (cards, popups, lightbox) ----------
+      const photoView = (obs) => {
+        const photos = obs._photos || [];
+        const count = photos.length;
+        const index = count ? (((state.cardPhotoIdx.get(String(obs.id)) || 0) % count) + count) % count : 0;
+        return { count, index, thumb: photos[index]?.thumb || obs._thumb || '', credit: photos[index]?.credit || '' };
+      };
+      // prefix: 'photo' on cards, 'popup' in map popups (used by the click handlers)
+      const photoControlsHtml = (obsId, { count, index }, prefix, small = false) => {
+        if (count <= 1) return '';
+        const size = small ? 'w-6 h-6 text-sm' : 'w-7 h-7 text-base';
+        const button = (dir, side, label, sign) => `<button type="button" data-${prefix}-${dir}="${escapeHtml(String(obsId))}" aria-label="${label}" class="absolute ${side}-2 top-1/2 -translate-y-1/2 ${size} rounded-full bg-black/60 hover:bg-black/80 text-white flex items-center justify-center leading-none cursor-pointer transition">${sign}</button>`;
+        return `${button('prev', 'left', 'Photo précédente', '‹')}${button('next', 'right', 'Photo suivante', '›')}
+          <span data-photo-counter class="absolute bottom-2 right-2 px-2 py-0.5 rounded-full bg-black/65 text-white text-[10px] font-semibold pointer-events-none">${index + 1}/${count}</span>`;
+      };
+      const rerenderCard = (obs) => {
+        const card = document.querySelector(`.obs-card[data-obs-id="${CSS.escape(String(obs.id))}"]`);
+        if (card) card.outerHTML = ui.buildCardHtml(obs);
       };
 
       const formatHumanDate = (raw) => {
@@ -687,6 +780,8 @@
         statusBox: document.getElementById('status-box'),
         statusTitle: document.getElementById('status-title'),
         statusDesc: document.getElementById('status-desc'),
+        statusDetail: document.getElementById('status-detail'),
+        statusRetry: document.getElementById('status-retry'),
         obsGrid: document.getElementById('obs-grid'),
         loadMoreWrap: document.getElementById('load-more-wrap'),
         loadMoreBtn: document.getElementById('load-more-btn'),
@@ -709,6 +804,8 @@
         photoModalCounter: document.getElementById('photo-modal-counter'),
         taxonTooltip: document.getElementById('taxon-tooltip'),
       };
+      // Labels are filled in by applyLanguage()
+      dom.taxonSelect.append(...GROUP_IDS.map((id) => new Option(id, id)));
 
       const syncSourceAndFilterUI = () => {
         document.querySelectorAll('.source-btn').forEach((btn) => {
@@ -902,29 +999,20 @@
             const url = escapeHtml(obs._url);
             const icon = escapeHtml(TAXON_ICONS[grp] || TAXON_ICONS.default);
             const groupLabel = escapeHtml(getTaxonLabel(grp));
-            const photos = obs._photos || [];
-            const photoCount = photos.length;
-            const popupIdx = photoCount > 0
-              ? (((state.cardPhotoIdx.get(String(obs.id)) || 0) % photoCount) + photoCount) % photoCount
-              : 0;
-            const activePhoto = photos[popupIdx]?.thumb || obs._thumb || '';
-            const popupPhotoHtml = activePhoto
-              ? `
-                <div class="relative bg-stone-100">
-                  <img src="${escapeHtml(activePhoto)}" alt="${title}" data-popup-open-photo="${escapeHtml(String(obs.id))}" class="w-full h-48 object-cover block cursor-zoom-in" onerror="this.style.display='none'" />
-                  ${photoCount > 1 ? `
-                    <button type="button" data-popup-prev="${escapeHtml(String(obs.id))}" aria-label="Photo précédente" class="absolute left-2 top-1/2 -translate-y-1/2 w-6 h-6 rounded-full bg-black/60 hover:bg-black/80 text-white flex items-center justify-center text-sm leading-none cursor-pointer">‹</button>
-                    <button type="button" data-popup-next="${escapeHtml(String(obs.id))}" aria-label="Photo suivante" class="absolute right-2 top-1/2 -translate-y-1/2 w-6 h-6 rounded-full bg-black/60 hover:bg-black/80 text-white flex items-center justify-center text-sm leading-none cursor-pointer">›</button>
-                    <span class="absolute bottom-2 right-2 px-1.5 py-0.5 rounded-full bg-black/65 text-white text-[10px] font-semibold pointer-events-none">${popupIdx + 1}/${photoCount}</span>
-                  ` : ''}
-                </div>
-              `
-              : '';
-            marker.bindPopup(`
+            // Popup content is built only when the popup opens
+            marker.bindPopup(() => {
+              const view = photoView(obs);
+              const photoHtml = view.thumb
+                ? `<div class="relative bg-stone-100">
+                  <img data-photo-img src="${escapeHtml(view.thumb)}" alt="${title}" data-popup-open-photo="${escapeHtml(String(obs.id))}" class="w-full h-48 object-cover block cursor-zoom-in" onerror="this.style.display='none'" />
+                  ${photoControlsHtml(obs.id, view, 'popup', true)}
+                </div>`
+                : '';
+              return `
               <div>
-                ${popupPhotoHtml}
+                ${photoHtml}
                 <div class="p-2.5">
-                  <div class="photo-credit text-[10px] text-stone-400">${escapeHtml(photos[popupIdx]?.credit || '')}</div>
+                  <div data-photo-credit class="text-[10px] text-stone-400">${escapeHtml(view.credit)}</div>
                   <div class="flex items-center gap-1.5 text-xs font-semibold text-stone-900">
                     <span class="shrink-0 cursor-help" data-taxon-tooltip="${groupLabel}" aria-label="${groupLabel}">${icon}</span>
                     <span class="line-clamp-1">${title}</span>
@@ -933,7 +1021,8 @@
                   <a href="${url}" target="_blank" rel="noopener noreferrer" class="inline-block mt-1.5 text-[11px] font-semibold text-emerald-700 hover:underline">${escapeHtml(t('openObs'))} →</a>
                 </div>
               </div>
-            `, { autoPanPadding: [24, 24] });
+            `;
+            }, { autoPanPadding: [24, 24] });
 
             marker.on('popupopen', (ev) => {
               const el = ev.popup?.getElement();
@@ -956,17 +1045,13 @@
                 const id = String(navBtn.dataset.popupPrev || navBtn.dataset.popupNext);
                 const { obs: targetObs, nextIdx, len } = cycleCardPhoto(id, isPrev ? -1 : 1);
                 if (!targetObs || len <= 1) return;
-                const img = el.querySelector('img');
-                const counter = el.querySelector('span');
-                if (img && targetObs._photos[nextIdx]?.thumb) img.src = targetObs._photos[nextIdx].thumb;
-                if (counter) counter.textContent = `${nextIdx + 1}/${len}`;
-                const creditEl = el.querySelector('.photo-credit');
-                if (creditEl) creditEl.textContent = targetObs._photos[nextIdx]?.credit || '';
-                const card = document.querySelector(`.obs-card[data-obs-id="${CSS.escape(id)}"]`);
-                if (card) {
-                  card.outerHTML = ui.buildCardHtml(targetObs);
-                  state.photoIndex.set(id, targetObs);
-                }
+                const view = photoView(targetObs);
+                const img = el.querySelector('[data-photo-img]');
+                if (img && view.thumb) img.src = view.thumb;
+                el.querySelector('[data-photo-counter]').textContent = `${view.index + 1}/${view.count}`;
+                el.querySelector('[data-photo-credit]').textContent = view.credit;
+                rerenderCard(targetObs);
+                state.photoIndex.set(id, targetObs);
               });
             });
 
@@ -1111,14 +1196,14 @@
             });
             if (state.user) p.set('user_login', state.user);
             if (!state.crustaceaId) {
-              const r = await fetch('https://api.inaturalist.org/v1/taxa?q=Crustacea&rank=subphylum', { signal });
+              const r = await fetchWithRetry('https://api.inaturalist.org/v1/taxa?q=Crustacea&rank=subphylum', { signal });
               if (r.ok) state.crustaceaId = (await r.json()).results?.find((x) => x.name === 'Crustacea')?.id || null;
             }
             if (state.taxonGroup === 'Malacostraca') {
               if (!state.crustaceaId) throw new Error('Crustacea not found');
               p.set('taxon_id', String(state.crustaceaId));
             } else if (state.taxonGroup) {
-              p.set('iconic_taxa', state.taxonGroup === 'Herps' ? 'Reptilia,Amphibia' : state.taxonGroup);
+              p.set('iconic_taxa', GROUPS[state.taxonGroup]?.inat || state.taxonGroup);
             }
             if (state.filter === 'research') p.set('quality_grade', 'research');
             if (state.filter === 'unvalidated') p.set('quality_grade', 'needs_id,casual');
@@ -1134,15 +1219,15 @@
               state.apiVersion = 'v2';
               const v2Params = new URLSearchParams(p);
               v2Params.set('fields', '(id:!t,uri:!t,observed_on:!t,observed_on_string:!t,quality_grade:!t,species_guess:!t,iconic_taxon_name:!t,geojson:!t,photos:(url:!t,attribution:!t,license_code:!t),taxon:(ancestor_ids:!t,name:!t,preferred_common_name:!t,iconic_taxon_name:!t),user:(login:!t))');
-              res = await fetch(`https://api.inaturalist.org/v2/observations?${v2Params}`, { signal });
+              res = await fetchWithRetry(`https://api.inaturalist.org/v2/observations?${v2Params}`, { signal });
               if (res.status === 422) return { results: [], total: 0, hasMore: false };
-              if (!res.ok) throw new Error(`HTTP ${res.status}`);
+              if (!res.ok) throw httpError(res.status);
             } catch (err) {
               if (err.name === 'AbortError') throw err;
               state.apiVersion = 'v1';
-              res = await fetch(`https://api.inaturalist.org/v1/observations?${p}`, { signal });
+              res = await fetchWithRetry(`https://api.inaturalist.org/v1/observations?${p}`, { signal });
               if (res.status === 422) return { results: [], total: 0, hasMore: false };
-              if (!res.ok) throw new Error(`HTTP ${res.status}`);
+              if (!res.ok) throw httpError(res.status);
             }
 
             const data = await res.json();
@@ -1167,9 +1252,7 @@
               const names = GBIF_EXTRA_NAMES[state.taxonGroup] || [];
               const matched = await Promise.all(names.map(async (name) => {
                 if (!state.gbifNameKeys.has(name)) {
-                  const r = await fetch(`https://api.gbif.org/v1/species/match?kingdom=Animalia&name=${name}`, { signal });
-                  if (!r.ok) throw new Error(`HTTP ${r.status}`);
-                  const m = await r.json();
+                  const m = await fetchJson(`https://api.gbif.org/v1/species/match?kingdom=Animalia&name=${name}`, signal);
                   state.gbifNameKeys.set(name, m.matchType === 'EXACT' ? m.usageKey : null);
                 }
                 return state.gbifNameKeys.get(name);
@@ -1193,12 +1276,7 @@
             const search = async (extra) => {
               const p = new URLSearchParams(base);
               Object.entries(extra).forEach(([k, v]) => p.set(k, String(v)));
-              const res = await fetch(`https://api.gbif.org/v1/occurrence/search?${p}`, { signal });
-              if (!res.ok) {
-                const detail = (await res.text().catch(() => '')).slice(0, 200);
-                throw new Error(`HTTP ${res.status} ${detail}`);
-              }
-              return res.json();
+              return fetchJson(`https://api.gbif.org/v1/occurrence/search?${p}`, signal);
             };
             const newestFirst = (a, b) => (b.eventDate || '').localeCompare(a.eventDate || '');
             // Splits a query into date slices, most recent first
@@ -1244,77 +1322,7 @@
             }
             const results = next.buffer.splice(0, state.pageSize).map(normalizeGbifOcc);
 
-            // Resolve vernacular names in the current UI language via GBIF species vernacularNames API
-            const missingTaxonKeys = [...new Set(
-              results
-                .filter((r) => !r.vernacularName && r._taxonKey)
-                .map((r) => String(r._taxonKey))
-                .filter((key) => !state.gbifVernacularCache.has(`${key}:${state.lang}`))
-            )];
-            if (missingTaxonKeys.length > 0) {
-              const langCodes = {
-                fr: ['fra', 'fr'],
-                en: ['eng', 'en'],
-                es: ['spa', 'es'],
-                de: ['deu', 'ger', 'de'],
-                it: ['ita', 'it'],
-              };
-              const targetLangs = langCodes[state.lang] || [state.lang];
-              await Promise.allSettled(missingTaxonKeys.slice(0, 40).map(async (key) => {
-                try {
-                  const vRes = await fetch(`https://api.gbif.org/v1/species/${encodeURIComponent(key)}/vernacularNames?limit=100`, { signal });
-                  if (!vRes.ok) return;
-                  const vJson = await vRes.json();
-                  const list = vJson?.results || [];
-                  let picked = '';
-                  for (const code of targetLangs) {
-                    const match = list.find((item) => (item.language || '').toLowerCase() === code && item.vernacularName);
-                    if (match) {
-                      picked = match.vernacularName;
-                      break;
-                    }
-                  }
-                  if (picked) {
-                    state.gbifVernacularCache.set(`${key}:${state.lang}`, picked);
-                  }
-                } catch {
-                  // Ignore individual vernacular lookup errors
-                }
-              }));
-              results.forEach((r) => {
-                if (!r.vernacularName && r._taxonKey) {
-                  const resolved = state.gbifVernacularCache.get(`${r._taxonKey}:${state.lang}`);
-                  if (resolved) {
-                    r._title = resolved;
-                    r._sci = r.scientificName && r.scientificName !== resolved ? r.scientificName : '';
-                  }
-                }
-              });
-            }
-
-            const missingKeys = [...new Set(
-              results
-                .map((r) => r._datasetKey)
-                .filter((k) => k && !state.gbifDatasetCache.has(k))
-            )];
-            if (missingKeys.length > 0) {
-              await Promise.allSettled(missingKeys.slice(0, 30).map(async (key) => {
-                try {
-                  const dRes = await fetch(`https://api.gbif.org/v1/dataset/${encodeURIComponent(key)}`, { signal });
-                  if (!dRes.ok) return;
-                  const dJson = await dRes.json();
-                  const title = dJson?.title || '';
-                  if (title) state.gbifDatasetCache.set(key, title);
-                } catch {
-                  // Ignore individual dataset lookup errors
-                }
-              }));
-              results.forEach((r) => {
-                if (!r._dataset && r._datasetKey && state.gbifDatasetCache.has(r._datasetKey)) {
-                  r._dataset = state.gbifDatasetCache.get(r._datasetKey);
-                }
-              });
-            }
+            await enrichGbif(results, signal);
 
             signal.throwIfAborted();
             state.gbifCursor = next;
@@ -1330,7 +1338,18 @@
           dom.statusTitle.textContent = title;
           dom.statusDesc.textContent = desc;
           dom.statusDesc.classList.toggle('hidden', !desc);
+          dom.statusDetail.classList.add('hidden');
+          dom.statusRetry.classList.add('hidden');
           dom.statusBox.classList.remove('hidden');
+        },
+        showError(err, retry) {
+          ui.showStatus(t('errorTitle'), t(errorKey(err)));
+          dom.statusDetail.textContent = err.message || String(err);
+          dom.statusDetail.classList.remove('hidden');
+          dom.statusRetry.textContent = t('retry');
+          dom.statusRetry.onclick = retry;
+          dom.statusRetry.classList.remove('hidden');
+          dom.statusBox.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
         },
         hideStatus() {
           dom.statusBox.classList.add('hidden');
@@ -1340,23 +1359,12 @@
           const icon = TAXON_ICONS[grp] || TAXON_ICONS.default;
           const groupLabel = getTaxonLabel(grp);
           const isActive = state.activeId === String(obs.id);
-          const photos = obs._photos || [];
-          const photoCount = photos.length;
-          const rawIdx = state.cardPhotoIdx.get(String(obs.id)) || 0;
-          const photoIdx = photoCount > 0 ? ((rawIdx % photoCount) + photoCount) % photoCount : 0;
-          const activePhoto = photos[photoIdx]?.thumb || obs._thumb || '';
+          const view = photoView(obs);
+          const activePhoto = view.thumb;
 
           const photoHtml = activePhoto
             ? `<img src="${escapeHtml(activePhoto)}" alt="${escapeHtml(obs._title)}" loading="lazy" class="w-full h-56 sm:h-60 object-cover cursor-zoom-in" data-open-photo="${escapeHtml(String(obs.id))}" onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'w-full h-56 sm:h-60 bg-stone-100 flex flex-col items-center justify-center text-stone-400 text-xs gap-1',innerHTML:'<span class=text-2xl>${icon}</span><span>${escapeHtml(t('noPhoto'))}</span>'}))" />`
             : `<div class="w-full h-56 sm:h-60 bg-stone-100 flex flex-col items-center justify-center text-stone-400 text-xs gap-1"><span class="text-2xl">${icon}</span><span>${escapeHtml(t('noPhoto'))}</span></div>`;
-
-          const carouselControls = photoCount > 1
-            ? `
-              <button type="button" data-photo-prev="${escapeHtml(String(obs.id))}" aria-label="Photo précédente" class="absolute left-2 top-1/2 -translate-y-1/2 w-7 h-7 rounded-full bg-black/55 hover:bg-black/75 text-white flex items-center justify-center text-base leading-none cursor-pointer transition">‹</button>
-              <button type="button" data-photo-next="${escapeHtml(String(obs.id))}" aria-label="Photo suivante" class="absolute right-2 top-1/2 -translate-y-1/2 w-7 h-7 rounded-full bg-black/55 hover:bg-black/75 text-white flex items-center justify-center text-base leading-none cursor-pointer transition">›</button>
-              <span class="absolute bottom-2 right-2 px-2 py-0.5 rounded-full bg-black/65 text-white text-[10px] font-semibold pointer-events-none">${photoIdx + 1}/${photoCount}</span>
-            `
-            : '';
 
           const badge = state.source === 'inat'
             ? (obs._quality === 'research'
@@ -1372,8 +1380,8 @@
             <article data-obs-id="${escapeHtml(String(obs.id))}" class="obs-card bg-white rounded-2xl border border-stone-200 overflow-hidden shadow-sm hover:shadow-md transition flex flex-col cursor-pointer ${isActive ? 'card-active' : ''}">
               <div class="relative">
                 ${photoHtml}
-                ${photos[photoIdx]?.credit ? `<div class="absolute bottom-2 left-2 max-w-[70%] truncate px-2 py-0.5 rounded-full bg-black/55 text-white text-[10px] pointer-events-none" title="${escapeHtml(photos[photoIdx].credit)}">${escapeHtml(photos[photoIdx].credit)}</div>` : ''}
-                ${carouselControls}
+                ${view.credit ? `<div class="absolute bottom-2 left-2 max-w-[70%] truncate px-2 py-0.5 rounded-full bg-black/55 text-white text-[10px] pointer-events-none" title="${escapeHtml(view.credit)}">${escapeHtml(view.credit)}</div>` : ''}
+                ${photoControlsHtml(obs.id, view, 'photo')}
               </div>
               <div class="p-3.5 flex-1 flex flex-col gap-1.5">
                 <div class="flex items-start justify-between gap-2">
@@ -1399,19 +1407,7 @@
           });
         },
         renderLegend() {
-          const entries = [
-            ['Aves', 'taxonAves'],
-            ['Mammalia', 'taxonMammalia'],
-            ['Herps', 'taxonHerps'],
-            ['Actinopterygii', 'taxonActinopterygii'],
-            ['Insecta', 'taxonInsecta'],
-            ['Arachnida', 'taxonArachnida'],
-            ['Malacostraca', 'taxonMalacostraca'],
-            ['Mollusca', 'taxonMollusca'],
-            ['Plantae', 'taxonPlantae'],
-            ['Fungi', 'taxonFungi'],
-            ['Animalia', 'taxonAnimalia'],
-          ];
+          const entries = [...GROUP_IDS, 'Animalia'].map((id) => [id, `taxon${id}`]);
           dom.mapLegend.innerHTML = entries.map(([key, i18nKey]) => `
             <span class="inline-flex items-center gap-1.5">
               <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:${TAXON_COLORS[key]}"></span>
@@ -1419,7 +1415,7 @@
             </span>
           `).join('');
         },
-        render(fitMap = false) {
+        render(fitMap = false, from = 0) {
           const visible = state.observations;
 
           state.photoIndex.clear();
@@ -1436,7 +1432,9 @@
           }
 
           ui.hideStatus();
-          dom.obsGrid.innerHTML = visible.map((o) => ui.buildCardHtml(o)).join('');
+          const cards = visible.slice(from).map((o) => ui.buildCardHtml(o)).join('');
+          if (from) dom.obsGrid.insertAdjacentHTML('beforeend', cards);
+          else dom.obsGrid.innerHTML = cards;
           dom.stats.textContent = t('loadedCount', visible.length, Math.max(state.totalResults || 0, visible.length));
           mapCtrl.renderMarkers(visible, fitMap);
         },
@@ -1485,19 +1483,8 @@
           if (filterLabels[btn.dataset.filter]) btn.textContent = filterLabels[btn.dataset.filter];
         });
 
-        const taxonLabels = {
-          '': `🔍 ${t('taxonAll')}`,
-          Aves: `🐦 ${t('taxonAves')}`,
-          Mammalia: `🦊 ${t('taxonMammalia')}`,
-          Herps: `🦎 ${t('taxonHerps')}`,
-          Actinopterygii: `🐟 ${t('taxonActinopterygii')}`,
-          Insecta: `🦋 ${t('taxonInsecta')}`,
-          Arachnida: `🕷️ ${t('taxonArachnida')}`,
-          Malacostraca: `🦀 ${t('taxonMalacostraca')}`,
-          Mollusca: `🐌 ${t('taxonMollusca')}`,
-          Plantae: `🌿 ${t('taxonPlantae')}`,
-          Fungi: `🍄 ${t('taxonFungi')}`,
-        };
+        const taxonLabels = Object.fromEntries(GROUP_IDS.map((id) => [id, `${GROUPS[id].icon} ${t(`taxon${id}`)}`]));
+        taxonLabels[''] = `🔍 ${t('taxonAll')}`;
         Array.from(dom.taxonSelect.options).forEach((opt) => {
           if (Object.prototype.hasOwnProperty.call(taxonLabels, opt.value)) {
             opt.textContent = taxonLabels[opt.value];
@@ -1538,6 +1525,7 @@
             signal: ctrl.signal,
           });
           applyLanguage();
+          const shown = state.observations.length;
 
           results.forEach((obs) => {
             const key = String(obs.id);
@@ -1554,13 +1542,16 @@
           }
 
           state.hasMore = hasMore;
-          ui.render(fitMap && reset);
+          ui.render(fitMap && reset, reset ? 0 : shown);
 
           dom.loadMoreWrap.classList.toggle('hidden', !hasMore);
           dom.loadMoreWrap.classList.toggle('flex', hasMore);
         } catch (err) {
           if (err.name === 'AbortError') return;
-          ui.showStatus(t('errorTitle'), err.message || String(err));
+          ui.showError(err, () => {
+            ui.hideStatus();
+            loadObservations({ reset, fitMap });
+          });
         } finally {
           if (ctrl === state.abortCtrl) {
             state.loading = false;
@@ -1763,8 +1754,7 @@
           const id = String(navBtn.dataset.photoPrev || navBtn.dataset.photoNext);
           const { obs, len } = cycleCardPhoto(id, isPrev ? -1 : 1);
           if (!obs || len <= 1) return;
-          const card = document.querySelector(`.obs-card[data-obs-id="${CSS.escape(id)}"]`);
-          if (card) card.outerHTML = ui.buildCardHtml(obs);
+          rerenderCard(obs);
           return;
         }
 
