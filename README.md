@@ -55,3 +55,23 @@ The entire application lives in a single HTML file (`nov.html`) with no backend 
 5. **Rendering & Event Delegation (`ui`, `mapCtrl`)**:
    - `ui.render()` rebuilds the card grid, and delegates clicks for carousels, lightbox triggers, external links, and map focusing.
    - `mapCtrl` manages Leaflet layers, recreates `L.circleMarker` instances per render, binds carousel-aware popups, and coordinates `moveend` before calling `openPopup()` in `focusObservation()`.
+
+# Nature Poster & Booklet Studio
+
+**Nature Poster & Booklet Studio** (`nov-poster.html`) is a standalone, client-side web companion to `nov.html` designed to turn exported biodiversity observations into clean posters and printable booklets. Keeping layout and export in a separate app preserves the speed and ergonomics of the main explorer while sharing its visual identity (`Inter`, `stone`/`emerald` palette, and taxonomic badges).
+
+<img width="1636" height="1001" alt="image" src="https://github.com/user-attachments/assets/d66b0abc-4f64-4682-ac4b-b9ae8262aa1d" />
+
+### Key Features
+
+* **GeoJSON import & demo data**: Drag-and-drop or file-picker import for `.geojson`/`.json` files exported from `nov.html`, plus a built-in garden sample dataset.
+* **Poster & booklet layouts**: Switch between a single-sheet poster grid and multi-page booklet sheets (grouped by taxon/date or paginated into 12-card blocks).
+* **Grouping, sorting & column control**: Organize tiles by none, taxonomic group, or observation date; sort manually or by date/name; adjust grid density from 3 to 6 columns.
+* **Lightweight tile editing**: Cycle through multiple photos per observation (`associatedMedia`), reorder tiles (`‹`/`›`), hide entries (`×`), and restore hidden items.
+* **Print/PDF & PNG export**: Print-ready `@media print` pagination for PDF output and a best-effort high-DPI PNG export with CORS feedback.
+
+### Architecture
+
+* **Single-file HTML/JS/CSS**: Bundles Tailwind CSS (CDN), Google Fonts (`Inter`), and vanilla JavaScript with no build step or backend.
+* **Normalized client state**: Parses GeoJSON features into a common item model (`uid`, `title`, `scientificName`, `taxonGroup`, `date`, `observer`, `photos`, `credits`) paired with UI-only edit maps (`hiddenIds`, `photoChoice`, manual order).
+* **Reactive rendering & event delegation**: Uses a single `render()` pipeline and delegated click handlers on `#print-root` to drive poster/booklet sheets and inline tile actions.
