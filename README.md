@@ -6,9 +6,9 @@ A single-file, zero-build web application for exploring biodiversity observation
 
 <img width="1649" height="948" alt="image" src="https://github.com/user-attachments/assets/ea8487e7-4090-4bd2-a042-16f941fcd422" />
 
-Generated with Gemini, improved with Claude.
+🤖 Generated with Gemini, improved with Claude.
 
-Available at https://camillemonchicourt.github.io/Nature-Observations-Viewer/nov.html.
+🔗 Available at https://camillemonchicourt.github.io/Nature-Observations-Viewer/nov.html.
 
 ## Features
 
@@ -62,6 +62,10 @@ The entire application lives in a single HTML file (`nov.html`) with no backend 
 
 <img width="1636" height="1001" alt="image" src="https://github.com/user-attachments/assets/d66b0abc-4f64-4682-ac4b-b9ae8262aa1d" />
 
+🤖 Generated with Gemini.
+
+🔗 Available at https://camillemonchicourt.github.io/Nature-Observations-Viewer/nov-poster.html.
+
 ### Key Features
 
 * **GeoJSON import & demo data**: Drag-and-drop or file-picker import for `.geojson`/`.json` files exported from `nov.html`, plus a built-in garden sample dataset.
@@ -75,3 +79,7 @@ The entire application lives in a single HTML file (`nov.html`) with no backend 
 * **Single-file HTML/JS/CSS**: Bundles Tailwind CSS (CDN), Google Fonts (`Inter`), and vanilla JavaScript with no build step or backend.
 * **Normalized client state**: Parses GeoJSON features into a common item model (`uid`, `title`, `scientificName`, `taxonGroup`, `date`, `observer`, `photos`, `credits`) paired with UI-only edit maps (`hiddenIds`, `photoChoice`, manual order).
 * **Reactive rendering & event delegation**: Uses a single `render()` pipeline and delegated click handlers on `#print-root` to drive poster/booklet sheets and inline tile actions.
+
+------
+
+<img alt="NOV presentation" src="https://raw.githubusercontent.com/camillemonchicourt/Nature-Observations-Viewer/refs/heads/gh-pages/docs/NOV-presentation.jpg" />
