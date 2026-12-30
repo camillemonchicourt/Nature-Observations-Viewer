@@ -1,0 +1,564 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Nature Poster &amp; Booklet Studio</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    body { font-family: 'Inter', sans-serif; }
+    .sheet-shadow { box-shadow: 0 12px 36px -12px rgba(28, 25, 23, 0.18), 0 0 0 1px rgba(214, 211, 209, 0.8); }
+    .poster-grid { display: grid; gap: 14px; }
+    @media print {
+      body { background: #fff !important; }
+      .no-print { display: none !important; }
+      #print-root { padding: 0 !important; margin: 0 !important; gap: 0 !important; }
+      .sheet { box-shadow: none !important; border: none !important; break-after: page; page-break-after: always; }
+      .sheet:last-child { break-after: auto; page-break-after: auto; }
+      @page { size: A4; margin: 10mm; }
+    }
+  </style>
+</head>
+<body class="bg-stone-50 text-stone-800 antialiased min-h-screen flex flex-col">
+
+  <!-- Header (matches nov.html style) -->
+  <header class="no-print bg-white border-b border-stone-200 px-4 py-3 sm:px-6 sticky top-0 z-30">
+    <div class="max-w-[1600px] mx-auto flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-9 h-9 rounded-xl bg-emerald-600 text-white flex items-center justify-center shrink-0 shadow-sm">
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 5a1 1 0 011-1h14a1 1 0 011 1v14a1 1 0 01-1 1H5a1 1 0 01-1-1V5z" />
+            <path stroke-linecap="round" stroke-linejoin="round" d="M8 14l2.5-3 2 2.5L16 9l3 5" />
+          </svg>
+        </div>
+        <div class="min-w-0">
+          <h1 class="text-base sm:text-lg font-bold text-stone-900 truncate">Atelier Poster &amp; Livret</h1>
+          <p class="text-xs text-stone-500 truncate">Import GeoJSON exporté depuis nov.html • Aperçu, édition légère &amp; PDF/PNG</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 flex-wrap">
+        <label class="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold rounded-xl shadow-sm cursor-pointer transition inline-flex items-center gap-1.5">
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M12 4v12m0-12l-4 4m4-4l4 4" />
+          </svg>
+          <span>Importer GeoJSON</span>
+          <input id="file-input" type="file" accept=".geojson,.json,application/geo+json,application/json" class="hidden" />
+        </label>
+
+        <button id="demo-btn" type="button" class="px-3 py-1.5 bg-stone-100 hover:bg-stone-200 border border-stone-200 text-stone-700 text-xs font-semibold rounded-xl transition cursor-pointer">
+          Exemple jardin
+        </button>
+
+        <button id="png-btn" type="button" class="px-3 py-1.5 bg-white hover:bg-stone-50 border border-stone-200 text-stone-700 text-xs font-semibold rounded-xl transition cursor-pointer">
+          Exporter PNG
+        </button>
+
+        <button id="pdf-btn" type="button" class="px-3 py-1.5 bg-stone-900 hover:bg-stone-800 text-white text-xs font-semibold rounded-xl transition cursor-pointer">
+          PDF / Imprimer
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <div class="flex-1 flex flex-col lg:flex-row max-w-[1600px] w-full mx-auto">
+
+    <!-- Sidebar Controls -->
+    <aside class="no-print w-full lg:w-80 shrink-0 bg-white border-b lg:border-b-0 lg:border-r border-stone-200 p-4 flex flex-col gap-4">
+      <div>
+        <label for="title-input" class="block text-xs font-semibold text-stone-600 mb-1">Titre du poster / livret</label>
+        <input id="title-input" type="text" value="Biodiversité du jardin"
+          class="w-full px-3 py-2 bg-stone-50 border border-stone-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white" />
+      </div>
+
+      <div>
+        <label for="subtitle-input" class="block text-xs font-semibold text-stone-600 mb-1">Sous-titre (zone, observateur, période)</label>
+        <input id="subtitle-input" type="text" placeholder="Ex. Gap • Printemps–Été 2026"
+          class="w-full px-3 py-2 bg-stone-50 border border-stone-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white" />
+      </div>
+
+      <div class="grid grid-cols-2 gap-2.5">
+        <div>
+          <label for="mode-select" class="block text-xs font-semibold text-stone-600 mb-1">Format</label>
+          <select id="mode-select" class="w-full px-2.5 py-2 bg-white border border-stone-200 rounded-xl text-xs font-semibold text-stone-700">
+            <option value="poster">Poster (1 planche)</option>
+            <option value="booklet">Livret (fiches / page)</option>
+          </select>
+        </div>
+        <div>
+          <label for="group-select" class="block text-xs font-semibold text-stone-600 mb-1">Regroupement</label>
+          <select id="group-select" class="w-full px-2.5 py-2 bg-white border border-stone-200 rounded-xl text-xs font-semibold text-stone-700">
+            <option value="none">Aucun (grille)</option>
+            <option value="taxonGroup">Groupe taxonomique</option>
+            <option value="date">Date d'observation</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-2 gap-2.5">
+        <div>
+          <label for="cols-select" class="block text-xs font-semibold text-stone-600 mb-1">Colonnes</label>
+          <select id="cols-select" class="w-full px-2.5 py-2 bg-white border border-stone-200 rounded-xl text-xs font-semibold text-stone-700">
+            <option value="3">3 colonnes</option>
+            <option value="4" selected>4 colonnes</option>
+            <option value="5">5 colonnes</option>
+            <option value="6">6 colonnes</option>
+          </select>
+        </div>
+        <div>
+          <label for="sort-select" class="block text-xs font-semibold text-stone-600 mb-1">Tri</label>
+          <select id="sort-select" class="w-full px-2.5 py-2 bg-white border border-stone-200 rounded-xl text-xs font-semibold text-stone-700">
+            <option value="manual">Ordre manuel</option>
+            <option value="date-desc">Date (récent → ancien)</option>
+            <option value="date-asc">Date (ancien → récent)</option>
+            <option value="name-asc">Nom (A → Z)</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="pt-2 border-t border-stone-100 flex items-center justify-between text-xs text-stone-500">
+        <span id="summary-count">0 observation</span>
+        <button id="restore-btn" type="button" class="text-emerald-700 hover:underline font-semibold cursor-pointer">
+          Restaurer masquées
+        </button>
+      </div>
+
+      <div id="toast" class="hidden rounded-xl bg-amber-50 border border-amber-200 px-3 py-2 text-xs text-amber-800"></div>
+    </aside>
+
+    <!-- Preview Area -->
+    <main class="flex-1 p-4 sm:p-6 overflow-x-auto">
+      <div id="dropzone" class="rounded-2xl border-2 border-dashed border-stone-200 bg-stone-100/60 p-4 sm:p-6 transition">
+        <div id="print-root" class="flex flex-col items-center gap-6"></div>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    (() => {
+      'use strict';
+
+      const TAXON_META = {
+        Birds: { icon: '🐦', color: '#0066ff', label: 'Oiseaux' },
+        Mammals: { icon: '🦊', color: '#b45309', label: 'Mammifères' },
+        'Reptiles & amphibians': { icon: '🦎', color: '#15803d', label: 'Reptiles & amphibiens' },
+        Fish: { icon: '🐟', color: '#1e1b4b', label: 'Poissons' },
+        Insects: { icon: '🦋', color: '#ff6d00', label: 'Insectes' },
+        Arachnids: { icon: '🕷️', color: '#7e22ce', label: 'Araignées' },
+        Crustaceans: { icon: '🦀', color: '#dc2626', label: 'Crustacés' },
+        Molluscs: { icon: '🐌', color: '#0891b2', label: 'Mollusques' },
+        Plants: { icon: '🌿', color: '#16a34a', label: 'Plantes' },
+        Fungi: { icon: '🍄', color: '#e11d48', label: 'Champignons' },
+        'Other animals': { icon: '🐾', color: '#64748b', label: 'Autres animaux' },
+      };
+
+      const state = {
+        items: [],
+        hiddenIds: new Set(),
+        photoChoice: new Map(),
+        title: 'Biodiversité du jardin',
+        subtitle: '',
+        mode: 'poster',
+        groupBy: 'none',
+        cols: 4,
+        sort: 'manual',
+        metadata: null,
+      };
+
+      const dom = {
+        fileInput: document.getElementById('file-input'),
+        demoBtn: document.getElementById('demo-btn'),
+        pngBtn: document.getElementById('png-btn'),
+        pdfBtn: document.getElementById('pdf-btn'),
+        titleInput: document.getElementById('title-input'),
+        subtitleInput: document.getElementById('subtitle-input'),
+        modeSelect: document.getElementById('mode-select'),
+        groupSelect: document.getElementById('group-select'),
+        colsSelect: document.getElementById('cols-select'),
+        sortSelect: document.getElementById('sort-select'),
+        summaryCount: document.getElementById('summary-count'),
+        restoreBtn: document.getElementById('restore-btn'),
+        toast: document.getElementById('toast'),
+        dropzone: document.getElementById('dropzone'),
+        printRoot: document.getElementById('print-root'),
+      };
+
+      const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[c]));
+
+      const showToast = (msg) => {
+        dom.toast.textContent = msg;
+        dom.toast.classList.toggle('hidden', !msg);
+      };
+
+      const splitPipe = (raw) => String(raw || '').split('|').map((s) => s.trim()).filter(Boolean);
+
+      const parseGeoJson = (text) => {
+        const data = JSON.parse(text);
+        const features = Array.isArray(data?.features) ? data.features : [];
+        state.metadata = data?.metadata || null;
+        if (state.metadata?.filters?.observer) {
+          dom.subtitleInput.value = `Observateur : ${state.metadata.filters.observer}`;
+          state.subtitle = dom.subtitleInput.value;
+        }
+        state.hiddenIds.clear();
+        state.photoChoice.clear();
+        state.items = features.map((f, idx) => {
+          const p = f.properties || {};
+          const photos = splitPipe(p.associatedMedia);
+          const credits = splitPipe(p.mediaCredits);
+          const coords = Array.isArray(f.geometry?.coordinates) ? f.geometry.coordinates : null;
+          return {
+            uid: String(p.occurrenceID || f.id || idx),
+            title: p.vernacularName || p.scientificName || `#${idx + 1}`,
+            scientificName: p.vernacularName && p.scientificName && p.vernacularName !== p.scientificName ? p.scientificName : '',
+            taxonGroup: p.taxonGroup || 'Other animals',
+            date: String(p.eventDate || '').slice(0, 10),
+            observer: p.recordedBy || '',
+            locality: p.locality || '',
+            url: p.references || '',
+            coords,
+            photos,
+            credits,
+          };
+        });
+        showToast('');
+        render();
+      };
+
+      const DEMO_GEOJSON = {
+        type: 'FeatureCollection',
+        metadata: { source: 'inat', filters: { observer: 'exemple_jardin' } },
+        features: [
+          {
+            type: 'Feature',
+            geometry: { type: 'Point', coordinates: [6.07, 44.56] },
+            properties: {
+              occurrenceID: 'demo-1',
+              vernacularName: 'Mésange charbonnière',
+              scientificName: 'Parus major',
+              taxonGroup: 'Birds',
+              eventDate: '2026-05-12',
+              recordedBy: 'exemple_jardin',
+              locality: 'Jardin potager',
+              associatedMedia: 'https://inaturalist-open-data.s3.amazonaws.com/photos/123456/medium.jpg',
+              mediaCredits: 'CC BY',
+            },
+          },
+          {
+            type: 'Feature',
+            geometry: { type: 'Point', coordinates: [6.07, 44.56] },
+            properties: {
+              occurrenceID: 'demo-2',
+              vernacularName: 'Vulcain',
+              scientificName: 'Vanessa atalanta',
+              taxonGroup: 'Insects',
+              eventDate: '2026-06-18',
+              recordedBy: 'exemple_jardin',
+              locality: 'Buddleia',
+              associatedMedia: '',
+              mediaCredits: '',
+            },
+          },
+          {
+            type: 'Feature',
+            geometry: { type: 'Point', coordinates: [6.07, 44.56] },
+            properties: {
+              occurrenceID: 'demo-3',
+              vernacularName: 'Coquelicot',
+              scientificName: 'Papaver rhoeas',
+              taxonGroup: 'Plants',
+              eventDate: '2026-05-29',
+              recordedBy: 'exemple_jardin',
+              locality: 'Bordure',
+              associatedMedia: '',
+              mediaCredits: '',
+            },
+          },
+          {
+            type: 'Feature',
+            geometry: { type: 'Point', coordinates: [6.07, 44.56] },
+            properties: {
+              occurrenceID: 'demo-4',
+              vernacularName: 'Escargot de Bourgogne',
+              scientificName: 'Helix pomatia',
+              taxonGroup: 'Molluscs',
+              eventDate: '2026-04-21',
+              recordedBy: 'exemple_jardin',
+              locality: 'Haie',
+              associatedMedia: '',
+              mediaCredits: '',
+            },
+          },
+        ],
+      };
+
+      const visibleItems = () => {
+        const list = state.items.filter((it) => !state.hiddenIds.has(it.uid));
+        if (state.sort === 'date-desc') return [...list].sort((a, b) => b.date.localeCompare(a.date));
+        if (state.sort === 'date-asc') return [...list].sort((a, b) => a.date.localeCompare(b.date));
+        if (state.sort === 'name-asc') return [...list].sort((a, b) => a.title.localeCompare(b.title, 'fr'));
+        return list;
+      };
+
+      const groupItems = (list) => {
+        if (state.groupBy === 'none') return [{ label: '', items: list }];
+        const map = new Map();
+        list.forEach((it) => {
+          const key = state.groupBy === 'taxonGroup'
+            ? (TAXON_META[it.taxonGroup]?.label || it.taxonGroup || 'Autres')
+            : (it.date || 'Sans date');
+          if (!map.has(key)) map.set(key, []);
+          map.get(key).push(it);
+        });
+        return Array.from(map.entries()).map(([label, items]) => ({ label, items }));
+      };
+
+      const cardHtml = (it, compact = false) => {
+        const meta = TAXON_META[it.taxonGroup] || { icon: '🔍', color: '#475569', label: it.taxonGroup || 'Observation' };
+        const pIdx = state.photoChoice.get(it.uid) || 0;
+        const photoUrl = it.photos[pIdx] || '';
+        const hasMulti = it.photos.length > 1;
+        const imgH = compact ? 'h-40' : 'h-36 sm:h-40';
+
+        const mediaHtml = photoUrl
+          ? `<img src="${esc(photoUrl)}" alt="${esc(it.title)}" crossorigin="anonymous" class="w-full ${imgH} object-cover bg-stone-100 block" />`
+          : `<div class="w-full ${imgH} bg-stone-100 flex flex-col items-center justify-center text-stone-400 gap-1">
+               <span class="text-2xl">${meta.icon}</span>
+               <span class="text-[11px] font-medium">Sans photo</span>
+             </div>`;
+
+        return `
+          <article data-uid="${esc(it.uid)}" class="obs-tile group relative bg-white rounded-xl border border-stone-200 overflow-hidden flex flex-col">
+            <div class="relative">
+              ${mediaHtml}
+              <span class="absolute top-2 left-2 w-6 h-6 rounded-full bg-white/95 border border-stone-200 flex items-center justify-center text-xs shadow-sm" title="${esc(meta.label)}">${meta.icon}</span>
+              <div class="no-print absolute top-2 right-2 flex items-center gap-1 opacity-0 group-hover:opacity-100 transition">
+                ${hasMulti ? `<button type="button" data-cycle="${esc(it.uid)}" title="Changer de photo (${pIdx + 1}/${it.photos.length})" class="px-1.5 py-0.5 rounded-md bg-black/75 text-white text-[10px] font-semibold cursor-pointer">${pIdx + 1}/${it.photos.length}</button>` : ''}
+                <button type="button" data-move-prev="${esc(it.uid)}" title="Déplacer avant" class="w-6 h-6 rounded-md bg-black/75 text-white text-xs font-bold cursor-pointer">‹</button>
+                <button type="button" data-move-next="${esc(it.uid)}" title="Déplacer après" class="w-6 h-6 rounded-md bg-black/75 text-white text-xs font-bold cursor-pointer">›</button>
+                <button type="button" data-hide="${esc(it.uid)}" title="Masquer" class="w-6 h-6 rounded-md bg-red-600/90 text-white text-xs font-bold cursor-pointer">×</button>
+              </div>
+            </div>
+            <div class="p-2.5 flex flex-col gap-0.5">
+              <div class="text-xs sm:text-sm font-semibold text-stone-900 leading-snug line-clamp-1">${esc(it.title)}</div>
+              ${it.scientificName ? `<div class="text-[11px] italic text-stone-500 truncate">${esc(it.scientificName)}</div>` : ''}
+              <div class="text-[11px] text-stone-400 mt-0.5 flex items-center justify-between gap-1">
+                <span>${esc(it.date || 'Date inconnue')}</span>
+                ${it.observer ? `<span class="truncate">${esc(it.observer)}</span>` : ''}
+              </div>
+            </div>
+          </article>
+        `;
+      };
+
+      const sheetHeaderHtml = (total, groupsCount) => `
+        <div class="flex flex-wrap items-end justify-between gap-3 pb-4 border-b border-stone-200">
+          <div>
+            <h2 class="text-xl sm:text-2xl font-bold text-stone-900 tracking-tight">${esc(state.title || 'Biodiversité')}</h2>
+            ${state.subtitle ? `<p class="text-xs sm:text-sm text-stone-500 mt-0.5">${esc(state.subtitle)}</p>` : ''}
+          </div>
+          <div class="flex items-center gap-2 text-xs font-semibold">
+            <span class="px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">${total} observation${total > 1 ? 's' : ''}</span>
+            ${groupsCount > 1 ? `<span class="px-2.5 py-1 rounded-full bg-stone-100 text-stone-700 border border-stone-200">${groupsCount} groupes</span>` : ''}
+          </div>
+        </div>
+      `;
+
+      const render = () => {
+        const list = visibleItems();
+        dom.summaryCount.textContent = `${list.length} affichée${list.length > 1 ? 's' : ''} (${state.hiddenIds.size} masquée${state.hiddenIds.size > 1 ? 's' : ''})`;
+
+        if (!list.length) {
+          dom.printRoot.innerHTML = `
+            <div class="bg-white rounded-2xl border border-stone-200 p-10 text-center max-w-lg w-full">
+              <p class="text-base font-semibold text-stone-800">Aucune observation à afficher</p>
+              <p class="text-xs text-stone-500 mt-1">Importez un fichier <code>.geojson</code> exporté depuis <code>nov.html</code> ou cliquez sur « Exemple jardin ».</p>
+            </div>
+          `;
+          return;
+        }
+
+        const groups = groupItems(list);
+        const gridStyle = `grid-template-columns: repeat(${state.cols}, minmax(0, 1fr));`;
+
+        if (state.mode === 'poster') {
+          const blocks = groups.map((g) => `
+            <section class="flex flex-col gap-2.5">
+              ${g.label ? `<h3 class="text-xs font-bold uppercase tracking-wider text-stone-600 flex items-center gap-2"><span>${esc(g.label)}</span><span class="text-stone-400 font-normal">(${g.items.length})</span></h3>` : ''}
+              <div class="poster-grid" style="${gridStyle}">${g.items.map((it) => cardHtml(it, false)).join('')}</div>
+            </section>
+          `).join('');
+
+          dom.printRoot.innerHTML = `
+            <div id="poster-sheet" class="sheet sheet-shadow bg-white rounded-2xl p-6 sm:p-8 w-full max-w-[1120px] flex flex-col gap-6">
+              ${sheetHeaderHtml(list.length, groups.length)}
+              ${blocks}
+            </div>
+          `;
+        } else {
+          // Booklet mode: 1 sheet per group (or chunks of 12 when ungrouped)
+          const pages = state.groupBy === 'none'
+            ? Array.from({ length: Math.ceil(list.length / 12) }, (_, i) => ({
+                label: `Page ${i + 1}`,
+                items: list.slice(i * 12, (i + 1) * 12),
+              }))
+            : groups;
+
+          dom.printRoot.innerHTML = pages.map((p, idx) => `
+            <section class="sheet sheet-shadow bg-white rounded-2xl p-6 sm:p-8 w-full max-w-[900px] flex flex-col gap-5">
+              ${idx === 0 ? sheetHeaderHtml(list.length, pages.length) : ''}
+              <div class="flex items-center justify-between border-b border-stone-100 pb-2">
+                <h3 class="text-sm font-bold text-stone-800">${esc(p.label)}</h3>
+                <span class="text-xs text-stone-400">${p.items.length} fiche${p.items.length > 1 ? 's' : ''}</span>
+              </div>
+              <div class="poster-grid" style="${gridStyle}">${p.items.map((it) => cardHtml(it, true)).join('')}</div>
+            </section>
+          `).join('');
+        }
+      };
+
+      const swapManual = (uid, delta) => {
+        state.sort = 'manual';
+        dom.sortSelect.value = 'manual';
+        const idx = state.items.findIndex((it) => it.uid === uid);
+        if (idx < 0) return;
+        const target = idx + delta;
+        if (target < 0 || target >= state.items.length) return;
+        [state.items[idx], state.items[target]] = [state.items[target], state.items[idx]];
+        render();
+      };
+
+      // Events
+      dom.fileInput.addEventListener('change', async (e) => {
+        const f = e.target.files?.[0];
+        if (!f) return;
+        try {
+          parseGeoJson(await f.text());
+        } catch {
+          showToast('Fichier GeoJSON invalide.');
+        }
+      });
+
+      dom.dropzone.addEventListener('dragover', (e) => {
+        e.preventDefault();
+        dom.dropzone.classList.add('border-emerald-500', 'bg-emerald-50/40');
+      });
+      dom.dropzone.addEventListener('dragleave', () => {
+        dom.dropzone.classList.remove('border-emerald-500', 'bg-emerald-50/40');
+      });
+      dom.dropzone.addEventListener('drop', async (e) => {
+        e.preventDefault();
+        dom.dropzone.classList.remove('border-emerald-500', 'bg-emerald-50/40');
+        const f = e.dataTransfer?.files?.[0];
+        if (!f) return;
+        try {
+          parseGeoJson(await f.text());
+        } catch {
+          showToast('Fichier GeoJSON invalide.');
+        }
+      });
+
+      dom.demoBtn.addEventListener('click', () => parseGeoJson(JSON.stringify(DEMO_GEOJSON)));
+      dom.pdfBtn.addEventListener('click', () => window.print());
+
+      dom.pngBtn.addEventListener('click', async () => {
+        const sheet = document.querySelector('.sheet');
+        if (!sheet) return;
+        const rect = sheet.getBoundingClientRect();
+        const scale = 2;
+        const canvas = document.createElement('canvas');
+        canvas.width = Math.round(rect.width * scale);
+        canvas.height = Math.round(rect.height * scale);
+        const ctx = canvas.getContext('2d');
+        ctx.scale(scale, scale);
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, rect.width, rect.height);
+
+        const imgs = Array.from(sheet.querySelectorAll('img'));
+        let blocked = 0;
+        const loaded = new Map();
+        await Promise.all(imgs.map((img) => new Promise((resolve) => {
+          const im = new Image();
+          im.crossOrigin = 'anonymous';
+          im.onload = () => { loaded.set(img.src, im); resolve(); };
+          im.onerror = () => { blocked += 1; resolve(); };
+          im.src = img.src;
+        })));
+
+        // Draw a clean SVG-serialized snapshot if possible, otherwise notify CORS limitation
+        try {
+          const clone = sheet.cloneNode(true);
+          clone.querySelectorAll('.no-print').forEach((n) => n.remove());
+          const xhtml = new XMLSerializer().serializeToString(clone);
+          const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${Math.round(rect.width)}" height="${Math.round(rect.height)}"><foreignObject width="100%" height="100%">${xhtml}</foreignObject></svg>`;
+          const url = URL.createObjectURL(new Blob([svg], { type: 'image/svg+xml;charset=utf-8' }));
+          const img = new Image();
+          img.onload = () => {
+            try {
+              ctx.drawImage(img, 0, 0);
+              canvas.toBlob((blob) => {
+                URL.revokeObjectURL(url);
+                if (!blob) return showToast('Export PNG bloqué par le navigateur (CORS sur certaines photos). Utilisez « PDF / Imprimer ».');
+                const a = document.createElement('a');
+                a.href = URL.createObjectURL(blob);
+                a.download = 'poster-biodiversite.png';
+                a.click();
+                setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+                showToast(blocked ? 'PNG exporté (certaines photos externes ont été ignorées par CORS).' : 'PNG exporté.');
+              }, 'image/png');
+            } catch {
+              URL.revokeObjectURL(url);
+              showToast('Export PNG impossible (CORS photos). Utilisez « PDF / Imprimer » pour un PDF complet.');
+            }
+          };
+          img.onerror = () => {
+            URL.revokeObjectURL(url);
+            showToast('Export PNG impossible sur ce navigateur. Utilisez « PDF / Imprimer ».');
+          };
+          img.src = url;
+        } catch {
+          showToast('Export PNG impossible. Utilisez « PDF / Imprimer ».');
+        }
+      });
+
+      dom.titleInput.addEventListener('input', () => { state.title = dom.titleInput.value; render(); });
+      dom.subtitleInput.addEventListener('input', () => { state.subtitle = dom.subtitleInput.value; render(); });
+      dom.modeSelect.addEventListener('change', () => { state.mode = dom.modeSelect.value; render(); });
+      dom.groupSelect.addEventListener('change', () => { state.groupBy = dom.groupSelect.value; render(); });
+      dom.colsSelect.addEventListener('change', () => { state.cols = Number(dom.colsSelect.value) || 4; render(); });
+      dom.sortSelect.addEventListener('change', () => { state.sort = dom.sortSelect.value; render(); });
+
+      dom.restoreBtn.addEventListener('click', () => {
+        state.hiddenIds.clear();
+        render();
+      });
+
+      dom.printRoot.addEventListener('click', (e) => {
+        const hideBtn = e.target.closest('[data-hide]');
+        if (hideBtn) { state.hiddenIds.add(hideBtn.dataset.hide); return render(); }
+        const cycleBtn = e.target.closest('[data-cycle]');
+        if (cycleBtn) {
+          const uid = cycleBtn.dataset.cycle;
+          const it = state.items.find((x) => x.uid === uid);
+          if (!it || !it.photos.length) return;
+          state.photoChoice.set(uid, ((state.photoChoice.get(uid) || 0) + 1) % it.photos.length);
+          return render();
+        }
+        const prevBtn = e.target.closest('[data-move-prev]');
+        if (prevBtn) return swapManual(prevBtn.dataset.movePrev, -1);
+        const nextBtn = e.target.closest('[data-move-next]');
+        if (nextBtn) return swapManual(nextBtn.dataset.moveNext, 1);
+      });
+
+      // Boot with demo so the layout is immediately inspectable
+      parseGeoJson(JSON.stringify(DEMO_GEOJSON));
+    })();
+  </script>
+</body>
+</html>
