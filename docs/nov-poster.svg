@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 360" width="920" height="360" role="img" aria-label="Architecture et complémentarité de Nature Observations Viewer et Nature Poster Studio">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#059669"/>
+    </marker>
+    <style>
+      .title { font: 700 15px Inter, system-ui, sans-serif; fill: #1c1917; }
+      .sub { font: 500 12px Inter, system-ui, sans-serif; fill: #57534e; }
+      .pill { font: 600 11px Inter, system-ui, sans-serif; fill: #047857; }
+      .label { font: 600 12px Inter, system-ui, sans-serif; fill: #292524; }
+    </style>
+  </defs>
+
+  <rect width="920" height="360" rx="16" fill="#fafaf9"/>
+
+  <!-- Sources -->
+  <rect x="28" y="36" width="190" height="110" rx="12" fill="#ffffff" stroke="#d6d3d1"/>
+  <text x="44" y="64" class="title">APIs publiques</text>
+  <text x="44" y="90" class="sub">• iNaturalist (v2 / v1)</text>
+  <text x="44" y="112" class="sub">• GBIF Occurrence Search</text>
+
+  <!-- Tool 1 -->
+  <rect x="280" y="28" width="330" height="132" rx="14" fill="#ffffff" stroke="#059669" stroke-width="1.5"/>
+  <rect x="296" y="42" width="128" height="22" rx="11" fill="#ecfdf5"/>
+  <text x="308" y="57" class="pill">1. EXPLORER &amp; CARTE</text>
+  <text x="296" y="86" class="title">Nature Observations Viewer</text>
+  <text x="296" y="108" class="sub">Liste + Leaflet, filtres, 5 langues, URL</text>
+  <text x="296" y="128" class="sub">Carrousel, lightbox, export CSV / GeoJSON</text>
+
+  <!-- Tool 2 -->
+  <rect x="280" y="205" width="330" height="132" rx="14" fill="#ffffff" stroke="#1c1917" stroke-width="1.5"/>
+  <rect x="296" y="219" width="132" height="22" rx="11" fill="#f5f5f4"/>
+  <text x="308" y="234" class="pill" style="fill:#292524">2. ÉDITER &amp; IMPRIMER</text>
+  <text x="296" y="263" class="title">Poster &amp; Booklet Studio</text>
+  <text x="296" y="285" class="sub">Import GeoJSON, Poster / Livret, tri/ordre</text>
+  <text x="296" y="305" class="sub">Masquage, choix photo, PDF/print &amp; PNG</text>
+
+  <!-- Outputs -->
+  <rect x="676" y="205" width="216" height="132" rx="12" fill="#ffffff" stroke="#d6d3d1"/>
+  <text x="694" y="236" class="title">Restitutions</text>
+  <text x="694" y="264" class="sub">• Planche / Poster</text>
+  <text x="694" y="286" class="sub">• Livret multi-pages (PDF)</text>
+  <text x="694" y="308" class="sub">• Image PNG (si CORS OK)</text>
+
+  <!-- Arrows -->
+  <line x1="218" y1="92" x2="274" y2="92" stroke="#059669" stroke-width="2" marker-end="url(#arrow)"/>
+  <line x1="445" y1="160" x2="445" y2="199" stroke="#059669" stroke-width="2" marker-end="url(#arrow)"/>
+  <rect x="364" y="169" width="162" height="20" rx="6" fill="#ecfdf5"/>
+  <text x="445" y="183" text-anchor="middle" class="pill">GeoJSON + metadata</text>
+  <line x1="610" y1="271" x2="670" y2="271" stroke="#059669" stroke-width="2" marker-end="url(#arrow)"/>
+</svg>
