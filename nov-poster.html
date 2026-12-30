@@ -147,6 +147,11 @@
       </div>
 
       <label class="flex items-center gap-2 text-xs font-medium text-stone-700 cursor-pointer select-none">
+        <input id="hd-toggle" type="checkbox" class="w-4 h-4 rounded border-stone-300 cursor-pointer" />
+        <span id="label-hd"></span>
+      </label>
+
+      <label class="flex items-center gap-2 text-xs font-medium text-stone-700 cursor-pointer select-none">
         <input id="icons-toggle" type="checkbox" checked class="w-4 h-4 rounded border-stone-300 cursor-pointer" />
         <span id="label-icons"></span>
       </label>
@@ -180,6 +185,8 @@
         <input id="show-no-photo-toggle" type="checkbox" checked class="w-4 h-4 rounded border-stone-300 text-emerald-600 focus:ring-emerald-500 cursor-pointer" />
         <span id="label-show-no-photo">Inclure les observations sans photo</span>
       </label>
+
+      <div id="format-options" class="flex flex-col gap-2 text-xs font-medium text-stone-700"></div>
 
       <div class="pt-2 border-t border-stone-100 flex items-center justify-between text-xs text-stone-500">
         <span id="summary-count">0 observation</span>
@@ -233,6 +240,151 @@
       </div>
     </div>
   </div>
+
+  <!-- ===== FORMAT: patchwork (delete this whole block to remove the format) ===== -->
+  <script>
+  (window.POSTER_FORMATS ||= {}).patchwork = {
+    label: { fr: 'Mur patchwork', en: 'Patchwork wall', es: 'Mosaico', de: 'Fotowand', it: 'Mosaico' },
+    options: [{ key: 'patchworkNames', label: { fr: 'Noms sur les photos', en: 'Names on photos', es: 'Nombres en las fotos', de: 'Namen auf Fotos', it: 'Nomi sulle foto' } },
+      { key: 'patchworkDates', label: { fr: 'Dates sur les photos', en: 'Dates on photos', es: 'Fechas en las fotos', de: 'Daten auf Fotos', it: 'Date sulle foto' } }],
+    css: `.pw-grid{display:grid;grid-auto-flow:row dense;gap:1mm}.pw-grid figure{position:relative;margin:0;overflow:hidden;background:#e7e5e4}
+      .pw-grid img{width:100%;height:100%;object-fit:cover;display:block}.pw-big{grid-column:span 2;grid-row:span 2}`,
+    render(list, api) {
+      const items = list.filter((it) => it.photos.length);
+      const cols = Math.max(3, api.cols);
+      // Most observed species get a double tile; with equal counts, one tile in seven
+      const counts = items.map((it) => it.ids.length).sort((a, b) => b - a);
+      const threshold = counts[Math.floor(counts.length * 0.15)] || 1;
+      const varied = threshold > (counts[counts.length - 1] || 1);
+      const tiles = items.map((it, i) => {
+        const big = varied ? it.ids.length >= threshold : i % 7 === 0;
+        return `<figure data-uid="${api.esc(it.uid)}" class="obs-tile group${big ? ' pw-big' : ''}">
+          <img src="${api.esc(api.photo(it, big ? 'large' : 'medium'))}" alt="${api.esc(it.title)}">
+          ${api.option('patchworkNames') || api.option('patchworkDates') ? `<figcaption class="absolute inset-x-0 bottom-0 bg-black/55 text-white text-[9px] leading-tight px-1 py-0.5 line-clamp-2">${[
+            api.option('patchworkNames') ? `${api.esc(it.title)} ${api.badge(it)}` : '',
+            api.option('patchworkDates') ? api.esc(api.dates(it)) : '',
+          ].filter(Boolean).join(' · ')}</figcaption>` : ''}
+          ${api.controls(it)}</figure>`;
+      }).join('');
+      const authors = [...new Set(items.map((it) => api.credit(it)).filter(Boolean))].join(' ; ');
+      return `<section class="sheet sheet-shadow bg-white p-3 flex flex-col gap-3" style="width:190mm">
+        ${api.header()}
+        <div class="pw-grid" style="grid-template-columns:repeat(${cols},minmax(0,1fr));grid-auto-rows:${(180 / cols).toFixed(2)}mm">${tiles}</div>
+        ${api.showCredits && authors ? `<p class="text-[8px] leading-snug text-stone-500">${api.esc(api.photoWord)} : ${api.esc(authors)}</p>` : ''}
+      </section>`;
+    },
+  };
+  </script>
+
+  <!-- ===== FORMAT: naturalist plate (delete this whole block to remove the format) ===== -->
+  <script>
+  (window.POSTER_FORMATS ||= {}).plate = {
+    label: { fr: 'Planche naturaliste', en: 'Naturalist plate', es: 'Lámina naturalista', de: 'Naturkundliche Tafel', it: 'Tavola naturalistica' },
+    css: `.pl-sheet{background:#f6f0e1;color:#3f3426;font-family:Georgia,'Times New Roman',serif;border:1px solid #8a7754;outline:1px solid #8a7754;outline-offset:-3mm;padding:9mm}
+      .pl-grid{display:grid;gap:7mm 5mm}.pl-grid figure{position:relative;margin:0;text-align:center;break-inside:avoid}
+      .pl-grid img{width:100%;aspect-ratio:1;object-fit:cover;border:1px solid #8a7754;padding:1.5mm;background:#fffdf6;filter:sepia(.12)}`,
+    render(list, api) {
+      const items = list.filter((it) => it.photos.length);
+      const cols = Math.min(4, api.cols);
+      const cards = items.map((it, i) => `<figure data-uid="${api.esc(it.uid)}" class="obs-tile group">
+        <img src="${api.esc(api.photo(it, cols < 3 ? 'large' : 'medium'))}" alt="${api.esc(it.title)}">
+        <figcaption class="mt-1">
+          <div class="text-sm italic">${api.esc(it.scientificName || it.title)}</div>
+          <div class="text-[11px]">${i + 1}. ${api.esc(it.title)} ${api.badge(it)}</div>
+          <div class="text-[9px] opacity-70">${api.esc([api.dates(it), api.places(it)].filter(Boolean).join(' — '))}</div>
+          ${api.showCredits ? `<div class="text-[8px] opacity-60">${api.esc(api.photoWord)} : ${api.esc(api.credit(it))}</div>` : ''}
+        </figcaption>${api.controls(it)}</figure>`).join('');
+      return `<section class="sheet sheet-shadow pl-sheet flex flex-col gap-6" style="width:190mm">
+        <header class="text-center"><h2 class="text-2xl uppercase tracking-widest">${api.esc(api.title)}</h2>
+          <p class="text-xs italic">${api.esc([api.subtitle, api.totals.observations, api.totals.species].filter(Boolean).join(' · '))}</p></header>
+        <div class="pl-grid" style="grid-template-columns:repeat(${cols},minmax(0,1fr))">${cards}</div>
+      </section>`;
+    },
+  };
+  </script>
+
+  <!-- ===== FORMAT: seasons frieze (delete this whole block to remove the format) ===== -->
+  <script>
+  (window.POSTER_FORMATS ||= {}).frieze = {
+    label: { fr: 'Frise des saisons', en: 'Seasons frieze', es: 'Friso de las estaciones', de: 'Jahreszeitenfries', it: 'Fregio delle stagioni' },
+    byMonth: true,
+    css: `.fr-row{display:grid;grid-template-columns:28mm repeat(6,minmax(0,1fr)) 9mm;gap:1.5mm;align-items:center;height:20.5mm;border-bottom:1px solid #e7e5e4;break-inside:avoid}
+      .fr-row figure{position:relative;margin:0;height:19mm}.fr-row img{width:100%;height:100%;object-fit:cover;border-radius:1.5mm;display:block}`,
+    render(list, api) {
+      const months = api.months.map((name, m) => {
+        const items = list.filter((it) => api.month(it) === m);
+        return { name, items, observations: items.reduce((n, it) => n + it.ids.length, 0) };
+      });
+      const max = Math.max(1, ...months.map((m) => m.observations));
+      const rows = months.map((month) => {
+        // Same height for every month: the six most observed species, then "+N"
+        const shown = month.items.filter((it) => it.photos.length).sort((a, b) => b.ids.length - a.ids.length).slice(0, 6);
+        const rest = month.items.length - shown.length;
+        const cells = Array.from({ length: 6 }, (_, i) => {
+          const it = shown[i];
+          return it ? `<figure data-uid="${api.esc(it.uid)}" class="obs-tile group"><img src="${api.esc(api.photo(it, 'medium'))}" alt="${api.esc(it.title)}">
+            <figcaption class="absolute inset-x-0 bottom-0 bg-black/50 text-white text-[8px] px-1 truncate">${api.esc(it.title)} ${api.badge(it)}</figcaption>${api.controls(it)}</figure>` : '<div></div>';
+        }).join('');
+        return `<div class="fr-row"><div><div class="text-xs font-bold">${api.esc(month.name)}</div>
+          <div class="h-1 rounded bg-emerald-600 my-1" style="width:${(month.observations / max) * 100}%"></div>
+          <div class="text-[9px] text-stone-500">${month.observations} obs.</div></div>${cells}
+          <div class="text-[10px] font-semibold text-stone-500">${rest > 0 ? `+${rest}` : ''}</div></div>`;
+      }).join('');
+      const authors = [...new Set(list.map((it) => api.credit(it)).filter(Boolean))].join(' ; ');
+      return `<section class="sheet sheet-shadow bg-white p-3 flex flex-col gap-2" style="width:190mm">${api.header()}<div>${rows}</div>
+        ${api.showCredits ? `<p class="text-[7px] text-stone-500 line-clamp-4">${api.esc(api.photoWord)} : ${api.esc(authors)}</p>` : ''}</section>`;
+    },
+  };
+  </script>
+
+  <!-- ===== FORMAT: map poster (delete this whole block to remove the format) ===== -->
+  <script>
+  (window.POSTER_FORMATS ||= {}).map = {
+    label: { fr: 'Affiche-carte', en: 'Map poster', es: 'Póster con mapa', de: 'Kartenposter', it: 'Poster con mappa' },
+    css: `.mp-grid{display:grid;grid-template-columns:repeat(6,30mm);grid-auto-rows:36mm;gap:1.5mm;justify-content:center}
+      .mp-grid figure{position:relative;margin:0;overflow:hidden;font-size:8px;line-height:1.2}.mp-grid figure>img{width:100%;height:27mm;object-fit:cover;display:block}
+      .mp-map{grid-column:2/6;grid-row:2/7;position:relative;overflow:hidden;background:#e8eee3;border:1px solid #a8a29e}
+      .mp-map img{position:absolute;max-width:none}
+      .mp-dot{position:absolute;transform:translate(-50%,-50%);min-width:4mm;height:4mm;border-radius:2mm;background:#111827;color:#fff;border:1px solid #fff;font-size:8px;display:flex;align-items:center;justify-content:center}`,
+    render(list, api) {
+      const MAX = 22, W = 476, H = 695;
+      const located = list.filter((it) => it.photos.length && api.coords(it).length);
+      const items = [...located].sort((a, b) => b.ids.length - a.ids.length).slice(0, MAX);
+      // Web Mercator position in pixels at a given zoom
+      const project = ([lng, lat], z) => {
+        const size = 256 * 2 ** z, sin = Math.sin((lat * Math.PI) / 180);
+        return [((lng + 180) / 360) * size, (0.5 - Math.log((1 + sin) / (1 - sin)) / (4 * Math.PI)) * size];
+      };
+      const points = items.flatMap((it, i) => api.coords(it).map((c) => ({ c, n: i + 1 })));
+      let z = 17, xs, ys;
+      for (; z > 1; z -= 1) {
+        const p = points.map((q) => project(q.c, z));
+        xs = p.map((q) => q[0]); ys = p.map((q) => q[1]);
+        if (Math.max(...xs) - Math.min(...xs) < W * 0.85 && Math.max(...ys) - Math.min(...ys) < H * 0.85) break;
+      }
+      let map = '';
+      if (points.length) {
+        const p = points.map((q) => project(q.c, z));
+        const x0 = (Math.min(...p.map((q) => q[0])) + Math.max(...p.map((q) => q[0])) - W) / 2;
+        const y0 = (Math.min(...p.map((q) => q[1])) + Math.max(...p.map((q) => q[1])) - H) / 2;
+        for (let x = Math.floor(x0 / 256); x * 256 < x0 + W; x += 1) {
+          for (let y = Math.floor(y0 / 256); y * 256 < y0 + H; y += 1) {
+            if (y >= 0 && y < 2 ** z) map += `<img alt="" src="https://tile.openstreetmap.org/${z}/${((x % 2 ** z) + 2 ** z) % 2 ** z}/${y}.png" style="left:${((x * 256 - x0) / W) * 100}%;top:${((y * 256 - y0) / H) * 100}%;width:${(256 / W) * 100}%;height:${(256 / H) * 100}%">`;
+          }
+        }
+        map += p.map((q, i) => `<span class="mp-dot" style="left:${((q[0] - x0) / W) * 100}%;top:${((q[1] - y0) / H) * 100}%">${points[i].n}</span>`).join('');
+      }
+      const cards = items.map((it, i) => `<figure data-uid="${api.esc(it.uid)}" class="obs-tile group">
+        <img src="${api.esc(api.photo(it, 'medium'))}" alt="${api.esc(it.title)}">
+        <div><b>${i + 1}.</b> ${api.esc(it.title)} ${api.badge(it)}</div>
+        ${api.showCredits ? `<div class="truncate text-stone-500">${api.esc(api.credit(it))}</div>` : ''}${api.controls(it)}</figure>`).join('');
+      const left = located.length - items.length;
+      return `<section class="sheet sheet-shadow bg-white p-2 flex flex-col gap-2" style="width:190mm">${api.header()}
+        <div class="mp-grid"><div class="mp-map">${map}<span class="absolute bottom-0 right-0 bg-white/80 text-[7px] px-1">© OpenStreetMap contributors</span></div>${cards}</div>
+        ${left > 0 ? `<p class="text-[9px] text-stone-500">+${left}</p>` : ''}</section>`;
+    },
+  };
+  </script>
 
   <script>
     (() => {
@@ -649,6 +801,7 @@
         showCredits: true,
         showStatus: true,
         showIcons: true,
+        hd: false,
         showLocality: true,
         freeOnly: true,
         lang: detectLang(),
@@ -703,11 +856,11 @@
 
 
       const UI = {
-        fr: { showIcons: 'Afficher les pictos de groupe', showLocality: 'Afficher la localité', hint: 'Survolez une vignette pour la déplacer (‹ ›), la retirer (×) ou changer de photo (1/3) quand il y en a plusieurs.', of: 'de', observations: (n) => `${n} ${n > 1 ? 'observations' : 'observation'}`, species: (n) => `${n} ${n > 1 ? 'espèces' : 'espèce'}`, groups: (n) => `${n} ${n > 1 ? 'groupes' : 'groupe'}`, showCredits: 'Afficher les crédits photos', showStatus: 'Afficher le statut d’identification', validated: 'Identification validée', pending: 'À confirmer', observer: 'Observé par', photo: 'Photo', noCredit: 'crédit non précisé', merge: 'Regrouper par espèce', free: 'Masquer les photos « tous droits réservés »', poster: 'Poster (planche continue)', partial: (n, total) => `Attention : export partiel (${n} / ${total}).` },
-        en: { showIcons: 'Show group icons', showLocality: 'Show locality', hint: 'Hover over a card to move it (‹ ›), remove it (×) or change its photo (1/3) when there are several.', of: 'in', observations: (n) => `${n} ${n > 1 ? 'observations' : 'observation'}`, species: (n) => `${n} ${n > 1 ? 'species' : 'species'}`, groups: (n) => `${n} ${n > 1 ? 'groups' : 'group'}`, showCredits: 'Show photo credits', showStatus: 'Show identification status', validated: 'Validated identification', pending: 'To be confirmed', observer: 'Observed by', photo: 'Photo', noCredit: 'credit not specified', merge: 'Group by species', free: 'Hide “all rights reserved” photos', poster: 'Poster (continuous sheet)', partial: (n, total) => `Warning: partial export (${n} / ${total}).` },
-        es: { showIcons: 'Mostrar iconos de grupo', showLocality: 'Mostrar la localidad', hint: 'Pase el cursor por una tarjeta para moverla (‹ ›), quitarla (×) o cambiar de foto (1/3) si hay varias.', of: 'de', observations: (n) => `${n} ${n > 1 ? 'observaciones' : 'observación'}`, species: (n) => `${n} ${n > 1 ? 'especies' : 'especie'}`, groups: (n) => `${n} ${n > 1 ? 'grupos' : 'grupo'}`, showCredits: 'Mostrar créditos de las fotos', showStatus: 'Mostrar el estado de identificación', validated: 'Identificación validada', pending: 'Por confirmar', observer: 'Observado por', photo: 'Foto', noCredit: 'crédito no indicado', merge: 'Agrupar por especie', free: 'Ocultar fotos con todos los derechos reservados', poster: 'Póster (lámina continua)', partial: (n, total) => `Atención: exportación parcial (${n} / ${total}).` },
-        de: { showIcons: 'Gruppensymbole anzeigen', showLocality: 'Ort anzeigen', hint: 'Karte überfahren, um sie zu verschieben (‹ ›), zu entfernen (×) oder das Foto zu wechseln (1/3), wenn es mehrere gibt.', of: 'aus', observations: (n) => `${n} ${n > 1 ? 'Beobachtungen' : 'Beobachtung'}`, species: (n) => `${n} ${n > 1 ? 'Arten' : 'Art'}`, groups: (n) => `${n} ${n > 1 ? 'Gruppen' : 'Gruppe'}`, showCredits: 'Bildnachweise anzeigen', showStatus: 'Bestimmungsstatus anzeigen', validated: 'Bestimmung bestätigt', pending: 'Noch zu bestätigen', observer: 'Beobachtet von', photo: 'Foto', noCredit: 'Urheber nicht angegeben', merge: 'Nach Art gruppieren', free: 'Fotos mit allen Rechten vorbehalten ausblenden', poster: 'Poster (fortlaufend)', partial: (n, total) => `Achtung: unvollständiger Export (${n} / ${total}).` },
-        it: { showIcons: 'Mostra le icone dei gruppi', showLocality: 'Mostra la località', hint: 'Passare sopra una scheda per spostarla (‹ ›), rimuoverla (×) o cambiare foto (1/3) quando ce ne sono diverse.', of: 'di', observations: (n) => `${n} ${n > 1 ? 'osservazioni' : 'osservazione'}`, species: (n) => `${n} ${n > 1 ? 'specie' : 'specie'}`, groups: (n) => `${n} ${n > 1 ? 'gruppi' : 'gruppo'}`, showCredits: 'Mostra i crediti fotografici', showStatus: 'Mostra lo stato di identificazione', validated: 'Identificazione convalidata', pending: 'Da confermare', observer: 'Osservato da', photo: 'Foto', noCredit: 'credito non indicato', merge: 'Raggruppa per specie', free: 'Nascondi foto con tutti i diritti riservati', poster: 'Poster (foglio continuo)', partial: (n, total) => `Attenzione: esportazione parziale (${n} / ${total}).` },
+        fr: { hd: 'Photos haute définition (PDF plus lourd)', showIcons: 'Afficher les pictos de groupe', showLocality: 'Afficher la localité', hint: 'Survolez une vignette pour la déplacer (‹ ›), la retirer (×) ou changer de photo (1/3) quand il y en a plusieurs.', of: 'de', observations: (n) => `${n} ${n > 1 ? 'observations' : 'observation'}`, species: (n) => `${n} ${n > 1 ? 'espèces' : 'espèce'}`, groups: (n) => `${n} ${n > 1 ? 'groupes' : 'groupe'}`, showCredits: 'Afficher les crédits photos', showStatus: 'Afficher le statut d’identification', validated: 'Identification validée', pending: 'À confirmer', observer: 'Observé par', photo: 'Photo', noCredit: 'crédit non précisé', merge: 'Regrouper par espèce', free: 'Masquer les photos « tous droits réservés »', poster: 'Poster (planche continue)', partial: (n, total) => `Attention : export partiel (${n} / ${total}).` },
+        en: { hd: 'High-resolution photos (larger PDF)', showIcons: 'Show group icons', showLocality: 'Show locality', hint: 'Hover over a card to move it (‹ ›), remove it (×) or change its photo (1/3) when there are several.', of: 'in', observations: (n) => `${n} ${n > 1 ? 'observations' : 'observation'}`, species: (n) => `${n} ${n > 1 ? 'species' : 'species'}`, groups: (n) => `${n} ${n > 1 ? 'groups' : 'group'}`, showCredits: 'Show photo credits', showStatus: 'Show identification status', validated: 'Validated identification', pending: 'To be confirmed', observer: 'Observed by', photo: 'Photo', noCredit: 'credit not specified', merge: 'Group by species', free: 'Hide “all rights reserved” photos', poster: 'Poster (continuous sheet)', partial: (n, total) => `Warning: partial export (${n} / ${total}).` },
+        es: { hd: 'Fotos en alta resolución (PDF más pesado)', showIcons: 'Mostrar iconos de grupo', showLocality: 'Mostrar la localidad', hint: 'Pase el cursor por una tarjeta para moverla (‹ ›), quitarla (×) o cambiar de foto (1/3) si hay varias.', of: 'de', observations: (n) => `${n} ${n > 1 ? 'observaciones' : 'observación'}`, species: (n) => `${n} ${n > 1 ? 'especies' : 'especie'}`, groups: (n) => `${n} ${n > 1 ? 'grupos' : 'grupo'}`, showCredits: 'Mostrar créditos de las fotos', showStatus: 'Mostrar el estado de identificación', validated: 'Identificación validada', pending: 'Por confirmar', observer: 'Observado por', photo: 'Foto', noCredit: 'crédito no indicado', merge: 'Agrupar por especie', free: 'Ocultar fotos con todos los derechos reservados', poster: 'Póster (lámina continua)', partial: (n, total) => `Atención: exportación parcial (${n} / ${total}).` },
+        de: { hd: 'Hochauflösende Fotos (größeres PDF)', showIcons: 'Gruppensymbole anzeigen', showLocality: 'Ort anzeigen', hint: 'Karte überfahren, um sie zu verschieben (‹ ›), zu entfernen (×) oder das Foto zu wechseln (1/3), wenn es mehrere gibt.', of: 'aus', observations: (n) => `${n} ${n > 1 ? 'Beobachtungen' : 'Beobachtung'}`, species: (n) => `${n} ${n > 1 ? 'Arten' : 'Art'}`, groups: (n) => `${n} ${n > 1 ? 'Gruppen' : 'Gruppe'}`, showCredits: 'Bildnachweise anzeigen', showStatus: 'Bestimmungsstatus anzeigen', validated: 'Bestimmung bestätigt', pending: 'Noch zu bestätigen', observer: 'Beobachtet von', photo: 'Foto', noCredit: 'Urheber nicht angegeben', merge: 'Nach Art gruppieren', free: 'Fotos mit allen Rechten vorbehalten ausblenden', poster: 'Poster (fortlaufend)', partial: (n, total) => `Achtung: unvollständiger Export (${n} / ${total}).` },
+        it: { hd: 'Foto ad alta risoluzione (PDF più pesante)', showIcons: 'Mostra le icone dei gruppi', showLocality: 'Mostra la località', hint: 'Passare sopra una scheda per spostarla (‹ ›), rimuoverla (×) o cambiare foto (1/3) quando ce ne sono diverse.', of: 'di', observations: (n) => `${n} ${n > 1 ? 'osservazioni' : 'osservazione'}`, species: (n) => `${n} ${n > 1 ? 'specie' : 'specie'}`, groups: (n) => `${n} ${n > 1 ? 'gruppi' : 'gruppo'}`, showCredits: 'Mostra i crediti fotografici', showStatus: 'Mostra lo stato di identificazione', validated: 'Identificazione convalidata', pending: 'Da confermare', observer: 'Osservato da', photo: 'Foto', noCredit: 'credito non indicato', merge: 'Raggruppa per specie', free: 'Nascondi foto con tutti i diritti riservati', poster: 'Poster (foglio continuo)', partial: (n, total) => `Attenzione: esportazione parziale (${n} / ${total}).` },
       };
 
       const applyLanguage = (lang) => {
@@ -726,6 +879,7 @@
         dom.subtitleInput.placeholder = t.subtitlePlaceholder;
         dom.labelMode.textContent = t.labelMode;
         dom.modeSelect.options[0].textContent = UI[state.lang].poster;
+        document.getElementById('label-hd').textContent = UI[state.lang].hd;
         document.getElementById('label-icons').textContent = UI[state.lang].showIcons;
         document.getElementById('label-locality').textContent = UI[state.lang].showLocality;
         document.getElementById('hover-hint').textContent = UI[state.lang].hint;
@@ -909,7 +1063,7 @@
       };
 
       const periodOf = (date) => {
-        if (state.mode === 'calendar' || state.groupBy === 'month') return date.slice(5, 7);
+        if (state.mode === 'calendar' || FORMATS[state.mode]?.byMonth || state.groupBy === 'month') return date.slice(5, 7);
         if (state.groupBy === 'year') return date.slice(0, 4);
         return state.groupBy === 'date' ? date : '';
       };
@@ -985,6 +1139,11 @@
       const badgesHtml = (totals) => `
             <span class="px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">${esc(totals.observations)}</span>
             <span class="px-2.5 py-1 rounded-full bg-stone-100 text-stone-700 border border-stone-200">${esc(totals.species)}</span>`;
+
+      // iNaturalist sizes: medium (500 px) is enough from 3 columns on A4, large (1024 px) above that
+      const sizedUrl = (url, cols) => (/inaturalist/.test(url)
+        ? url.replace(/\/(original|large|medium)\./, state.hd || cols < 3 ? '/large.' : '/medium.')
+        : url);
 
       const datesText = (it) => {
         const format = (d) => { const day = new Date(`${d}T12:00:00`); return Number.isNaN(day.getTime()) ? d : day.toLocaleDateString(state.lang); };
@@ -1095,7 +1254,7 @@
         const imgH = compact ? 'h-40' : (state.cols === 2 ? 'h-56 sm:h-64' : 'h-36 sm:h-40');
 
         const mediaHtml = photoUrl
-          ? `<img src="${esc(photoUrl)}" alt="${esc(it.title)}" class="w-full ${imgH} object-cover bg-stone-100 block" />`
+          ? `<img src="${esc(sizedUrl(photoUrl, state.cols))}" alt="${esc(it.title)}" class="w-full ${imgH} object-cover bg-stone-100 block" />`
           : `<div class="w-full ${imgH} bg-stone-100 flex flex-col items-center justify-center text-stone-400 gap-1">
                <span class="text-2xl">${meta.icon}</span>
                <span class="text-[11px] font-medium">${esc(I18N[state.lang].noPhoto)}</span>
@@ -1146,13 +1305,13 @@
         return { cols, rows };
       };
 
-      const calendarTileHtml = (it) => {
+      const calendarTileHtml = (it, cols) => {
         const meta = { icon: taxonIcon(it.taxonGroup), label: getTaxonLabel(it.taxonGroup) };
         const pIdx = (state.photoChoice.get(it.uid) || 0) % (it.photos.length || 1);
         const photoUrl = it.photos[pIdx] || '';
         const hasMulti = it.photos.length > 1;
         const media = photoUrl
-          ? `<img src="${esc(photoUrl)}" alt="${esc(it.title)}" />`
+          ? `<img src="${esc(sizedUrl(photoUrl, cols))}" alt="${esc(it.title)}" />`
           : `<div class="w-full h-full bg-stone-100 flex flex-col items-center justify-center text-stone-400 gap-1"><span class="text-2xl">${meta.icon}</span><span class="text-[10px] font-medium">${esc(I18N[state.lang].noPhoto)}</span></div>`;
 
         return `
@@ -1188,7 +1347,46 @@
         </div>
       `;
 
+      // ---------- Add-on formats (registered by the separate <script> blocks above) ----------
+      const FORMATS = window.POSTER_FORMATS || {};
+      const formatOptions = {};
+      Object.entries(FORMATS).forEach(([id, f]) => {
+        dom.modeSelect.append(new Option(id, id));
+        document.head.append(Object.assign(document.createElement('style'), { textContent: `${f.css || ''}\n@media print{.sheet{-webkit-print-color-adjust:exact;print-color-adjust:exact}}` }));
+      });
+      const refreshFormatControls = () => {
+        Object.entries(FORMATS).forEach(([id, f]) => {
+          const option = [...dom.modeSelect.options].find((o) => o.value === id);
+          if (option) option.textContent = f.label[state.lang] || f.label.en;
+        });
+        const box = document.getElementById('format-options');
+        box.innerHTML = (FORMATS[state.mode]?.options || []).map((o) => `<label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" data-option="${o.key}" class="w-4 h-4" ${formatOptions[o.key] ? 'checked' : ''}><span>${esc(o.label[state.lang] || o.label.en)}</span></label>`).join('');
+      };
+      document.getElementById('format-options').addEventListener('change', (e) => {
+        formatOptions[e.target.dataset.option] = e.target.checked;
+        render();
+      });
+      const chosen = (it) => (state.photoChoice.get(it.uid) || 0) % (it.photos.length || 1);
+      const formatApi = () => ({
+        esc, cols: state.cols, title: state.title, subtitle: state.subtitle, showCredits: state.showCredits,
+        totals: totalsText(), photoWord: UI[state.lang].photo,
+        option: (key) => formatOptions[key],
+        photo: (it, size) => (/inaturalist/.test(it.photos[chosen(it)]) ? it.photos[chosen(it)].replace(/\/(original|large|medium)\./, `/${state.hd ? 'large' : size}.`) : it.photos[chosen(it)]),
+        credit: (it) => shortCredit(it.credits[chosen(it)]) || UI[state.lang].noCredit,
+        badge: checkBadge,
+        dates: datesText,
+        places: (it) => (state.showLocality ? placesText(it, 1) : ''),
+        header: () => sheetHeaderHtml(),
+        months: I18N[state.lang].months,
+        month: (it) => monthIndex(it.date),
+        coords: (it) => state.items.filter((o) => it.ids.includes(o.uid) && o.coords).map((o) => o.coords),
+        controls: (it) => `<div class="no-print absolute top-1 right-1 flex gap-1 opacity-0 group-hover:opacity-100 transition">
+          ${it.photos.length > 1 ? `<button type="button" data-cycle="${esc(it.uid)}" class="px-1 rounded bg-black/75 text-white text-[10px] cursor-pointer">${chosen(it) + 1}/${it.photos.length}</button>` : ''}
+          ${[['data-move-prev', '‹'], ['data-move-next', '›'], ['data-hide', '×']].map(([a, sign]) => `<button type="button" ${a}="${esc(it.uid)}" class="w-5 h-5 rounded bg-black/75 text-white text-xs cursor-pointer">${sign}</button>`).join('')}</div>`,
+      });
+
       const render = () => {
+        refreshFormatControls();
         const list = visibleItems();
         const legend = checkLegend(list);
         dom.summaryCount.textContent = I18N[state.lang].summaryCount(state.items.length - state.hiddenIds.size, state.hiddenIds.size);
@@ -1206,6 +1404,11 @@
         const groups = groupItems(list);
         const headerGroupCount = countDistinctTaxonGroups(list);
         const gridStyle = `grid-template-columns: repeat(${state.cols}, minmax(0, 1fr));`;
+
+        if (FORMATS[state.mode]) {
+          dom.printRoot.innerHTML = FORMATS[state.mode].render(list, formatApi());
+          return;
+        }
 
         if (state.mode === 'poster') {
           const blocks = groups.map((g) => {
@@ -1260,7 +1463,7 @@
                 </div>
                 ${withPhoto.length ? `
                   <div class="calendar-wall" style="grid-template-columns: repeat(${shape.cols}, minmax(0, 1fr)); grid-template-rows: repeat(${shape.rows}, minmax(0, 1fr));">
-                    ${withPhoto.map((it) => calendarTileHtml(it)).join('')}
+                    ${withPhoto.map((it) => calendarTileHtml(it, shape.cols)).join('')}
                   </div>
                 ` : ''}
                 ${noPhotoComplementHtml(noPhoto, true)}
@@ -1369,7 +1572,7 @@
       dom.sortSelect.addEventListener('change', () => { state.sort = dom.sortSelect.value; render(); });
       dom.showNoPhotoToggle.addEventListener('change', () => { state.showNoPhoto = dom.showNoPhotoToggle.checked; render(); });
 
-      [['merge-toggle', 'merge'], ['free-toggle', 'freeOnly'], ['credits-toggle', 'showCredits'], ['status-toggle', 'showStatus'], ['icons-toggle', 'showIcons'], ['locality-toggle', 'showLocality']].forEach(([id, key]) => {
+      [['merge-toggle', 'merge'], ['free-toggle', 'freeOnly'], ['credits-toggle', 'showCredits'], ['status-toggle', 'showStatus'], ['icons-toggle', 'showIcons'], ['hd-toggle', 'hd'], ['locality-toggle', 'showLocality']].forEach(([id, key]) => {
         document.getElementById(id).addEventListener('change', (e) => { state[key] = e.target.checked; render(); });
       });
 
