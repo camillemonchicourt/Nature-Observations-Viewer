@@ -1,5 +1,41 @@
 # CHANGELOG
 
+
+## 0.6.0 (2026-12-30)
+
+Improve NOV poster (Poster & booklet studio) with calendar format, multilingual, small improvements and new groups (with Gemini).
+
+## Added
+
+- **Calendar layout (`calendar`)**: Added a square-page-per-month format (`aspect-ratio: 1 / 1`) grouping observations across all years with print-ready page breaks.
+- **Adaptive photo wall**: Added `calendarGridShape()` to dynamically size the column/row grid based on each month's photo count so tiles stay large and balanced.
+- **Compact no-photo complement**: Partitioned observations with `partitionByPhoto()` and rendered photo-less records as compact pill chips (`noPhotoComplementHtml()`) with taxon icon, title, optional date, and hide button (`×`).
+- **Include/exclude no-photo toggle**: Added a sidebar checkbox (`#show-no-photo-toggle`, enabled by default) to include or exclude observations without photos across all layouts (**Poster**, **Booklet**, and **Calendar**), updating counts and header badges accordingly.
+- **2-column layout option**: Added a `2 columns` choice in the **Columns** selector, with taller image heights in Poster mode (`h-56 sm:h-64`) to better fill the wider cards.
+- **Temporal grouping modes**: Added **Year** grouping (sorted descending, with undated items placed last) and **Month (all years)** grouping (sorted chronologically from January to December).
+- **Drag-and-drop on the import button**: Enabled dropping `.geojson` / `.json` files directly onto the **"Importer un GeoJSON"** button (with visual highlight feedback), in addition to the existing preview dropzone.
+
+<img alt="Calendar format" src="https://github.com/user-attachments/assets/9b5c27ac-e55f-4923-a822-e877a99d5eb8" />
+
+## Changed
+
+- **Sticky options sidebar**: Made the left control panel stay fixed below the header while scrolling on desktop viewports (`lg:sticky lg:top-[61px] lg:self-start`) with internal vertical scrolling (`lg:max-h-[calc(100vh-61px)] lg:overflow-y-auto`).
+- **Poster, Booklet & Calendar rendering**: Display illustrated cards in the main grid and move photo-less items into a bottom complement strip (kept `shrink-0` in Calendar mode so the square wall keeps its proportions).
+- **Visibility filtering**: Updated `visibleItems()` to respect `state.showNoPhoto` so hiding photo-less records keeps summary counts, observation badges, and taxonomic group badges consistent.
+- **Taxonomic group icon placement**: Removed the taxonomic group icon from overlaid photo badges and moved it inline directly before the species name on each observation card (with a hover tooltip displaying the group label).
+- **Taxonomic group icons on section headers**: Added each group's icon before the title of every group block in **Taxonomic group** mode (for both Poster and Booklet views).
+- **Explicit & fixed taxonomic group counter**: Updated the top-right header badge to always display the number of distinct taxonomic groups (`X groupe(s) taxonomique(s)`) present in the current selection, regardless of the active grouping mode (including **None (grid)**, **Date**, **Year**, and **Month**), in both Poster and Booklet views.
+- **Larger group section headings**: Enlarged group block headings (`text-base sm:text-lg font-bold`) and added a subtle bottom border in Poster mode for clearer visual separation between sections.
+- **Clean print/PDF borders**: Removed the dashed border, background tint, and padding around `#dropzone` in `@media print` so printed sheets and PDF exports no longer show dashed frames around the page.
+
+### Multilingual (NOV poster)
+
+- Added full 5-language support (`FR`, `EN`, `ES`, `DE`, `IT`) via a centralized `I18N` dictionary covering the entire UI, layout options, months, 11 taxonomic groups, tooltips, badges, and status/error messages.
+- Added automatic browser language detection (`detectLang()`) using `navigator.languages` / `navigator.language`, with fallback to English (`en`).
+- Added a header language selector (`#lang-select`) for live switching via `applyLanguage()` without reloading or losing imported data.
+- Preserved custom user titles (`state.titleEdited`) so the default title updates on language switch only until manually edited.
+- Localized alphabetical sorting (`localeCompare(..., state.lang)`), taxonomic grouping/counting (`getTaxonLabel()`), and the auto-filled observer prefix.
+
 ## 0.5.0 (2026-12-30)
 
 Add NOV poster (Nature Poster & Booklet Studio) application by Gemini, based on NOV GeoJSON exports to generate a PDF or PNG poster or booklet of iNaturalist or GBIF observations.
