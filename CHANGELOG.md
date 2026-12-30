@@ -11,10 +11,16 @@
 - Added an inline green SVG favicon (`#059669`) in `<head>`.
 - Moved the validation status filter group into `#advanced-filters-panel` (hidden in GBIF mode).
 - Updated validation filter labels and `I18N` translations across languages to **All**, **Confirmed ID**, and **To be confirmed**.
+- Wikipedia Species Modal - Added a species Wikipedia modal for displaying species information (with Gemini).
+  - **On-demand species sheet:** Clicking a species title on an observation card opens a modal with its short description, summary extract, image, and a link to the full Wikipedia article. Data is fetched only when clicked and cached in memory (`wikiCache`) to avoid repeat requests.
+  - **Language fallback:** The viewer first queries the Wikipedia REST summary API in the active interface language using the scientific name (then the common name), and automatically falls back to English Wikipedia if no article is found.
+  - **Capitalized short description:** The subtitle returned by `data.description` now automatically capitalizes its first letter for cleaner display.
+  - **Fixed image credits (Wikimedia Commons):** Because most Wikipedia photos are hosted on Wikimedia Commons rather than the local Wikipedia edition, the file title is now parsed reliably from `originalimage.source` (or `thumbnail.source` when using `/thumb/` paths). Credit and license metadata (`Artist`, `LicenseShortName`) are fetched via the `imageinfo` API from `commons.wikimedia.org` first, falling back to `{lang}.wikipedia.org`, and rendered in a `<figcaption>` below the photo.
 
 ### `nov-poster.html` (with Gemini)
 - Added an inline green SVG favicon (`#059669`) in `<head>`.
 - Added `#observer-toggle` (`showObserver`, enabled by default) to show or hide observers on cards.
+- Fix regex for file type validation - Replaced the double-escaped regex `/\\.(geojson|json)$/i` with `/\.(geojson|json)$/i` in `handleFile()` so `.geojson` and `.json` files are properly recognized by extension even when browsers report an empty MIME type.
 
 ## 0.7.0 (2026-12-30)
 
