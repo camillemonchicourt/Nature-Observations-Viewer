@@ -147,6 +147,16 @@
       </div>
 
       <label class="flex items-center gap-2 text-xs font-medium text-stone-700 cursor-pointer select-none">
+        <input id="icons-toggle" type="checkbox" checked class="w-4 h-4 rounded border-stone-300 cursor-pointer" />
+        <span id="label-icons"></span>
+      </label>
+
+      <label class="flex items-center gap-2 text-xs font-medium text-stone-700 cursor-pointer select-none">
+        <input id="locality-toggle" type="checkbox" checked class="w-4 h-4 rounded border-stone-300 cursor-pointer" />
+        <span id="label-locality"></span>
+      </label>
+
+      <label class="flex items-center gap-2 text-xs font-medium text-stone-700 cursor-pointer select-none">
         <input id="credits-toggle" type="checkbox" checked class="w-4 h-4 rounded border-stone-300 cursor-pointer" />
         <span id="label-credits"></span>
       </label>
@@ -183,6 +193,7 @@
 
     <!-- Preview Area -->
     <main class="flex-1 p-4 sm:p-6 overflow-x-auto">
+      <p id="hover-hint" class="no-print text-xs text-stone-500 mb-2 text-center"></p>
       <div id="dropzone" class="rounded-2xl border-2 border-dashed border-stone-200 bg-stone-100/60 p-4 sm:p-6 transition">
         <div id="print-root" class="flex flex-col items-center gap-6"></div>
       </div>
@@ -637,6 +648,8 @@
         merge: true,
         showCredits: true,
         showStatus: true,
+        showIcons: true,
+        showLocality: true,
         freeOnly: true,
         lang: detectLang(),
         titleEdited: false,
@@ -690,11 +703,11 @@
 
 
       const UI = {
-        fr: { showCredits: 'Afficher les crédits photos', showStatus: 'Afficher le statut d’identification', validated: 'Identification validée', pending: 'À confirmer', observer: 'Observé par', photo: 'Photo', noCredit: 'crédit non précisé', merge: 'Regrouper par espèce', free: 'Masquer les photos « tous droits réservés »', poster: 'Poster (planche continue)', partial: (n, total) => `Attention : export partiel (${n} / ${total}).` },
-        en: { showCredits: 'Show photo credits', showStatus: 'Show identification status', validated: 'Validated identification', pending: 'To be confirmed', observer: 'Observed by', photo: 'Photo', noCredit: 'credit not specified', merge: 'Group by species', free: 'Hide “all rights reserved” photos', poster: 'Poster (continuous sheet)', partial: (n, total) => `Warning: partial export (${n} / ${total}).` },
-        es: { showCredits: 'Mostrar créditos de las fotos', showStatus: 'Mostrar el estado de identificación', validated: 'Identificación validada', pending: 'Por confirmar', observer: 'Observado por', photo: 'Foto', noCredit: 'crédito no indicado', merge: 'Agrupar por especie', free: 'Ocultar fotos con todos los derechos reservados', poster: 'Póster (lámina continua)', partial: (n, total) => `Atención: exportación parcial (${n} / ${total}).` },
-        de: { showCredits: 'Bildnachweise anzeigen', showStatus: 'Bestimmungsstatus anzeigen', validated: 'Bestimmung bestätigt', pending: 'Noch zu bestätigen', observer: 'Beobachtet von', photo: 'Foto', noCredit: 'Urheber nicht angegeben', merge: 'Nach Art gruppieren', free: 'Fotos mit allen Rechten vorbehalten ausblenden', poster: 'Poster (fortlaufend)', partial: (n, total) => `Achtung: unvollständiger Export (${n} / ${total}).` },
-        it: { showCredits: 'Mostra i crediti fotografici', showStatus: 'Mostra lo stato di identificazione', validated: 'Identificazione convalidata', pending: 'Da confermare', observer: 'Osservato da', photo: 'Foto', noCredit: 'credito non indicato', merge: 'Raggruppa per specie', free: 'Nascondi foto con tutti i diritti riservati', poster: 'Poster (foglio continuo)', partial: (n, total) => `Attenzione: esportazione parziale (${n} / ${total}).` },
+        fr: { showIcons: 'Afficher les pictos de groupe', showLocality: 'Afficher la localité', hint: 'Survolez une vignette pour la déplacer (‹ ›), la retirer (×) ou changer de photo (1/3) quand il y en a plusieurs.', of: 'de', observations: (n) => `${n} ${n > 1 ? 'observations' : 'observation'}`, species: (n) => `${n} ${n > 1 ? 'espèces' : 'espèce'}`, groups: (n) => `${n} ${n > 1 ? 'groupes' : 'groupe'}`, showCredits: 'Afficher les crédits photos', showStatus: 'Afficher le statut d’identification', validated: 'Identification validée', pending: 'À confirmer', observer: 'Observé par', photo: 'Photo', noCredit: 'crédit non précisé', merge: 'Regrouper par espèce', free: 'Masquer les photos « tous droits réservés »', poster: 'Poster (planche continue)', partial: (n, total) => `Attention : export partiel (${n} / ${total}).` },
+        en: { showIcons: 'Show group icons', showLocality: 'Show locality', hint: 'Hover over a card to move it (‹ ›), remove it (×) or change its photo (1/3) when there are several.', of: 'in', observations: (n) => `${n} ${n > 1 ? 'observations' : 'observation'}`, species: (n) => `${n} ${n > 1 ? 'species' : 'species'}`, groups: (n) => `${n} ${n > 1 ? 'groups' : 'group'}`, showCredits: 'Show photo credits', showStatus: 'Show identification status', validated: 'Validated identification', pending: 'To be confirmed', observer: 'Observed by', photo: 'Photo', noCredit: 'credit not specified', merge: 'Group by species', free: 'Hide “all rights reserved” photos', poster: 'Poster (continuous sheet)', partial: (n, total) => `Warning: partial export (${n} / ${total}).` },
+        es: { showIcons: 'Mostrar iconos de grupo', showLocality: 'Mostrar la localidad', hint: 'Pase el cursor por una tarjeta para moverla (‹ ›), quitarla (×) o cambiar de foto (1/3) si hay varias.', of: 'de', observations: (n) => `${n} ${n > 1 ? 'observaciones' : 'observación'}`, species: (n) => `${n} ${n > 1 ? 'especies' : 'especie'}`, groups: (n) => `${n} ${n > 1 ? 'grupos' : 'grupo'}`, showCredits: 'Mostrar créditos de las fotos', showStatus: 'Mostrar el estado de identificación', validated: 'Identificación validada', pending: 'Por confirmar', observer: 'Observado por', photo: 'Foto', noCredit: 'crédito no indicado', merge: 'Agrupar por especie', free: 'Ocultar fotos con todos los derechos reservados', poster: 'Póster (lámina continua)', partial: (n, total) => `Atención: exportación parcial (${n} / ${total}).` },
+        de: { showIcons: 'Gruppensymbole anzeigen', showLocality: 'Ort anzeigen', hint: 'Karte überfahren, um sie zu verschieben (‹ ›), zu entfernen (×) oder das Foto zu wechseln (1/3), wenn es mehrere gibt.', of: 'aus', observations: (n) => `${n} ${n > 1 ? 'Beobachtungen' : 'Beobachtung'}`, species: (n) => `${n} ${n > 1 ? 'Arten' : 'Art'}`, groups: (n) => `${n} ${n > 1 ? 'Gruppen' : 'Gruppe'}`, showCredits: 'Bildnachweise anzeigen', showStatus: 'Bestimmungsstatus anzeigen', validated: 'Bestimmung bestätigt', pending: 'Noch zu bestätigen', observer: 'Beobachtet von', photo: 'Foto', noCredit: 'Urheber nicht angegeben', merge: 'Nach Art gruppieren', free: 'Fotos mit allen Rechten vorbehalten ausblenden', poster: 'Poster (fortlaufend)', partial: (n, total) => `Achtung: unvollständiger Export (${n} / ${total}).` },
+        it: { showIcons: 'Mostra le icone dei gruppi', showLocality: 'Mostra la località', hint: 'Passare sopra una scheda per spostarla (‹ ›), rimuoverla (×) o cambiare foto (1/3) quando ce ne sono diverse.', of: 'di', observations: (n) => `${n} ${n > 1 ? 'osservazioni' : 'osservazione'}`, species: (n) => `${n} ${n > 1 ? 'specie' : 'specie'}`, groups: (n) => `${n} ${n > 1 ? 'gruppi' : 'gruppo'}`, showCredits: 'Mostra i crediti fotografici', showStatus: 'Mostra lo stato di identificazione', validated: 'Identificazione convalidata', pending: 'Da confermare', observer: 'Osservato da', photo: 'Foto', noCredit: 'credito non indicato', merge: 'Raggruppa per specie', free: 'Nascondi foto con tutti i diritti riservati', poster: 'Poster (foglio continuo)', partial: (n, total) => `Attenzione: esportazione parziale (${n} / ${total}).` },
       };
 
       const applyLanguage = (lang) => {
@@ -713,6 +726,9 @@
         dom.subtitleInput.placeholder = t.subtitlePlaceholder;
         dom.labelMode.textContent = t.labelMode;
         dom.modeSelect.options[0].textContent = UI[state.lang].poster;
+        document.getElementById('label-icons').textContent = UI[state.lang].showIcons;
+        document.getElementById('label-locality').textContent = UI[state.lang].showLocality;
+        document.getElementById('hover-hint').textContent = UI[state.lang].hint;
         document.getElementById('label-credits').textContent = UI[state.lang].showCredits;
         document.getElementById('label-status').textContent = UI[state.lang].showStatus;
         document.getElementById('label-merge').textContent = UI[state.lang].merge;
@@ -908,26 +924,27 @@
       const visibleItems = () => {
         const validated = new Set(state.items.filter((it) => it.status === 'research').map(speciesKey));
         const entries = new Map();
-        for (const it of state.items) {
+        for (const it of state.items.filter((o) => !state.hiddenIds.has(o.uid))) {
           const usable = it.photos.map((url, i) => ({ url, credit: it.credits[i], date: it.date }))
             .filter((m) => !(state.freeOnly && isReserved(m.credit)));
           const uid = state.merge ? `${speciesKey(it)}|${periodOf(it.date)}` : it.uid;
-          if (!entries.has(uid)) entries.set(uid, { ...it, uid, ids: [], dates: new Set(), observers: new Set(), media: [] });
+          if (!entries.has(uid)) entries.set(uid, { ...it, uid, ids: [], dates: new Set(), observers: new Set(), places: new Set(), media: [] });
           const entry = entries.get(uid);
           entry.ids.push(it.uid);
           if (it.date) entry.dates.add(it.date);
           if (it.observer) entry.observers.add(it.observer);
+          if (it.locality) entry.places.add(it.locality);
           if (/^needs?_id$/.test(it.status)) entry.pending = true;
           entry.media.push(...usable);
         }
         const list = [...entries.values()].map((e) => {
           const media = e.media.sort((a, b) => b.date.localeCompare(a.date));
           const dates = [...e.dates].sort();
-          return { ...e, dates, date: dates[dates.length - 1] || '',
+          return { ...e, dates, places: [...e.places], date: dates[dates.length - 1] || '',
             observer: [...e.observers].slice(0, 3).join(', ') + (e.observers.size > 3 ? ` (+${e.observers.size - 3})` : ''),
             check: state.merge && validated.has(speciesKey(e)) ? 'ok' : e.status === 'research' && !state.merge ? 'ok' : e.pending ? 'pending' : '',
             photos: media.map((m) => m.url), credits: media.map((m) => m.credit) };
-        }).filter((e) => !state.hiddenIds.has(e.uid) && (state.showNoPhoto || hasPhoto(e)));
+        }).filter((e) => (state.showNoPhoto || hasPhoto(e)));
         return compare() ? list.sort(compare()) : list;
       };
 
@@ -944,6 +961,30 @@
           .map((c) => `<span class="flex items-center gap-1">${checkBadge({ check: c })}${esc(UI[state.lang][c === 'ok' ? 'validated' : 'pending'])}</span>`).join('')}</div>`;
       };
       const photoLine = (credit) => `${UI[state.lang].photo} : ${shortCredit(credit) || UI[state.lang].noCredit}`;
+
+      const placesText = (it, max) => (it.places.length > max
+        ? `${it.places.slice(0, max).join(' · ')} (+${it.places.length - max})`
+        : it.places.join(' · '));
+      const taxonIcon = (group) => (state.showIcons ? TAXON_META[group]?.icon || '🔍' : '');
+
+      // Totals depend only on the observations kept, never on the display options
+      const totalsText = (month) => {
+        const kept = state.items.filter((it) => !state.hiddenIds.has(it.uid) && (month === undefined || monthIndex(it.date) === month));
+        const t = UI[state.lang];
+        const species = new Set(kept.map(speciesKey)).size;
+        const groups = new Set(kept.map((it) => it.taxonGroup)).size;
+        return {
+          observations: t.observations(kept.length),
+          species: t.species(species) + (state.showIcons ? ` ${t.of} ${t.groups(groups)}` : ''),
+        };
+      };
+      const monthIndex = (date) => {
+        const m = Number(/^\d{4}-(\d{2})/.exec(date || '')?.[1]);
+        return m >= 1 && m <= 12 ? m - 1 : 99;
+      };
+      const badgesHtml = (totals) => `
+            <span class="px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">${esc(totals.observations)}</span>
+            <span class="px-2.5 py-1 rounded-full bg-stone-100 text-stone-700 border border-stone-200">${esc(totals.species)}</span>`;
 
       const datesText = (it) => {
         const format = (d) => { const day = new Date(`${d}T12:00:00`); return Number.isNaN(day.getTime()) ? d : day.toLocaleDateString(state.lang); };
@@ -962,7 +1003,7 @@
         if (state.groupBy === 'taxonGroup') {
           const map = new Map();
           list.forEach((it) => {
-            const icon = TAXON_META[it.taxonGroup]?.icon || '🔍';
+            const icon = taxonIcon(it.taxonGroup);
             const label = getTaxonLabel(it.taxonGroup);
             if (!map.has(label)) map.set(label, { icon, items: [] });
             map.get(label).items.push(it);
@@ -1026,7 +1067,7 @@
         if (!state.showNoPhoto || !items.length) return '';
         const t = I18N[state.lang] || I18N.en;
         const chips = items.map((it) => {
-          const icon = TAXON_META[it.taxonGroup]?.icon || '🔍';
+          const icon = taxonIcon(it.taxonGroup);
           const label = getTaxonLabel(it.taxonGroup);
           return `
             <span data-uid="${esc(it.uid)}" class="no-photo-chip group">
@@ -1047,7 +1088,7 @@
       };
 
       const cardHtml = (it, compact = false) => {
-        const meta = { icon: TAXON_META[it.taxonGroup]?.icon || '🔍', color: TAXON_META[it.taxonGroup]?.color || '#475569', label: getTaxonLabel(it.taxonGroup) };
+        const meta = { icon: taxonIcon(it.taxonGroup), color: TAXON_META[it.taxonGroup]?.color || '#475569', label: getTaxonLabel(it.taxonGroup) };
         const pIdx = (state.photoChoice.get(it.uid) || 0) % (it.photos.length || 1);
         const photoUrl = it.photos[pIdx] || '';
         const hasMulti = it.photos.length > 1;
@@ -1081,6 +1122,7 @@
               <div class="text-[11px] text-stone-400 mt-0.5 flex items-center justify-between gap-1">
                 <span>${esc(datesText(it))}${it.ids.length > 1 ? ` — ${it.ids.length} obs.` : ''}</span>
               </div>
+              ${state.showLocality && it.places.length ? `<div class="text-[11px] text-stone-500 break-words line-clamp-3" title="${esc(it.places.join(' · '))}">📍 ${esc(placesText(it, 3))}</div>` : ''}
               ${it.observer ? `<div class="text-[11px] text-stone-500 break-words">${esc(UI[state.lang].observer)} : ${esc(it.observer)}</div>` : ''}
               ${state.showCredits && photoUrl ? `<div class="text-[9px] text-stone-400 break-words mt-0.5" title="${esc(it.credits[pIdx])}">${esc(photoLine(it.credits[pIdx]))}</div>` : ''}
             </div>
@@ -1105,7 +1147,7 @@
       };
 
       const calendarTileHtml = (it) => {
-        const meta = { icon: TAXON_META[it.taxonGroup]?.icon || '🔍', label: getTaxonLabel(it.taxonGroup) };
+        const meta = { icon: taxonIcon(it.taxonGroup), label: getTaxonLabel(it.taxonGroup) };
         const pIdx = (state.photoChoice.get(it.uid) || 0) % (it.photos.length || 1);
         const photoUrl = it.photos[pIdx] || '';
         const hasMulti = it.photos.length > 1;
@@ -1122,25 +1164,26 @@
                 <span class="truncate">${esc(it.title)}</span>
                 ${checkBadge(it)}
               </div>
+              ${state.showLocality && it.places.length ? `<div class="text-[8px] opacity-90 truncate">📍 ${esc(placesText(it, 1))}</div>` : ''}
               <div class="text-[8px] opacity-80 break-words">${esc(state.showCredits && photoUrl ? photoLine(it.credits[pIdx]) : '')}</div>
             </div>
             <div class="no-print absolute top-1.5 right-1.5 flex items-center gap-1 opacity-0 group-hover:opacity-100 transition">
               ${hasMulti ? `<button type="button" data-cycle="${esc(it.uid)}" title="${esc(I18N[state.lang].changePhoto(pIdx + 1, it.photos.length))}" class="px-1.5 py-0.5 rounded-md bg-black/75 text-white text-[10px] font-semibold cursor-pointer">${pIdx + 1}/${it.photos.length}</button>` : ''}
+              <button type="button" data-move-prev="${esc(it.uid)}" title="${esc(I18N[state.lang].movePrev)}" class="w-5 h-5 rounded-md bg-black/75 text-white text-[10px] font-bold cursor-pointer">‹</button>
+              <button type="button" data-move-next="${esc(it.uid)}" title="${esc(I18N[state.lang].moveNext)}" class="w-5 h-5 rounded-md bg-black/75 text-white text-[10px] font-bold cursor-pointer">›</button>
               <button type="button" data-hide="${esc(it.uid)}" title="${esc(I18N[state.lang].hideBtn)}" class="w-5 h-5 rounded-md bg-red-600/90 text-white text-[10px] font-bold cursor-pointer">×</button>
             </div>
           </div>
         `;
       };
 
-      const sheetHeaderHtml = (total, taxonGroupsCount) => `
+      const sheetHeaderHtml = () => `
         <div class="flex flex-wrap items-end justify-between gap-3 pb-4 border-b border-stone-200">
           <div>
             <h2 class="text-xl sm:text-2xl font-bold text-stone-900 tracking-tight">${esc(state.title || 'Biodiversité')}</h2>
             ${state.subtitle ? `<p class="text-xs sm:text-sm text-stone-500 mt-0.5">${esc(state.subtitle)}</p>` : ''}
           </div>
-          <div class="flex items-center gap-2 text-xs font-semibold">
-            <span class="px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">${esc(I18N[state.lang].obsBadge(total))}</span>
-            <span class="px-2.5 py-1 rounded-full bg-stone-100 text-stone-700 border border-stone-200">${esc(I18N[state.lang].taxonBadge(taxonGroupsCount))}</span>
+          <div class="flex flex-wrap items-center gap-2 text-xs font-semibold">${badgesHtml(totalsText())}
           </div>
         </div>
       `;
@@ -1148,7 +1191,7 @@
       const render = () => {
         const list = visibleItems();
         const legend = checkLegend(list);
-        dom.summaryCount.textContent = I18N[state.lang].summaryCount(observationCount(list), state.hiddenIds.size);
+        dom.summaryCount.textContent = I18N[state.lang].summaryCount(state.items.length - state.hiddenIds.size, state.hiddenIds.size);
 
         if (!list.length) {
           dom.printRoot.innerHTML = `
@@ -1178,7 +1221,7 @@
 
           dom.printRoot.innerHTML = `
             <div id="poster-sheet" class="sheet sheet-shadow bg-white rounded-2xl p-6 sm:p-8 w-full max-w-[1120px] flex flex-col gap-6">
-              ${sheetHeaderHtml(observationCount(list), headerGroupCount)}
+              ${sheetHeaderHtml()}
               ${legend}
               ${blocks}
             </div>
@@ -1196,6 +1239,7 @@
           const pages = Array.from(byMonth.entries())
             .sort(([a], [b]) => a - b)
             .map(([idx, items]) => ({
+              month: idx,
               label: idx < 12 ? I18N[state.lang].months[idx] : I18N[state.lang].noMonth,
               items,
             }));
@@ -1211,9 +1255,7 @@
                     <h2 class="text-xl sm:text-2xl font-bold text-stone-900 tracking-tight truncate">${esc(p.label)}</h2>
                     ${state.title ? `<p class="text-[11px] sm:text-xs text-stone-500 truncate">${esc(state.title)}${state.subtitle ? ' • ' + esc(state.subtitle) : ''}</p>` : ''}
                   </div>
-                  <div class="flex items-center gap-1.5 text-[11px] font-semibold shrink-0">
-                    <span class="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">${esc(I18N[state.lang].obsBadge(observationCount(p.items)))}</span>
-                    <span class="px-2 py-0.5 rounded-full bg-stone-100 text-stone-700 border border-stone-200">${esc(I18N[state.lang].taxonBadge(taxonCount))}</span>
+                  <div class="flex flex-wrap items-center gap-1.5 text-[11px] font-semibold">${badgesHtml(totalsText(p.month))}
                   </div>
                 </div>
                 ${withPhoto.length ? `
@@ -1242,7 +1284,7 @@
             const { withPhoto, noPhoto } = partitionByPhoto(p.items);
             return `
               <section class="sheet sheet-shadow bg-white rounded-2xl p-6 sm:p-8 w-full max-w-[900px] flex flex-col gap-5">
-                ${idx === 0 ? sheetHeaderHtml(observationCount(list), bookletGroupCount) + legend : ''}
+                ${idx === 0 ? sheetHeaderHtml() + legend : ''}
                 <div class="flex items-center justify-between border-b border-stone-100 pb-2">
                   <h3 class="text-base sm:text-lg font-bold text-stone-800 flex items-center gap-2">${p.icon ? `<span class="text-lg leading-none">${p.icon}</span>` : ''}<span>${esc(p.label)}</span></h3>
                   <span class="text-xs text-stone-400">${p.items.length} ${esc(I18N[state.lang].cardWord(p.items.length))}</span>
@@ -1256,7 +1298,7 @@
       };
 
       const swapManual = (uid, delta) => {
-        const tile = [...dom.printRoot.querySelectorAll('.obs-tile')].find((n) => n.dataset.uid === uid);
+        const tile = [...dom.printRoot.querySelectorAll('.obs-tile, .calendar-tile')].find((n) => n.dataset.uid === uid);
         const neighbour = delta < 0 ? tile?.previousElementSibling : tile?.nextElementSibling;
         if (!neighbour) return;
         const list = visibleItems();
@@ -1327,7 +1369,7 @@
       dom.sortSelect.addEventListener('change', () => { state.sort = dom.sortSelect.value; render(); });
       dom.showNoPhotoToggle.addEventListener('change', () => { state.showNoPhoto = dom.showNoPhotoToggle.checked; render(); });
 
-      [['merge-toggle', 'merge'], ['free-toggle', 'freeOnly'], ['credits-toggle', 'showCredits'], ['status-toggle', 'showStatus']].forEach(([id, key]) => {
+      [['merge-toggle', 'merge'], ['free-toggle', 'freeOnly'], ['credits-toggle', 'showCredits'], ['status-toggle', 'showStatus'], ['icons-toggle', 'showIcons'], ['locality-toggle', 'showLocality']].forEach(([id, key]) => {
         document.getElementById(id).addEventListener('change', (e) => { state[key] = e.target.checked; render(); });
       });
 
@@ -1338,7 +1380,11 @@
 
       dom.printRoot.addEventListener('click', (e) => {
         const hideBtn = e.target.closest('[data-hide]');
-        if (hideBtn) { state.hiddenIds.add(hideBtn.dataset.hide); return render(); }
+        if (hideBtn) {
+          const entry = visibleItems().find((x) => x.uid === hideBtn.dataset.hide);
+          entry?.ids.forEach((id) => state.hiddenIds.add(id));
+          return render();
+        }
         const cycleBtn = e.target.closest('[data-cycle]');
         if (cycleBtn) {
           const uid = cycleBtn.dataset.cycle;
