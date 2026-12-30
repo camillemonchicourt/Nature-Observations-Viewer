@@ -1,0 +1,249 @@
+# CHANGELOG
+
+## 0.5.0 (2026-12-30)
+
+Add NOV poster (Nature Poster & Booklet Studio) application by Gemini, based on NOV GeoJSON exports to generate a PDF or PNG poster or booklet of iNaturalist or GBIF observations.
+
+<img src="https://raw.githubusercontent.com/camillemonchicourt/Nature-Observations-Viewer/refs/heads/gh-pages/docs/nov-poster.svg"/>
+
+* Initial standalone release of NOV poster (`nov-poster.html`) aligned with the `nov.html` visual system.
+* Added GeoJSON file import (picker + drag-and-drop) and a **Exemple jardin** sample dataset.
+* Implemented **Poster** and **Booklet** modes, configurable column counts (3 to 6), grouping (none, taxon group, date), and sorting (manual, date, name).
+* Added hover controls for multi-photo selection, manual reordering, and hiding/restoring observations.
+* Added `@media print` PDF/print styling and experimental Canvas PNG export with CORS error messaging.
+
+<img width="1636" height="1001" alt="image" src="https://github.com/user-attachments/assets/d66b0abc-4f64-4682-ac4b-b9ae8262aa1d" />
+
+## 0.4.0 (2026-12-29)
+
+Data export with Claude AI.
+
+### Added
+
+- **Export of observations to CSV and GeoJSON**, from the "Export" menu in the page header.
+- Exported files includes basic taxonomy columns (`kingdom`, `taxonGroup`) to sort and classify observations.
+
+### Changed
+
+- Tooltips on the Share ("Copy shareable link") and Export buttons, translated into the five interface languages.
+- On small screens, Share and Export are shown as icons only. Confirmation messages still appear briefly as text.
+
+### Fixed
+
+- Negative numbers (such as western longitudes) are no longer turned into text in CSV files.
+- iNaturalist searches now request the fields needed by the export (accuracy, obscuration, place, license).
+- If the iNaturalist v2 API rejects a request (HTTP 422), the application now tries v1 instead of showing no results.
+
+### Tests
+
+- `tests/nov.test.js` updated, with a test for the export. Run with `node --test tests/`.
+
+### How the export works
+
+**What is exported.** The observations currently loaded in the list, including those added with "Load more". It does not download all results of the search. The export runs in the browser and makes no additional API request.
+
+**File name.** `observations-<source>[-<observer>][-<group>][-area]-<date>.csv` or `.geojson`.
+
+**Formats.**
+- CSV: UTF-8 with byte order mark, comma separator. Text that a spreadsheet could read as a formula is prefixed with an apostrophe.
+- GeoJSON: one `Point` feature per observation (longitude, latitude), or a null geometry without coordinates. A `metadata` block records the source, language, search filters, number of observations exported, total number of results and export date.
+
+**Columns.** The same for iNaturalist and GBIF, mostly based on Darwin Core. In GeoJSON, coordinates are in the geometry only.
+
+| Column | Content |
+|---|---|
+| `source` | iNaturalist or GBIF |
+| `occurrenceID` | Identifier of the observation |
+| `datasetName` | Dataset of origin |
+| `vernacularName` | Common name, when known |
+| `scientificName` | Scientific name |
+| `taxonRank` | Species, genus, etc. |
+| `kingdom` | Animalia, Plantae, Fungi, Chromista, Protozoa |
+| `taxonGroup` | Application group, in English (Birds, Mammals, etc.) |
+| `eventDate` | Date of observation, with time when available |
+| `decimalLatitude`, `decimalLongitude` | Coordinates |
+| `coordinateUncertaintyInMeters` | Accuracy of the published point |
+| `informationWithheld` | For example, obscured coordinates |
+| `locality` | Place description |
+| `recordedBy` | Observer |
+| `identificationVerificationStatus` | Validation status, when provided |
+| `license` | License of the observation |
+| `references` | Link to the original record |
+| `associatedMedia` | Photo URLs |
+| `mediaCredits` | Photo authors or licenses |
+
+### Known limitations
+
+- In GBIF mode, `vernacularName` is empty when no common name was found. Only a limited number of new species names are looked up per loaded batch.
+- `kingdom` and `taxonGroup` may be empty for unidentified organisms or organisms outside the application groups.
+- An empty `license` does not mean the data can be freely reused.
+
+## 0.3.2 (2026-12-29)
+
+Review with minor fixes and improvements by Gemini.
+
+### Fixed
+
+- **Default observer only on bare launch (`urlState.readInitial`)**: Applied `DEFAULT_USER` (`camille44478`) only when the URL has no query parameters at all; pasted/shared URLs with parameters but no observer now stay without an observer, and `buildShareUrl` omits the observer parameter when the field is empty.
+- **iNaturalist v2 -> v1 fallback & API version state**: Updated `state.apiVersion` only after a successful response and JSON parse, and avoided redundant fallback retries on `422` responses.
+- **Leaflet popup DOM guards**: Added null guards before mutating `[data-photo-counter]` and `[data-photo-credit]` inside `popupopen`, and restored `img.style.display = ''` when cycling photos after a failed load.
+- **Share URL error feedback**: Added localized failure feedback (`linkCopyFailed`) when both `navigator.clipboard.writeText` and the `execCommand('copy')` fallback fail.
+- **URL filter symmetry**: Reset `state.filter` to `'all'` when `source` is `'gbif'` during initial URL parsing so query parameters stay consistent with the active source.
+
+### Changed
+
+- **Observer URL parameter (`observer` with `user` fallback)**: Renamed the URL query parameter from `user` to `observer` when syncing and sharing URLs, while keeping backward-compatible fallback parsing for existing `user` links.
+- **GBIF vernacular & dataset TTL cache**: Replaced raw `Map` entries with TTL-expiring entries (`24h` for resolved values, `15m` for missing values or transient errors) so empty or failed lookups do not stay frozen for the entire session.
+- **Card image fallback without inline `innerHTML`**: Replaced inline `onerror` HTML string reconstruction on observation cards with a capturing `error` delegate on `#obs-grid` and DOM-built fallback nodes.
+- **SVG path cleanup**: Removed trailing zero decimals from the `world-view-btn` globe icon path.
+
+## 0.3.1 (2026-12-29)
+
+### Added
+
+- Result count below the "Load more" button.
+- Loading spinner on the "Load more" button.
+
+### Changed
+
+- "Share" button moved from the map to the page header.
+- The "My location" popup is no longer shown on the map.
+- The GPS position is shown with a dedicated pin instead of a blue dot.
+- Larger text on observation cards and map popups.
+- "My location" and "World view" buttons moved under the zoom controls, with a globe icon for World view.
+
+### Fixed
+
+- Geolocation now shows progress and errors on the map, and falls back to network positioning when a precise fix fails.
+- Truncated place search results are now shown in full.
+
+Done with Claude AI.
+
+## 0.3.0 (2026-12-29)
+
+Refactoring, optimisation and add tests with Claude AI.
+
+### Refactoring
+
+- A single `GROUPS` table drives the group menu, map legend, colours, icons and API keys.
+- One request helper (`fetchJson`) for most API calls.
+- One photo component shared by observation cards and map popups.
+- GBIF vernacular names and dataset titles are resolved in a single `enrichGbif` step.
+- Table of contents at the top of the script, documenting the common contract of both data sources.
+
+### Optimisation
+
+- GBIF name lookups run at most 6 at a time, and missing names are cached.
+- "Load more" appends new cards instead of rebuilding the whole list.
+- Map popups are built only when opened.
+
+### Error handling
+
+These changes are visible to users.
+- Up to two automatic retries on HTTP 429, 502, 503 and 504 (iNaturalist and GBIF).
+- Readable, translated error messages with technical detail, and a Retry button.
+
+### Tests
+
+- Added `tests/nov.test.js` (Node 18+, no dependency): retries, non-retried bad requests, GBIF date-ordered pagination, card photo rendering.
+- Run with `node --test tests/`.
+
+### Known limitations
+
+- Tests use simulated API responses. Map, popups and lightbox are not covered.
+
+## 0.2.0 (2026-12-29)
+
+Fixes and global improvements with Claude AI.
+
+### Added
+
+- GBIF error responses are now included in the loading error message.
+- Photo author or license shown on cards, popups and lightbox, when the API provides it.
+- Arachnids, Molluscs and Plants groups.
+- `DEFAULT_USER` and `GBIF_SORT_LIMIT` constants.
+
+### Changed
+
+- Taxonomic groups are now filtered by the iNaturalist and GBIF APIs only, with no client-side filtering. Current groups: Birds, Mammals, Reptiles & amphibians, Fish, Insects, Arachnids, Crustaceans, Molluscs, Plants, Fungi.
+- GBIF results are listed from newest to oldest across pages. Above 1,500 results, they are fetched by year, then by month. (#1)
+- Links using the former groups are redirected to the closest new group.
+- Lighter thumbnails for iNaturalist-hosted images in GBIF results.
+- Map markers are rendered on canvas.
+- README updated.
+
+### Removed
+
+- "Spiders, worms & snails", Marine invertebrates, Trees, Flowers & plants and Algae groups.
+- Name-based guessing of plant, mollusc and crustacean categories.
+
+### Fixed
+
+- GBIF Fish filter returning no results (the fallback keys pointed to reptiles). (#2)
+- GBIF Reptiles & amphibians filter relying on the obsolete Reptilia class. (#2)
+- Inconsistent totals between the first and following pages.
+- A page being skipped after a failed "Load more" with iNaturalist.
+- Results from a cancelled search being mixed into the next one.
+- Map area filter ignored when the view crossed the antimeridian.
+- Scroll to top / bottom buttons not working on smartphones.
+
+### Security
+
+- Subresource Integrity added for Leaflet.
+- Tailwind CDN script pinned to version 3.4.17.
+
+### Known limitations
+
+- iNaturalist "Fish" does not include sharks and rays.
+- GBIF "Crustaceans" covers Malacostraca only.
+- In GBIF mode, ordering is approximate within very dense months, and some undated records may be missing above 1,500 results.
+- GBIF vernacular names still require many requests.
+- Not yet tested against the live APIs or on real devices by the author of these changes.
+
+## 0.1.0 (2026-12-28)
+
+First functional version, developed with Gemini.
+
+- Single-page viewer for exploring nature observations from **iNaturalist** or **GBIF** in a list paired with an interactive map.
+- Basic filtering by observer, validation status, and observation area.
+
+<img width="1649" height="948" alt="image" src="https://github.com/user-attachments/assets/ea8487e7-4090-4bd2-a042-16f941fcd422" />
+
+### Details
+
+- **Dual Data Source Switching**: Live switching between **iNaturalist** (`/v2/observations` with field projection and automatic fallback to `/v1/observations` on HTTP/network errors) and **GBIF** (`/v1/occurrence/search` with `hasCoordinate=true`) without reloading the page.
+- **Observer & Area Filtering**:
+  - Search by observer username (`user_login` on iNaturalist, `recordedBy` on GBIF), with a one-click clear button (`#clear-user-btn`) to browse globally.
+  - Viewport-based geographic search (**Search this area**) using bounding boxes on iNaturalist and WKT `POLYGON` geometry on GBIF.
+- **Taxonomic Grouping & Client-Side Classification**:
+  - 12 curated taxonomic groups: *Birds* (`Aves`), *Mammals* (`Mammalia`), *Reptiles & amphibians* (`Herps`), *Fish* (`Actinopterygii`), *Insects* (`Insecta`), *Spiders, worms & snails* (`SmallLand`), *Crustaceans* (`Malacostraca`), *Marine invertebrates* (`MarineInverts`), *Trees* (`Trees`), *Flowers & plants* (`Flowers`), *Algae* (`Algae`), and *Fungi* (`Fungi`).
+  - Client-side keyword/class refinement (`classifyPlant`, `isLandMollusk`, `inferInatTaxonGroup`, `mapGbifTaxonGroup`) and fallback `taxonKey` queries for GBIF `Actinopterygii` (`11418114`, `11493978`, `743`) when the primary `classKey=204` returns no results.
+  - Automatic stabilization of displayed totals for client-side subgroups once pagination completes.
+- **Validation Status Filtering (iNaturalist)**: Toggle between *All*, *Research grade*, and *Needs ID* (hidden in GBIF mode).
+- **Synchronized Feed & Interactive Leaflet Map**:
+  - Color-coded `L.circleMarker` pins by taxonomic group with a live map legend (`#map-legend`).
+  - Clicking an observation card focuses and zooms the map (minimum zoom `16`), waits for `moveend`, and opens the corresponding marker popup.
+  - Clicking a map marker highlights the matching card (`.card-active`) and scrolls it into view.
+- **Multi-Basemap Cartography & Navigation**:
+  - Switchable layers: **OSM** (ArcGIS World Street Map), **Plan IGN** (France WMTS `GEOGRAPHICALGRIDSYSTEMS.PLANIGNV2`), and **Satellite** (ArcGIS World Imagery).
+  - Place/address search powered by **Nominatim** (`https://nominatim.openstreetmap.org/search`).
+  - Browser GPS geolocation marker (**My GPS location**) and **World view** reset (`[20, 0]`, zoom `2`).
+- **Media Carousels & Fullscreen Lightbox**:
+  - Synchronized photo carousels directly on list cards and inside Leaflet popups, with photo counters.
+  - Keyboard-navigable fullscreen lightbox (`Esc`, `←`, `→`) with caption and image counter.
+- **Instant Taxon Tooltips**: Custom floating tooltip (`#taxon-tooltip`) on group icons in cards and popups, with viewport-edge clamping and automatic dismissal on list scroll or window resize.
+- **Shareable URL State Synchronization**:
+  - Bi-directional query parameter sync (`source`, `lang`, `user`, `taxon`, `filter`, `layer`, `area`, `swlat`/`swlng`/`nelat`/`nelng`, or `lat`/`lng`/`zoom`) via `window.history.replaceState`.
+  - One-click **Share** button copying the current URL to the clipboard.
+- **Multi-Language UI (`FR`, `EN`, `ES`, `DE`, `IT`)**:
+  - Auto-detects browser language via `navigator.language`, with fallback to `en` (and `fr` for missing dictionary keys).
+  - Localizes UI labels, dates, taxon names, and performs asynchronous GBIF vernacular name lookups (`/v1/species/{key}/vernacularNames`) plus dataset title hydration (`/v1/dataset/{key}`) with in-memory caching.
+- **Responsive Mobile Layout**: Dedicated **List** / **Map** view toggle below `1024px` and floating scroll-to-top/bottom controls on the observation feed.
+
+### Architecture & Implementation Notes
+
+- **Zero-Build Single File**: All HTML, CSS, and JavaScript live in a single file with no backend or bundler.
+- **External Dependencies (CDN)**: Tailwind CSS, Google Fonts (`Inter`), and Leaflet `1.9.4`.
+- **Shared Normalization Schema**: Both connectors map API responses to a unified record structure (`_coords`, `_taxonGroup`, `_photos`, `_thumb`, `_title`, `_sci`, `_date`, `_user`, `_dataset`, `_url`, `_quality`).
+- **Pagination & Deduplication**: Uses `state.obsMap` to deduplicate records across pages (`inatPage` up to 50 pages / `gbifOffset`, `pageSize: 200`).
+- **Request Cancellation**: Aborts in-flight fetches with `AbortController` whenever filters, source, or search area change.
