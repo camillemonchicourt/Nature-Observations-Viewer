@@ -15,6 +15,7 @@
     @media print {
       body { background: #fff !important; }
       .no-print { display: none !important; }
+      #dropzone { border: none !important; background: transparent !important; padding: 0 !important; }
       #print-root { padding: 0 !important; margin: 0 !important; gap: 0 !important; }
       .sheet { box-shadow: none !important; border: none !important; break-after: page; page-break-after: always; }
       .sheet:last-child { break-after: auto; page-break-after: auto; }
@@ -41,11 +42,11 @@
       </div>
 
       <div class="flex items-center gap-2 flex-wrap">
-        <label class="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold rounded-xl shadow-sm cursor-pointer transition inline-flex items-center gap-1.5">
+        <label id="import-drop-btn" class="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold rounded-xl shadow-sm cursor-pointer transition inline-flex items-center gap-1.5 ring-offset-1">
           <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
             <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M12 4v12m0-12l-4 4m4-4l4 4" />
           </svg>
-          <span>Importer GeoJSON</span>
+          <span>Importer un GeoJSON</span>
           <input id="file-input" type="file" accept=".geojson,.json,application/geo+json,application/json" class="hidden" />
         </label>
 
@@ -95,6 +96,8 @@
             <option value="none">Aucun (grille)</option>
             <option value="taxonGroup">Groupe taxonomique</option>
             <option value="date">Date d'observation</option>
+            <option value="year">Année</option>
+            <option value="month">Mois (toutes années)</option>
           </select>
         </div>
       </div>
@@ -103,6 +106,7 @@
         <div>
           <label for="cols-select" class="block text-xs font-semibold text-stone-600 mb-1">Colonnes</label>
           <select id="cols-select" class="w-full px-2.5 py-2 bg-white border border-stone-200 rounded-xl text-xs font-semibold text-stone-700">
+            <option value="2">2 colonnes</option>
             <option value="3">3 colonnes</option>
             <option value="4" selected>4 colonnes</option>
             <option value="5">5 colonnes</option>
@@ -156,6 +160,11 @@
         'Other animals': { icon: '🐾', color: '#64748b', label: 'Autres animaux' },
       };
 
+      const MONTH_LABELS = [
+        'Janvier', 'Février', 'Mars', 'Avril', 'Mai', 'Juin',
+        'Juillet', 'Août', 'Septembre', 'Octobre', 'Novembre', 'Décembre'
+      ];
+
       const state = {
         items: [],
         hiddenIds: new Set(),
@@ -171,6 +180,7 @@
 
       const dom = {
         fileInput: document.getElementById('file-input'),
+        importDropBtn: document.getElementById('import-drop-btn'),
         demoBtn: document.getElementById('demo-btn'),
         pngBtn: document.getElementById('png-btn'),
         pdfBtn: document.getElementById('pdf-btn'),
@@ -258,7 +268,7 @@
               vernacularName: 'Vulcain',
               scientificName: 'Vanessa atalanta',
               taxonGroup: 'Insects',
-              eventDate: '2026-06-18',
+              eventDate: '2025-06-18',
               recordedBy: 'exemple_jardin',
               locality: 'Buddleia',
               associatedMedia: '',
@@ -288,7 +298,7 @@
               vernacularName: 'Escargot de Bourgogne',
               scientificName: 'Helix pomatia',
               taxonGroup: 'Molluscs',
-              eventDate: '2026-04-21',
+              eventDate: '2024-04-21',
               recordedBy: 'exemple_jardin',
               locality: 'Haie',
               associatedMedia: '',
@@ -306,17 +316,66 @@
         return list;
       };
 
+      const countDistinctTaxonGroups = (list) => {
+        return new Set(list.map((it) => TAXON_META[it.taxonGroup]?.label || it.taxonGroup || 'Autres')).size;
+      };
+
       const groupItems = (list) => {
-        if (state.groupBy === 'none') return [{ label: '', items: list }];
+        if (state.groupBy === 'none') return [{ label: '', icon: '', items: list }];
+
+        if (state.groupBy === 'taxonGroup') {
+          const map = new Map();
+          list.forEach((it) => {
+            const meta = TAXON_META[it.taxonGroup] || { icon: '🔍', label: it.taxonGroup || 'Autres' };
+            if (!map.has(meta.label)) map.set(meta.label, { icon: meta.icon, items: [] });
+            map.get(meta.label).items.push(it);
+          });
+          return Array.from(map.entries()).map(([label, val]) => ({ label, icon: val.icon, items: val.items }));
+        }
+
+        if (state.groupBy === 'year') {
+          const map = new Map();
+          list.forEach((it) => {
+            const m = /^(\d{4})/.exec(it.date || '');
+            const key = m ? m[1] : 'Sans année';
+            if (!map.has(key)) map.set(key, []);
+            map.get(key).push(it);
+          });
+          return Array.from(map.entries())
+            .sort(([a], [b]) => {
+              if (a === 'Sans année') return 1;
+              if (b === 'Sans année') return -1;
+              return b.localeCompare(a);
+            })
+            .map(([label, items]) => ({ label, icon: '', items }));
+        }
+
+        if (state.groupBy === 'month') {
+          const map = new Map();
+          list.forEach((it) => {
+            const m = /^\d{4}-(\d{2})/.exec(it.date || '');
+            const idx = m ? Number(m[1]) - 1 : -1;
+            const key = idx >= 0 && idx < 12 ? idx : 99;
+            if (!map.has(key)) map.set(key, []);
+            map.get(key).push(it);
+          });
+          return Array.from(map.entries())
+            .sort(([a], [b]) => a - b)
+            .map(([idx, items]) => ({
+              label: idx < 12 ? MONTH_LABELS[idx] : 'Sans mois',
+              icon: '',
+              items,
+            }));
+        }
+
+        // Default: exact date
         const map = new Map();
         list.forEach((it) => {
-          const key = state.groupBy === 'taxonGroup'
-            ? (TAXON_META[it.taxonGroup]?.label || it.taxonGroup || 'Autres')
-            : (it.date || 'Sans date');
+          const key = it.date || 'Sans date';
           if (!map.has(key)) map.set(key, []);
           map.get(key).push(it);
         });
-        return Array.from(map.entries()).map(([label, items]) => ({ label, items }));
+        return Array.from(map.entries()).map(([label, items]) => ({ label, icon: '', items }));
       };
 
       const cardHtml = (it, compact = false) => {
@@ -324,7 +383,7 @@
         const pIdx = state.photoChoice.get(it.uid) || 0;
         const photoUrl = it.photos[pIdx] || '';
         const hasMulti = it.photos.length > 1;
-        const imgH = compact ? 'h-40' : 'h-36 sm:h-40';
+        const imgH = compact ? 'h-40' : (state.cols === 2 ? 'h-56 sm:h-64' : 'h-36 sm:h-40');
 
         const mediaHtml = photoUrl
           ? `<img src="${esc(photoUrl)}" alt="${esc(it.title)}" crossorigin="anonymous" class="w-full ${imgH} object-cover bg-stone-100 block" />`
@@ -337,7 +396,6 @@
           <article data-uid="${esc(it.uid)}" class="obs-tile group relative bg-white rounded-xl border border-stone-200 overflow-hidden flex flex-col">
             <div class="relative">
               ${mediaHtml}
-              <span class="absolute top-2 left-2 w-6 h-6 rounded-full bg-white/95 border border-stone-200 flex items-center justify-center text-xs shadow-sm" title="${esc(meta.label)}">${meta.icon}</span>
               <div class="no-print absolute top-2 right-2 flex items-center gap-1 opacity-0 group-hover:opacity-100 transition">
                 ${hasMulti ? `<button type="button" data-cycle="${esc(it.uid)}" title="Changer de photo (${pIdx + 1}/${it.photos.length})" class="px-1.5 py-0.5 rounded-md bg-black/75 text-white text-[10px] font-semibold cursor-pointer">${pIdx + 1}/${it.photos.length}</button>` : ''}
                 <button type="button" data-move-prev="${esc(it.uid)}" title="Déplacer avant" class="w-6 h-6 rounded-md bg-black/75 text-white text-xs font-bold cursor-pointer">‹</button>
@@ -346,7 +404,10 @@
               </div>
             </div>
             <div class="p-2.5 flex flex-col gap-0.5">
-              <div class="text-xs sm:text-sm font-semibold text-stone-900 leading-snug line-clamp-1">${esc(it.title)}</div>
+              <div class="text-xs sm:text-sm font-semibold text-stone-900 leading-snug flex items-center gap-1.5 min-w-0">
+                <span class="shrink-0" title="${esc(meta.label)}" aria-label="${esc(meta.label)}">${meta.icon}</span>
+                <span class="truncate">${esc(it.title)}</span>
+              </div>
               ${it.scientificName ? `<div class="text-[11px] italic text-stone-500 truncate">${esc(it.scientificName)}</div>` : ''}
               <div class="text-[11px] text-stone-400 mt-0.5 flex items-center justify-between gap-1">
                 <span>${esc(it.date || 'Date inconnue')}</span>
@@ -357,7 +418,7 @@
         `;
       };
 
-      const sheetHeaderHtml = (total, groupsCount) => `
+      const sheetHeaderHtml = (total, taxonGroupsCount) => `
         <div class="flex flex-wrap items-end justify-between gap-3 pb-4 border-b border-stone-200">
           <div>
             <h2 class="text-xl sm:text-2xl font-bold text-stone-900 tracking-tight">${esc(state.title || 'Biodiversité')}</h2>
@@ -365,7 +426,7 @@
           </div>
           <div class="flex items-center gap-2 text-xs font-semibold">
             <span class="px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">${total} observation${total > 1 ? 's' : ''}</span>
-            ${groupsCount > 1 ? `<span class="px-2.5 py-1 rounded-full bg-stone-100 text-stone-700 border border-stone-200">${groupsCount} groupes</span>` : ''}
+            <span class="px-2.5 py-1 rounded-full bg-stone-100 text-stone-700 border border-stone-200">${taxonGroupsCount} groupe${taxonGroupsCount > 1 ? 's' : ''} taxonomique${taxonGroupsCount > 1 ? 's' : ''}</span>
           </div>
         </div>
       `;
@@ -385,19 +446,20 @@
         }
 
         const groups = groupItems(list);
+        const headerGroupCount = countDistinctTaxonGroups(list);
         const gridStyle = `grid-template-columns: repeat(${state.cols}, minmax(0, 1fr));`;
 
         if (state.mode === 'poster') {
           const blocks = groups.map((g) => `
             <section class="flex flex-col gap-2.5">
-              ${g.label ? `<h3 class="text-xs font-bold uppercase tracking-wider text-stone-600 flex items-center gap-2"><span>${esc(g.label)}</span><span class="text-stone-400 font-normal">(${g.items.length})</span></h3>` : ''}
+              ${g.label ? `<h3 class="text-base sm:text-lg font-bold text-stone-800 flex items-center gap-2 border-b border-stone-200 pb-1.5">${g.icon ? `<span class="text-lg leading-none">${g.icon}</span>` : ''}<span>${esc(g.label)}</span><span class="text-sm text-stone-400 font-medium">(${g.items.length})</span></h3>` : ''}
               <div class="poster-grid" style="${gridStyle}">${g.items.map((it) => cardHtml(it, false)).join('')}</div>
             </section>
           `).join('');
 
           dom.printRoot.innerHTML = `
             <div id="poster-sheet" class="sheet sheet-shadow bg-white rounded-2xl p-6 sm:p-8 w-full max-w-[1120px] flex flex-col gap-6">
-              ${sheetHeaderHtml(list.length, groups.length)}
+              ${sheetHeaderHtml(list.length, headerGroupCount)}
               ${blocks}
             </div>
           `;
@@ -406,15 +468,18 @@
           const pages = state.groupBy === 'none'
             ? Array.from({ length: Math.ceil(list.length / 12) }, (_, i) => ({
                 label: `Page ${i + 1}`,
+                icon: '',
                 items: list.slice(i * 12, (i + 1) * 12),
               }))
             : groups;
 
+          const bookletGroupCount = countDistinctTaxonGroups(list);
+
           dom.printRoot.innerHTML = pages.map((p, idx) => `
             <section class="sheet sheet-shadow bg-white rounded-2xl p-6 sm:p-8 w-full max-w-[900px] flex flex-col gap-5">
-              ${idx === 0 ? sheetHeaderHtml(list.length, pages.length) : ''}
+              ${idx === 0 ? sheetHeaderHtml(list.length, bookletGroupCount) : ''}
               <div class="flex items-center justify-between border-b border-stone-100 pb-2">
-                <h3 class="text-sm font-bold text-stone-800">${esc(p.label)}</h3>
+                <h3 class="text-base sm:text-lg font-bold text-stone-800 flex items-center gap-2">${p.icon ? `<span class="text-lg leading-none">${p.icon}</span>` : ''}<span>${esc(p.label)}</span></h3>
                 <span class="text-xs text-stone-400">${p.items.length} fiche${p.items.length > 1 ? 's' : ''}</span>
               </div>
               <div class="poster-grid" style="${gridStyle}">${p.items.map((it) => cardHtml(it, true)).join('')}</div>
@@ -434,17 +499,19 @@
         render();
       };
 
-      // Events
-      dom.fileInput.addEventListener('change', async (e) => {
-        const f = e.target.files?.[0];
+      const handleFile = async (f) => {
         if (!f) return;
         try {
           parseGeoJson(await f.text());
         } catch {
           showToast('Fichier GeoJSON invalide.');
         }
-      });
+      };
 
+      // Events
+      dom.fileInput.addEventListener('change', (e) => handleFile(e.target.files?.[0]));
+
+      // Drag & drop on preview dropzone
       dom.dropzone.addEventListener('dragover', (e) => {
         e.preventDefault();
         dom.dropzone.classList.add('border-emerald-500', 'bg-emerald-50/40');
@@ -452,16 +519,26 @@
       dom.dropzone.addEventListener('dragleave', () => {
         dom.dropzone.classList.remove('border-emerald-500', 'bg-emerald-50/40');
       });
-      dom.dropzone.addEventListener('drop', async (e) => {
+      dom.dropzone.addEventListener('drop', (e) => {
         e.preventDefault();
         dom.dropzone.classList.remove('border-emerald-500', 'bg-emerald-50/40');
-        const f = e.dataTransfer?.files?.[0];
-        if (!f) return;
-        try {
-          parseGeoJson(await f.text());
-        } catch {
-          showToast('Fichier GeoJSON invalide.');
-        }
+        handleFile(e.dataTransfer?.files?.[0]);
+      });
+
+      // Drag & drop directly on the "Importer un GeoJSON" button
+      dom.importDropBtn.addEventListener('dragover', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        dom.importDropBtn.classList.add('ring-2', 'ring-emerald-300', 'scale-[1.02]');
+      });
+      dom.importDropBtn.addEventListener('dragleave', () => {
+        dom.importDropBtn.classList.remove('ring-2', 'ring-emerald-300', 'scale-[1.02]');
+      });
+      dom.importDropBtn.addEventListener('drop', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        dom.importDropBtn.classList.remove('ring-2', 'ring-emerald-300', 'scale-[1.02]');
+        handleFile(e.dataTransfer?.files?.[0]);
       });
 
       dom.demoBtn.addEventListener('click', () => parseGeoJson(JSON.stringify(DEMO_GEOJSON)));
@@ -491,7 +568,6 @@
           im.src = img.src;
         })));
 
-        // Draw a clean SVG-serialized snapshot if possible, otherwise notify CORS limitation
         try {
           const clone = sheet.cloneNode(true);
           clone.querySelectorAll('.no-print').forEach((n) => n.remove());
