@@ -55,6 +55,14 @@
           <option value="de">DE</option>
           <option value="it">IT</option>
         </select>
+          <!-- Info / About modal trigger -->
+          <button id="info-btn" type="button" title="À propos" aria-label="À propos"
+            class="w-7 h-7 bg-stone-100 hover:bg-stone-200 border border-stone-200 rounded-xl text-xs font-bold text-stone-700 hover:text-emerald-700 transition cursor-pointer inline-flex items-center justify-center shrink-0">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <circle cx="12" cy="12" r="9" />
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 16v-4m0-4h.01" />
+            </svg>
+          </button>
         <label id="import-drop-btn" class="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold rounded-xl shadow-sm cursor-pointer transition inline-flex items-center gap-1.5 ring-offset-1">
           <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
             <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M12 4v12m0-12l-4 4m4-4l4 4" />
@@ -161,6 +169,40 @@
     </main>
   </div>
 
+  <!-- Info / About Modal -->
+  <div id="info-modal" class="hidden fixed inset-0 z-[1100] bg-black/50 backdrop-blur-sm flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="info-modal-title">
+    <div class="bg-white rounded-2xl border border-stone-200 shadow-2xl max-w-lg w-full overflow-hidden text-sm text-stone-700">
+      <div class="flex items-center justify-between px-5 py-3.5 border-b border-stone-200 bg-stone-50">
+        <h2 id="info-modal-title" class="text-base font-bold text-stone-900">À propos</h2>
+        <button id="info-modal-close" type="button" aria-label="Fermer" class="w-8 h-8 rounded-full hover:bg-stone-200 text-stone-500 hover:text-stone-800 flex items-center justify-center text-xl font-bold cursor-pointer transition">×</button>
+      </div>
+      <div class="p-5 flex flex-col gap-4 leading-relaxed">
+        <div class="p-3.5 rounded-xl bg-emerald-50/70 border border-emerald-200/80">
+          <div class="font-bold text-emerald-900 mb-1">1. Nature Observations Viewer</div>
+          <p id="info-nov-desc" class="text-xs text-stone-700"></p>
+          <a href="https://camillemonchicourt.github.io/Nature-Observations-Viewer/nov.html" target="_blank" rel="noopener noreferrer" class="inline-block mt-1.5 text-xs font-semibold text-emerald-700 hover:underline break-all">
+            https://camillemonchicourt.github.io/Nature-Observations-Viewer/nov.html →
+          </a>
+        </div>
+        <div class="p-3.5 rounded-xl bg-stone-50 border border-stone-200">
+          <div class="font-bold text-stone-900 mb-1">2. Nature Poster &amp; Booklet Studio</div>
+          <p id="info-poster-desc" class="text-xs text-stone-700"></p>
+          <a href="https://camillemonchicourt.github.io/Nature-Observations-Viewer/nov-poster.html" target="_blank" rel="noopener noreferrer" class="inline-block mt-1.5 text-xs font-semibold text-emerald-700 hover:underline break-all">
+            https://camillemonchicourt.github.io/Nature-Observations-Viewer/nov-poster.html →
+          </a>
+        </div>
+        <p id="info-complement" class="text-xs text-stone-600"></p>
+        <div class="pt-3 border-t border-stone-200 text-xs text-stone-500 flex flex-col gap-1">
+          <p id="info-license"></p>
+          <a href="https://github.com/camillemonchicourt/Nature-Observations-Viewer" target="_blank" rel="noopener noreferrer" class="font-semibold text-emerald-700 hover:underline break-all">
+            https://github.com/camillemonchicourt/Nature-Observations-Viewer
+          </a>
+          <p id="info-credits" class="text-stone-500"></p>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <script>
     (() => {
       'use strict';
@@ -224,6 +266,13 @@
           pngError: 'Export PNG impossible (CORS photos). Utilisez « PDF / Imprimer » pour un PDF complet.',
           pngUnsupported: 'Export PNG impossible sur ce navigateur. Utilisez « PDF / Imprimer ».',
           pngFail: 'Export PNG impossible. Utilisez « PDF / Imprimer ».',
+          infoTitle: 'À propos',
+          infoClose: 'Fermer',
+          infoNovDesc: 'Explorez en temps réel les observations iNaturalist et GBIF par observateur, zone géographique, groupe taxonomique ou statut de validation, avec carte interactive et export CSV / GeoJSON.',
+          infoPosterDesc: 'Importez un fichier GeoJSON exporté depuis Nature Observations Viewer pour composer des posters, livrets imprimables ou calendriers carrés par mois (export PDF / PNG).',
+          infoComplement: 'Les deux outils sont complémentaires : filtrez et exportez vos données en GeoJSON dans Nature Observations Viewer, puis ouvrez-les dans Nature Poster & Booklet Studio pour la mise en page.',
+          infoLicense: 'Outils libres et open source disponibles sur GitHub :',
+          infoCredits: 'Développé par Camille Monchicourt avec l’assistance des IA Gemini et Claude.',
           months: ['Janvier', 'Février', 'Mars', 'Avril', 'Mai', 'Juin', 'Juillet', 'Août', 'Septembre', 'Octobre', 'Novembre', 'Décembre'],
           taxa: {
             Birds: 'Oiseaux',
@@ -297,6 +346,13 @@
           pngError: 'PNG export failed (photo CORS). Use “PDF / Print” for a complete PDF.',
           pngUnsupported: 'PNG export unavailable in this browser. Use “PDF / Print”.',
           pngFail: 'PNG export failed. Use “PDF / Print”.',
+          infoTitle: 'About',
+          infoClose: 'Close',
+          infoNovDesc: 'Explore real-time iNaturalist and GBIF observations by observer, map area, taxonomic group, or validation status, with an interactive map and CSV / GeoJSON export.',
+          infoPosterDesc: 'Import a GeoJSON file exported from Nature Observations Viewer to design posters, printable booklets, or square monthly calendars (PDF / PNG export).',
+          infoComplement: 'Both tools work together: filter and export your observations as GeoJSON in Nature Observations Viewer, then open the file in Nature Poster & Booklet Studio for layout and printing.',
+          infoLicense: 'Free and open-source tools available on GitHub:',
+          infoCredits: 'Developed by Camille Monchicourt with the assistance of Gemini and Claude AI.',
           months: ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'],
           taxa: {
             Birds: 'Birds',
@@ -370,6 +426,13 @@
           pngError: 'No se pudo exportar el PNG (CORS de fotos). Usa «PDF / Imprimir» para un PDF completo.',
           pngUnsupported: 'Exportación PNG no disponible en este navegador. Usa «PDF / Imprimir».',
           pngFail: 'No se pudo exportar el PNG. Usa «PDF / Imprimir».',
+          infoTitle: 'Acerca de',
+          infoClose: 'Cerrar',
+          infoNovDesc: 'Explora en tiempo real las observaciones de iNaturalist y GBIF por observador, zona geográfica, grupo taxonómico o estado de validación, con mapa interactivo y exportación CSV / GeoJSON.',
+          infoPosterDesc: 'Importa un archivo GeoJSON exportado desde Nature Observations Viewer para crear pósters, folletos imprimibles o calendarios cuadrados por mes (exportación PDF / PNG).',
+          infoComplement: 'Ambas herramientas son complementarias: filtra y exporta tus datos en GeoJSON en Nature Observations Viewer, y luego ábrelos en Nature Poster & Booklet Studio para la maquetación.',
+          infoLicense: 'Herramientas libres y de código abierto disponibles en GitHub:',
+          infoCredits: 'Desarrollado por Camille Monchicourt con la asistencia de las IA Gemini y Claude.',
           months: ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'],
           taxa: {
             Birds: 'Aves',
@@ -443,6 +506,13 @@
           pngError: 'PNG-Export fehlgeschlagen (Foto-CORS). Nutze „PDF / Drucken“ für ein vollständiges PDF.',
           pngUnsupported: 'PNG-Export in diesem Browser nicht verfügbar. Nutze „PDF / Drucken“.',
           pngFail: 'PNG-Export fehlgeschlagen. Nutze „PDF / Drucken“.',
+          infoTitle: 'Über diese Tools',
+          infoClose: 'Schließen',
+          infoNovDesc: 'Erkunde iNaturalist- und GBIF-Beobachtungen in Echtzeit nach Beobachter, Kartenausschnitt, taxonomischer Gruppe oder Bestätigungsstatus – mit interaktiver Karte und CSV-/GeoJSON-Export.',
+          infoPosterDesc: 'Importiere eine aus Nature Observations Viewer exportierte GeoJSON-Datei, um Poster, druckbare Hefte oder quadratische Monatskalender zu gestalten (PDF-/PNG-Export).',
+          infoComplement: 'Beide Tools ergänzen sich: Filtere und exportiere deine Beobachtungen als GeoJSON im Nature Observations Viewer und öffne sie anschließend im Nature Poster & Booklet Studio für das Layout.',
+          infoLicense: 'Freie Open-Source-Tools auf GitHub:',
+          infoCredits: 'Entwickelt von Camille Monchicourt mit Unterstützung der KIs Gemini und Claude.',
           months: ['Januar', 'Februar', 'März', 'April', 'Mai', 'Juni', 'Juli', 'August', 'September', 'Oktober', 'November', 'Dezember'],
           taxa: {
             Birds: 'Vögel',
@@ -516,6 +586,13 @@
           pngError: 'Esportazione PNG non riuscita (CORS foto). Usa «PDF / Stampa» per un PDF completo.',
           pngUnsupported: 'Esportazione PNG non disponibile in questo browser. Usa «PDF / Stampa».',
           pngFail: 'Esportazione PNG non riuscita. Usa «PDF / Stampa».',
+          infoTitle: 'Informazioni',
+          infoClose: 'Chiudi',
+          infoNovDesc: 'Esplora in tempo reale le osservazioni di iNaturalist e GBIF per osservatore, area geografica, gruppo tassonomico o stato di validazione, con mappa interattiva ed esportazione CSV / GeoJSON.',
+          infoPosterDesc: 'Importa un file GeoJSON esportato da Nature Observations Viewer per creare poster, opuscoli stampabili o calendari quadrati mensili (esportazione PDF / PNG).',
+          infoComplement: 'I due strumenti sono complementari: filtra ed esporta i dati in GeoJSON in Nature Observations Viewer, poi aprili in Nature Poster & Booklet Studio per l’impaginazione.',
+          infoLicense: 'Strumenti liberi e open source disponibili su GitHub:',
+          infoCredits: 'Sviluppato da Camille Monchicourt con l’assistenza delle IA Gemini e Claude.',
           months: ['Gennaio', 'Febbraio', 'Marzo', 'Aprile', 'Maggio', 'Giugno', 'Luglio', 'Agosto', 'Settembre', 'Ottobre', 'Novembre', 'Dicembre'],
           taxa: {
             Birds: 'Uccelli',
@@ -664,6 +741,22 @@
           state.title = t.defaultTitle;
           dom.titleInput.value = t.defaultTitle;
         }
+        const infoBtn = document.getElementById('info-btn');
+        const infoModal = document.getElementById('info-modal');
+        if (infoBtn) {
+          infoBtn.title = t.infoTitle;
+          infoBtn.setAttribute('aria-label', t.infoTitle);
+        }
+        if (infoModal) {
+          document.getElementById('info-modal-title').textContent = t.infoTitle;
+          document.getElementById('info-modal-close').setAttribute('aria-label', t.infoClose);
+          document.getElementById('info-nov-desc').textContent = t.infoNovDesc;
+          document.getElementById('info-poster-desc').textContent = t.infoPosterDesc;
+          document.getElementById('info-complement').textContent = t.infoComplement;
+          document.getElementById('info-license').textContent = t.infoLicense;
+          document.getElementById('info-credits').textContent = t.infoCredits;
+        }
+
         render();
       };
 
@@ -1221,6 +1314,23 @@
         if (prevBtn) return swapManual(prevBtn.dataset.movePrev, -1);
         const nextBtn = e.target.closest('[data-move-next]');
         if (nextBtn) return swapManual(nextBtn.dataset.moveNext, 1);
+      });
+
+      // Info / About modal controls
+      const infoBtnEl = document.getElementById('info-btn');
+      const infoModalEl = document.getElementById('info-modal');
+      const infoCloseEl = document.getElementById('info-modal-close');
+      const openInfoModal = () => infoModalEl?.classList.remove('hidden');
+      const closeInfoModal = () => infoModalEl?.classList.add('hidden');
+      infoBtnEl?.addEventListener('click', openInfoModal);
+      infoCloseEl?.addEventListener('click', closeInfoModal);
+      infoModalEl?.addEventListener('click', (e) => {
+        if (e.target === infoModalEl) closeInfoModal();
+      });
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && infoModalEl && !infoModalEl.classList.contains('hidden')) {
+          closeInfoModal();
+        }
       });
 
       // Boot with demo so the layout is immediately inspectable
