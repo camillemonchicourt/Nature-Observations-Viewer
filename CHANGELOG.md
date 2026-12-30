@@ -12,7 +12,7 @@ Add NOV poster (Nature Poster & Booklet Studio) application by Gemini, based on 
 * Added hover controls for multi-photo selection, manual reordering, and hiding/restoring observations.
 * Added `@media print` PDF/print styling and experimental Canvas PNG export with CORS error messaging.
 
-<img width="1636" height="1001" alt="image" src="https://github.com/user-attachments/assets/d66b0abc-4f64-4682-ac4b-b9ae8262aa1d" />
+<img alt="image" src="https://github.com/user-attachments/assets/d66b0abc-4f64-4682-ac4b-b9ae8262aa1d" />
 
 ## 0.4.0 (2026-12-29)
 
@@ -207,7 +207,7 @@ First functional version, developed with Gemini.
 - Single-page viewer for exploring nature observations from **iNaturalist** or **GBIF** in a list paired with an interactive map.
 - Basic filtering by observer, validation status, and observation area.
 
-<img width="1649" height="948" alt="image" src="https://github.com/user-attachments/assets/ea8487e7-4090-4bd2-a042-16f941fcd422" />
+<img alt="image" src="https://github.com/user-attachments/assets/ea8487e7-4090-4bd2-a042-16f941fcd422" />
 
 ### Details
 
