@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Nature Observations Viewer</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23059669' stroke-width='2'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' d='M12 6v12M12 10c-2.5-3.5-7-4-8-1-.8 2.4 1.5 4.5 4 4.5-2.5 0-4.5 2-3.5 4.3 1 2.2 4.8 1.2 7.5-2.8M12 10c2.5-3.5 7-4 8-1 .8 2.4-1.5 4.5-4 4.5 2.5 0 4.5 2 3.5 4.3-1 2.2-4.8 1.2-7.5-2.8'/%3E%3C/svg%3E" />
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <!-- Google Font: Inter -->
@@ -172,15 +173,7 @@
             <option value="">Tous les groupes</option>
           </select>
         </div>
-
-        <!-- Validation Filter (hidden in GBIF mode) -->
-        <div id="validation-filter-group" class="inline-flex bg-stone-200/70 p-1 rounded-xl self-start sm:self-auto" role="group" aria-label="Filtrer par statut de validation">
-          <button type="button" data-filter="all" class="filter-btn px-3 py-1.5 rounded-lg text-xs font-medium transition bg-white text-stone-900 shadow-sm cursor-pointer">Toutes</button>
-          <button type="button" data-filter="research" class="filter-btn px-3 py-1.5 rounded-lg text-xs font-medium transition text-stone-600 hover:text-stone-900 cursor-pointer">Validées</button>
-          <button type="button" data-filter="unvalidated" class="filter-btn px-3 py-1.5 rounded-lg text-xs font-medium transition text-stone-600 hover:text-stone-900 cursor-pointer">Non validées</button>
-        </div>
-
-        <!-- Search current map area -->
+<!-- Search current map area -->
         <button id="search-area-btn" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 bg-white hover:bg-stone-50 border border-stone-200 text-stone-700 text-xs sm:text-sm font-medium rounded-xl transition cursor-pointer">
           <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-emerald-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
             <path stroke-linecap="round" stroke-linejoin="round" d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7" />
@@ -194,6 +187,12 @@
 
       <!-- Collapsible Advanced Filters (Species + Date Range) -->
       <div id="advanced-filters-panel" class="hidden pt-2.5 border-t border-stone-100 flex flex-wrap items-center gap-3">
+        <!-- Validation Filter (hidden in GBIF mode) -->
+        <div id="validation-filter-group" class="inline-flex bg-stone-200/70 p-1 rounded-xl shrink-0" role="group" aria-label="Filtrer par statut de validation">
+          <button type="button" data-filter="all" class="filter-btn px-3 py-1.5 rounded-lg text-xs font-medium transition bg-white text-stone-900 shadow-sm cursor-pointer">Toutes</button>
+          <button type="button" data-filter="research" class="filter-btn px-3 py-1.5 rounded-lg text-xs font-medium transition text-stone-600 hover:text-stone-900 cursor-pointer">Identification confirmée</button>
+          <button type="button" data-filter="unvalidated" class="filter-btn px-3 py-1.5 rounded-lg text-xs font-medium transition text-stone-600 hover:text-stone-900 cursor-pointer">A confirmer</button>
+        </div>
         <!-- Species Search (Autocomplete) -->
         <div id="species-search-wrap" class="relative min-w-[220px] max-w-sm flex-1 sm:flex-initial">
           <div class="relative flex items-center">
@@ -431,8 +430,8 @@
           exportEmpty: 'Aucune observation à exporter.',
           exportDone: (fmt, n) => `${fmt} exporté (${n} obs.)`,
           filterAll: 'Toutes',
-          filterResearch: 'Validées',
-          filterUnvalidated: 'Non validées',
+          filterResearch: 'Identification confirmée',
+          filterUnvalidated: 'A confirmer',
           badgeResearch: 'Validée',
           badgeNeedsId: 'À confirmer',
           noPhoto: 'Sans photo',
@@ -513,8 +512,8 @@
           exportEmpty: 'No observations to export.',
           exportDone: (fmt, n) => `${fmt} exported (${n} obs.)`,
           filterAll: 'All',
-          filterResearch: 'Research grade',
-          filterUnvalidated: 'Needs ID',
+          filterResearch: 'Confirmed ID',
+          filterUnvalidated: 'To be confirmed',
           badgeResearch: 'Research grade',
           badgeNeedsId: 'Needs ID',
           noPhoto: 'No photo',
@@ -595,7 +594,7 @@
           exportEmpty: 'No hay observaciones para exportar.',
           exportDone: (fmt, n) => `${fmt} exportado (${n} obs.)`,
           filterAll: 'Todas',
-          filterResearch: 'Validadas',
+          filterResearch: 'Identificación confirmada',
           filterUnvalidated: 'Por confirmar',
           badgeResearch: 'Validada',
           badgeNeedsId: 'Por confirmar',
@@ -677,8 +676,8 @@
           exportEmpty: 'Keine Beobachtungen zum Exportieren.',
           exportDone: (fmt, n) => `${fmt} exportiert (${n} obs.)`,
           filterAll: 'Alle',
-          filterResearch: 'Bestätigt',
-          filterUnvalidated: 'Zu prüfen',
+          filterResearch: 'Bestimmung bestätigt',
+          filterUnvalidated: 'Zu bestätigen',
           badgeResearch: 'Bestätigt',
           badgeNeedsId: 'Zu prüfen',
           noPhoto: 'Kein Foto',
@@ -759,7 +758,7 @@
           exportEmpty: 'Nessuna osservazione da esportare.',
           exportDone: (fmt, n) => `${fmt} esportato (${n} oss.)`,
           filterAll: 'Tutte',
-          filterResearch: 'Validate',
+          filterResearch: 'Identificazione confermata',
           filterUnvalidated: 'Da confermare',
           badgeResearch: 'Validata',
           badgeNeedsId: 'Da confermare',
