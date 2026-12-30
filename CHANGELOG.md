@@ -1,5 +1,18 @@
 # CHANGELOG
 
+## [UNRELEASED]
+
+NOV poster small improvements with Claude AI.
+
+### Added
+
+- Options to show or hide taxonomic group icons and localities.
+- Hint explaining the card controls, and card moving added in calendar mode.
+
+### Changed
+
+- Separate observation and species counts, independent of display options. Removed cards stay removed when grouping changes.
+
 ## 0.6.2 (2026-12-30)
 
 Global review and improvement of NOV poster by Claude AI, including its initial propositions (#10).
