@@ -17,7 +17,10 @@
     .calendar-tile img { width: 100%; height: 100%; object-fit: cover; display: block; }
     .no-photo-strip { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
     .no-photo-chip { display: inline-flex; align-items: center; gap: 5px; padding: 3px 8px; border-radius: 999px; background: #f5f5f4; border: 1px solid #e7e5e4; font-size: 11px; line-height: 1.25; color: #292524; }
+    @media (hover: none) { .obs-tile .no-print, .calendar-tile .no-print { opacity: 1 !important; } }
     @media print {
+      .obs-tile, .calendar-tile, .no-photo-chip { break-inside: avoid; page-break-inside: avoid; }
+      h3 { break-after: avoid; }
       body { background: #fff !important; }
       .no-print { display: none !important; }
       #dropzone { border: none !important; background: transparent !important; padding: 0 !important; }
@@ -43,7 +46,7 @@
         </div>
         <div class="min-w-0">
           <h1 id="app-title" class="text-base sm:text-lg font-bold text-stone-900 truncate">Atelier Poster &amp; Livret</h1>
-          <p id="app-subtitle" class="text-xs text-stone-500 truncate">Import GeoJSON exporté depuis nov.html • Aperçu, édition légère &amp; PDF/PNG</p>
+          <p id="app-subtitle" class="text-xs text-stone-500 truncate">Import GeoJSON exporté depuis nov.html • Aperçu, édition légère &amp; PDF</p>
         </div>
       </div>
 
@@ -75,9 +78,6 @@
           Exemple jardin
         </button>
 
-        <button id="png-btn" type="button" class="px-3 py-1.5 bg-white hover:bg-stone-50 border border-stone-200 text-stone-700 text-xs font-semibold rounded-xl transition cursor-pointer">
-          Exporter PNG
-        </button>
 
         <button id="pdf-btn" type="button" class="px-3 py-1.5 bg-stone-900 hover:bg-stone-800 text-white text-xs font-semibold rounded-xl transition cursor-pointer">
           PDF / Imprimer
@@ -147,6 +147,26 @@
       </div>
 
       <label class="flex items-center gap-2 text-xs font-medium text-stone-700 cursor-pointer select-none">
+        <input id="credits-toggle" type="checkbox" checked class="w-4 h-4 rounded border-stone-300 cursor-pointer" />
+        <span id="label-credits"></span>
+      </label>
+
+      <label class="flex items-center gap-2 text-xs font-medium text-stone-700 cursor-pointer select-none">
+        <input id="status-toggle" type="checkbox" checked class="w-4 h-4 rounded border-stone-300 cursor-pointer" />
+        <span id="label-status"></span>
+      </label>
+
+      <label class="flex items-center gap-2 text-xs font-medium text-stone-700 cursor-pointer select-none">
+        <input id="merge-toggle" type="checkbox" checked class="w-4 h-4 rounded border-stone-300 cursor-pointer" />
+        <span id="label-merge"></span>
+      </label>
+
+      <label class="flex items-center gap-2 text-xs font-medium text-stone-700 cursor-pointer select-none">
+        <input id="free-toggle" type="checkbox" checked class="w-4 h-4 rounded border-stone-300 cursor-pointer" />
+        <span id="label-free"></span>
+      </label>
+
+      <label class="flex items-center gap-2 text-xs font-medium text-stone-700 cursor-pointer select-none">
         <input id="show-no-photo-toggle" type="checkbox" checked class="w-4 h-4 rounded border-stone-300 text-emerald-600 focus:ring-emerald-500 cursor-pointer" />
         <span id="label-show-no-photo">Inclure les observations sans photo</span>
       </label>
@@ -211,10 +231,9 @@
         fr: {
           pageTitle: 'Nature Poster & Booklet Studio',
           appTitle: 'Atelier Poster & Livret',
-          appSubtitle: 'Import GeoJSON exporté depuis nov.html • Aperçu, édition légère & PDF/PNG',
+          appSubtitle: 'Import GeoJSON exporté depuis nov.html • Aperçu, édition légère & PDF',
           importBtn: 'Importer un GeoJSON',
           demoBtn: 'Exemple jardin',
-          pngBtn: 'Exporter PNG',
           pdfBtn: 'PDF / Imprimer',
           labelTitle: 'Titre du poster / livret',
           defaultTitle: 'Biodiversité du jardin',
@@ -260,16 +279,10 @@
           moveNext: 'Déplacer après',
           hideBtn: 'Masquer',
           invalidGeoJson: 'Fichier GeoJSON invalide.',
-          pngExported: 'PNG exporté.',
-          pngExportedCors: 'PNG exporté (certaines photos externes ont été ignorées par CORS).',
-          pngBlocked: 'Export PNG bloqué par le navigateur (CORS sur certaines photos). Utilisez « PDF / Imprimer ».',
-          pngError: 'Export PNG impossible (CORS photos). Utilisez « PDF / Imprimer » pour un PDF complet.',
-          pngUnsupported: 'Export PNG impossible sur ce navigateur. Utilisez « PDF / Imprimer ».',
-          pngFail: 'Export PNG impossible. Utilisez « PDF / Imprimer ».',
           infoTitle: 'À propos',
           infoClose: 'Fermer',
           infoNovDesc: 'Explorez en temps réel les observations iNaturalist et GBIF par observateur, zone géographique, groupe taxonomique ou statut de validation, avec carte interactive et export CSV / GeoJSON.',
-          infoPosterDesc: 'Importez un fichier GeoJSON exporté depuis Nature Observations Viewer pour composer des posters, livrets imprimables ou calendriers carrés par mois (export PDF / PNG).',
+          infoPosterDesc: 'Importez un fichier GeoJSON exporté depuis Nature Observations Viewer pour composer des posters, livrets imprimables ou calendriers carrés par mois (export PDF).',
           infoComplement: 'Les deux outils sont complémentaires : filtrez et exportez vos données en GeoJSON dans Nature Observations Viewer, puis ouvrez-les dans Nature Poster & Booklet Studio pour la mise en page.',
           infoLicense: 'Outils libres et open source disponibles sur GitHub :',
           infoCredits: 'Développé par Camille Monchicourt avec l’assistance des IA Gemini et Claude.',
@@ -291,10 +304,9 @@
         en: {
           pageTitle: 'Nature Poster & Booklet Studio',
           appTitle: 'Poster & Booklet Studio',
-          appSubtitle: 'Import GeoJSON exported from nov.html • Preview, light editing & PDF/PNG',
+          appSubtitle: 'Import GeoJSON exported from nov.html • Preview, light editing & PDF',
           importBtn: 'Import GeoJSON',
           demoBtn: 'Garden sample',
-          pngBtn: 'Export PNG',
           pdfBtn: 'PDF / Print',
           labelTitle: 'Poster / booklet title',
           defaultTitle: 'Garden biodiversity',
@@ -340,16 +352,10 @@
           moveNext: 'Move later',
           hideBtn: 'Hide',
           invalidGeoJson: 'Invalid GeoJSON file.',
-          pngExported: 'PNG exported.',
-          pngExportedCors: 'PNG exported (some external photos were skipped due to CORS).',
-          pngBlocked: 'PNG export blocked by browser (CORS on some photos). Use “PDF / Print”.',
-          pngError: 'PNG export failed (photo CORS). Use “PDF / Print” for a complete PDF.',
-          pngUnsupported: 'PNG export unavailable in this browser. Use “PDF / Print”.',
-          pngFail: 'PNG export failed. Use “PDF / Print”.',
           infoTitle: 'About',
           infoClose: 'Close',
           infoNovDesc: 'Explore real-time iNaturalist and GBIF observations by observer, map area, taxonomic group, or validation status, with an interactive map and CSV / GeoJSON export.',
-          infoPosterDesc: 'Import a GeoJSON file exported from Nature Observations Viewer to design posters, printable booklets, or square monthly calendars (PDF / PNG export).',
+          infoPosterDesc: 'Import a GeoJSON file exported from Nature Observations Viewer to design posters, printable booklets, or square monthly calendars (PDF export).',
           infoComplement: 'Both tools work together: filter and export your observations as GeoJSON in Nature Observations Viewer, then open the file in Nature Poster & Booklet Studio for layout and printing.',
           infoLicense: 'Free and open-source tools available on GitHub:',
           infoCredits: 'Developed by Camille Monchicourt with the assistance of Gemini and Claude AI.',
@@ -371,10 +377,9 @@
         es: {
           pageTitle: 'Estudio de Póster y Folleto',
           appTitle: 'Estudio de Póster y Folleto',
-          appSubtitle: 'Importa GeoJSON exportado desde nov.html • Vista previa, edición ligera y PDF/PNG',
+          appSubtitle: 'Importa GeoJSON exportado desde nov.html • Vista previa, edición ligera y PDF',
           importBtn: 'Importar GeoJSON',
           demoBtn: 'Ejemplo jardín',
-          pngBtn: 'Exportar PNG',
           pdfBtn: 'PDF / Imprimir',
           labelTitle: 'Título del póster / folleto',
           defaultTitle: 'Biodiversidad del jardín',
@@ -420,16 +425,10 @@
           moveNext: 'Mover después',
           hideBtn: 'Ocultar',
           invalidGeoJson: 'Archivo GeoJSON no válido.',
-          pngExported: 'PNG exportado.',
-          pngExportedCors: 'PNG exportado (algunas fotos externas se omitieron por CORS).',
-          pngBlocked: 'Exportación PNG bloqueada por el navegador (CORS en algunas fotos). Usa «PDF / Imprimir».',
-          pngError: 'No se pudo exportar el PNG (CORS de fotos). Usa «PDF / Imprimir» para un PDF completo.',
-          pngUnsupported: 'Exportación PNG no disponible en este navegador. Usa «PDF / Imprimir».',
-          pngFail: 'No se pudo exportar el PNG. Usa «PDF / Imprimir».',
           infoTitle: 'Acerca de',
           infoClose: 'Cerrar',
           infoNovDesc: 'Explora en tiempo real las observaciones de iNaturalist y GBIF por observador, zona geográfica, grupo taxonómico o estado de validación, con mapa interactivo y exportación CSV / GeoJSON.',
-          infoPosterDesc: 'Importa un archivo GeoJSON exportado desde Nature Observations Viewer para crear pósters, folletos imprimibles o calendarios cuadrados por mes (exportación PDF / PNG).',
+          infoPosterDesc: 'Importa un archivo GeoJSON exportado desde Nature Observations Viewer para crear pósters, folletos imprimibles o calendarios cuadrados por mes (exportación PDF).',
           infoComplement: 'Ambas herramientas son complementarias: filtra y exporta tus datos en GeoJSON en Nature Observations Viewer, y luego ábrelos en Nature Poster & Booklet Studio para la maquetación.',
           infoLicense: 'Herramientas libres y de código abierto disponibles en GitHub:',
           infoCredits: 'Desarrollado por Camille Monchicourt con la asistencia de las IA Gemini y Claude.',
@@ -451,10 +450,9 @@
         de: {
           pageTitle: 'Poster- & Broschüren-Studio',
           appTitle: 'Poster- & Broschüren-Studio',
-          appSubtitle: 'GeoJSON-Import aus nov.html • Vorschau, leichte Bearbeitung & PDF/PNG',
+          appSubtitle: 'GeoJSON-Import aus nov.html • Vorschau, leichte Bearbeitung & PDF',
           importBtn: 'GeoJSON importieren',
           demoBtn: 'Garten-Beispiel',
-          pngBtn: 'PNG exportieren',
           pdfBtn: 'PDF / Drucken',
           labelTitle: 'Titel des Posters / Hefts',
           defaultTitle: 'Artenvielfalt im Garten',
@@ -500,16 +498,10 @@
           moveNext: 'Nach hinten',
           hideBtn: 'Ausblenden',
           invalidGeoJson: 'Ungültige GeoJSON-Datei.',
-          pngExported: 'PNG exportiert.',
-          pngExportedCors: 'PNG exportiert (einige externe Fotos wurden wegen CORS übersprungen).',
-          pngBlocked: 'PNG-Export vom Browser blockiert (CORS bei einigen Fotos). Nutze „PDF / Drucken“.',
-          pngError: 'PNG-Export fehlgeschlagen (Foto-CORS). Nutze „PDF / Drucken“ für ein vollständiges PDF.',
-          pngUnsupported: 'PNG-Export in diesem Browser nicht verfügbar. Nutze „PDF / Drucken“.',
-          pngFail: 'PNG-Export fehlgeschlagen. Nutze „PDF / Drucken“.',
           infoTitle: 'Über diese Tools',
           infoClose: 'Schließen',
           infoNovDesc: 'Erkunde iNaturalist- und GBIF-Beobachtungen in Echtzeit nach Beobachter, Kartenausschnitt, taxonomischer Gruppe oder Bestätigungsstatus – mit interaktiver Karte und CSV-/GeoJSON-Export.',
-          infoPosterDesc: 'Importiere eine aus Nature Observations Viewer exportierte GeoJSON-Datei, um Poster, druckbare Hefte oder quadratische Monatskalender zu gestalten (PDF-/PNG-Export).',
+          infoPosterDesc: 'Importiere eine aus Nature Observations Viewer exportierte GeoJSON-Datei, um Poster, druckbare Hefte oder quadratische Monatskalender zu gestalten (PDF-Export).',
           infoComplement: 'Beide Tools ergänzen sich: Filtere und exportiere deine Beobachtungen als GeoJSON im Nature Observations Viewer und öffne sie anschließend im Nature Poster & Booklet Studio für das Layout.',
           infoLicense: 'Freie Open-Source-Tools auf GitHub:',
           infoCredits: 'Entwickelt von Camille Monchicourt mit Unterstützung der KIs Gemini und Claude.',
@@ -531,10 +523,9 @@
         it: {
           pageTitle: 'Studio Poster e Opuscolo',
           appTitle: 'Studio Poster e Opuscolo',
-          appSubtitle: 'Importa GeoJSON esportato da nov.html • Anteprima, modifica leggera e PDF/PNG',
+          appSubtitle: 'Importa GeoJSON esportato da nov.html • Anteprima, modifica leggera e PDF',
           importBtn: 'Importa GeoJSON',
           demoBtn: 'Esempio giardino',
-          pngBtn: 'Esporta PNG',
           pdfBtn: 'PDF / Stampa',
           labelTitle: 'Titolo del poster / opuscolo',
           defaultTitle: 'Biodiversità del giardino',
@@ -580,16 +571,10 @@
           moveNext: 'Sposta dopo',
           hideBtn: 'Nascondi',
           invalidGeoJson: 'File GeoJSON non valido.',
-          pngExported: 'PNG esportato.',
-          pngExportedCors: 'PNG esportato (alcune foto esterne sono state ignorate per CORS).',
-          pngBlocked: 'Esportazione PNG bloccata dal browser (CORS su alcune foto). Usa «PDF / Stampa».',
-          pngError: 'Esportazione PNG non riuscita (CORS foto). Usa «PDF / Stampa» per un PDF completo.',
-          pngUnsupported: 'Esportazione PNG non disponibile in questo browser. Usa «PDF / Stampa».',
-          pngFail: 'Esportazione PNG non riuscita. Usa «PDF / Stampa».',
           infoTitle: 'Informazioni',
           infoClose: 'Chiudi',
           infoNovDesc: 'Esplora in tempo reale le osservazioni di iNaturalist e GBIF per osservatore, area geografica, gruppo tassonomico o stato di validazione, con mappa interattiva ed esportazione CSV / GeoJSON.',
-          infoPosterDesc: 'Importa un file GeoJSON esportato da Nature Observations Viewer per creare poster, opuscoli stampabili o calendari quadrati mensili (esportazione PDF / PNG).',
+          infoPosterDesc: 'Importa un file GeoJSON esportato da Nature Observations Viewer per creare poster, opuscoli stampabili o calendari quadrati mensili (esportazione PDF).',
           infoComplement: 'I due strumenti sono complementari: filtra ed esporta i dati in GeoJSON in Nature Observations Viewer, poi aprili in Nature Poster & Booklet Studio per l’impaginazione.',
           infoLicense: 'Strumenti liberi e open source disponibili su GitHub:',
           infoCredits: 'Sviluppato da Camille Monchicourt con l’assistenza delle IA Gemini e Claude.',
@@ -649,6 +634,10 @@
       ];
 
       const state = {
+        merge: true,
+        showCredits: true,
+        showStatus: true,
+        freeOnly: true,
         lang: detectLang(),
         titleEdited: false,
         items: [],
@@ -700,6 +689,14 @@
       }[c]));
 
 
+      const UI = {
+        fr: { showCredits: 'Afficher les crédits photos', showStatus: 'Afficher le statut d’identification', validated: 'Identification validée', pending: 'À confirmer', observer: 'Observé par', photo: 'Photo', noCredit: 'crédit non précisé', merge: 'Regrouper par espèce', free: 'Masquer les photos « tous droits réservés »', poster: 'Poster (planche continue)', partial: (n, total) => `Attention : export partiel (${n} / ${total}).` },
+        en: { showCredits: 'Show photo credits', showStatus: 'Show identification status', validated: 'Validated identification', pending: 'To be confirmed', observer: 'Observed by', photo: 'Photo', noCredit: 'credit not specified', merge: 'Group by species', free: 'Hide “all rights reserved” photos', poster: 'Poster (continuous sheet)', partial: (n, total) => `Warning: partial export (${n} / ${total}).` },
+        es: { showCredits: 'Mostrar créditos de las fotos', showStatus: 'Mostrar el estado de identificación', validated: 'Identificación validada', pending: 'Por confirmar', observer: 'Observado por', photo: 'Foto', noCredit: 'crédito no indicado', merge: 'Agrupar por especie', free: 'Ocultar fotos con todos los derechos reservados', poster: 'Póster (lámina continua)', partial: (n, total) => `Atención: exportación parcial (${n} / ${total}).` },
+        de: { showCredits: 'Bildnachweise anzeigen', showStatus: 'Bestimmungsstatus anzeigen', validated: 'Bestimmung bestätigt', pending: 'Noch zu bestätigen', observer: 'Beobachtet von', photo: 'Foto', noCredit: 'Urheber nicht angegeben', merge: 'Nach Art gruppieren', free: 'Fotos mit allen Rechten vorbehalten ausblenden', poster: 'Poster (fortlaufend)', partial: (n, total) => `Achtung: unvollständiger Export (${n} / ${total}).` },
+        it: { showCredits: 'Mostra i crediti fotografici', showStatus: 'Mostra lo stato di identificazione', validated: 'Identificazione convalidata', pending: 'Da confermare', observer: 'Osservato da', photo: 'Foto', noCredit: 'credito non indicato', merge: 'Raggruppa per specie', free: 'Nascondi foto con tutti i diritti riservati', poster: 'Poster (foglio continuo)', partial: (n, total) => `Attenzione: esportazione parziale (${n} / ${total}).` },
+      };
+
       const applyLanguage = (lang) => {
         state.lang = SUPPORTED_LANGS.includes(lang) ? lang : 'en';
         const t = I18N[state.lang];
@@ -710,13 +707,16 @@
         dom.appSubtitle.textContent = t.appSubtitle;
         dom.importLabel.textContent = t.importBtn;
         dom.demoBtn.textContent = t.demoBtn;
-        dom.pngBtn.textContent = t.pngBtn;
         dom.pdfBtn.textContent = t.pdfBtn;
         dom.labelTitle.textContent = t.labelTitle;
         dom.labelSubtitle.textContent = t.labelSubtitle;
         dom.subtitleInput.placeholder = t.subtitlePlaceholder;
         dom.labelMode.textContent = t.labelMode;
-        dom.modeSelect.options[0].textContent = t.modePoster;
+        dom.modeSelect.options[0].textContent = UI[state.lang].poster;
+        document.getElementById('label-credits').textContent = UI[state.lang].showCredits;
+        document.getElementById('label-status').textContent = UI[state.lang].showStatus;
+        document.getElementById('label-merge').textContent = UI[state.lang].merge;
+        document.getElementById('label-free').textContent = UI[state.lang].free;
         dom.modeSelect.options[1].textContent = t.modeBooklet;
         dom.modeSelect.options[2].textContent = t.modeCalendar;
         dom.labelGroup.textContent = t.labelGroup;
@@ -765,7 +765,26 @@
         dom.toast.classList.toggle('hidden', !msg);
       };
 
-      const splitPipe = (raw) => String(raw || '').split('|').map((s) => s.trim()).filter(Boolean);
+      // Empty slots are kept so that each credit stays aligned with its photo
+      const splitPipe = (raw) => String(raw || '').split('|').map((s) => s.trim());
+      const printUrl = (url) => (/inaturalist/.test(url) ? url.replace('/original.', '/large.') : url);
+      const isReserved = (credit) => /all rights reserved|tous droits réservés/i.test(credit);
+      // "(c) Jane Doe, some rights reserved (CC BY-NC)" or a licence URL -> "© Jane Doe · CC BY-NC"
+      const shortCredit = (raw) => {
+        const text = String(raw || '').trim();
+        if (!text) return '';
+        const url = /creativecommons\.org\/(?:licenses|publicdomain)\/([a-z-]+)/i.exec(text)?.[1];
+        const code = url ? (url === 'zero' ? 'CC0' : `CC ${url.toUpperCase()}`)
+          : /\bCC0\b/i.exec(text) ? 'CC0' : /\bCC[ -]BY(?:-(?:NC|SA|ND))*/i.exec(text)?.[0].toUpperCase().replace('CC-', 'CC ');
+        const author = text
+          .replace(/https?:\/\/\S+/g, '')
+          .replace(/^\s*(\(c\)|©)\s*/i, '')
+          .replace(/,?\s*(some|all|no) rights reserved.*$/i, '')
+          .replace(/,?\s*uploaded by .*$/i, '')
+          .replace(/\(?\bCC(0|[ -]BY[A-Z-]*)( \d\.\d)?\)?/gi, '')
+          .replace(/[\s·,;]+$/, '').trim();
+        return [author && `© ${author}`, code].filter(Boolean).join(' · ');
+      };
 
       const parseGeoJson = (text) => {
         const data = JSON.parse(text);
@@ -779,8 +798,12 @@
         state.photoChoice.clear();
         state.items = features.map((f, idx) => {
           const p = f.properties || {};
-          const photos = splitPipe(p.associatedMedia);
-          const credits = splitPipe(p.mediaCredits);
+          const allCredits = splitPipe(p.mediaCredits);
+          const media = splitPipe(p.associatedMedia)
+            .map((url, i) => ({ url: printUrl(url), credit: allCredits[i] || '' }))
+            .filter((m) => /^https?:\/\//.test(m.url));
+          const photos = media.map((m) => m.url);
+          const credits = media.map((m) => m.credit);
           const coords = Array.isArray(f.geometry?.coordinates) ? f.geometry.coordinates : null;
           return {
             uid: String(p.occurrenceID || f.id || idx),
@@ -789,6 +812,7 @@
             taxonGroup: p.taxonGroup || 'Other animals',
             date: String(p.eventDate || '').slice(0, 10),
             observer: p.recordedBy || '',
+            status: String(p.identificationVerificationStatus || '').toLowerCase(),
             locality: p.locality || '',
             url: p.references || '',
             coords,
@@ -796,7 +820,8 @@
             credits,
           };
         });
-        showToast('');
+        const total = state.metadata?.total_results;
+        showToast(total > features.length ? UI[state.lang].partial(features.length, total) : '');
         render();
       };
 
@@ -815,8 +840,8 @@
               eventDate: '2026-05-12',
               recordedBy: 'exemple_jardin',
               locality: 'Jardin potager',
-              associatedMedia: 'https://inaturalist-open-data.s3.amazonaws.com/photos/123456/medium.jpg',
-              mediaCredits: 'CC BY',
+              associatedMedia: '',
+              mediaCredits: '',
             },
           },
           {
@@ -867,12 +892,64 @@
         ],
       };
 
+      const periodOf = (date) => {
+        if (state.mode === 'calendar' || state.groupBy === 'month') return date.slice(5, 7);
+        if (state.groupBy === 'year') return date.slice(0, 4);
+        return state.groupBy === 'date' ? date : '';
+      };
+      const compare = () => ({
+        'date-desc': (a, b) => b.date.localeCompare(a.date),
+        'date-asc': (a, b) => a.date.localeCompare(b.date),
+        'name-asc': (a, b) => a.title.localeCompare(b.title, state.lang),
+      })[state.sort];
+      const observationCount = (items) => items.reduce((n, it) => n + it.ids.length, 0);
+
+      const speciesKey = (it) => it.scientificName || it.title;
       const visibleItems = () => {
-        const list = state.items.filter((it) => !state.hiddenIds.has(it.uid) && (state.showNoPhoto || hasPhoto(it)));
-        if (state.sort === 'date-desc') return [...list].sort((a, b) => b.date.localeCompare(a.date));
-        if (state.sort === 'date-asc') return [...list].sort((a, b) => a.date.localeCompare(b.date));
-        if (state.sort === 'name-asc') return [...list].sort((a, b) => a.title.localeCompare(b.title, state.lang));
-        return list;
+        const validated = new Set(state.items.filter((it) => it.status === 'research').map(speciesKey));
+        const entries = new Map();
+        for (const it of state.items) {
+          const usable = it.photos.map((url, i) => ({ url, credit: it.credits[i], date: it.date }))
+            .filter((m) => !(state.freeOnly && isReserved(m.credit)));
+          const uid = state.merge ? `${speciesKey(it)}|${periodOf(it.date)}` : it.uid;
+          if (!entries.has(uid)) entries.set(uid, { ...it, uid, ids: [], dates: new Set(), observers: new Set(), media: [] });
+          const entry = entries.get(uid);
+          entry.ids.push(it.uid);
+          if (it.date) entry.dates.add(it.date);
+          if (it.observer) entry.observers.add(it.observer);
+          if (/^needs?_id$/.test(it.status)) entry.pending = true;
+          entry.media.push(...usable);
+        }
+        const list = [...entries.values()].map((e) => {
+          const media = e.media.sort((a, b) => b.date.localeCompare(a.date));
+          const dates = [...e.dates].sort();
+          return { ...e, dates, date: dates[dates.length - 1] || '',
+            observer: [...e.observers].slice(0, 3).join(', ') + (e.observers.size > 3 ? ` (+${e.observers.size - 3})` : ''),
+            check: state.merge && validated.has(speciesKey(e)) ? 'ok' : e.status === 'research' && !state.merge ? 'ok' : e.pending ? 'pending' : '',
+            photos: media.map((m) => m.url), credits: media.map((m) => m.credit) };
+        }).filter((e) => !state.hiddenIds.has(e.uid) && (state.showNoPhoto || hasPhoto(e)));
+        return compare() ? list.sort(compare()) : list;
+      };
+
+      const checkBadge = (it) => {
+        if (!state.showStatus || !it.check) return '';
+        const ok = it.check === 'ok';
+        const label = UI[state.lang][ok ? 'validated' : 'pending'];
+        return `<span class="shrink-0 text-[10px] font-semibold leading-none ${ok ? 'text-emerald-500' : 'text-amber-500'}" title="${esc(label)}" aria-label="${esc(label)}">${ok ? '✓' : '?'}</span>`;
+      };
+      const checkLegend = (items) => {
+        const shown = ['ok', 'pending'].filter((c) => items.some((it) => it.check === c));
+        if (!state.showStatus || !shown.length) return '';
+        return `<div class="flex flex-wrap justify-end gap-3 -mt-3 text-[9px] text-stone-400">${shown
+          .map((c) => `<span class="flex items-center gap-1">${checkBadge({ check: c })}${esc(UI[state.lang][c === 'ok' ? 'validated' : 'pending'])}</span>`).join('')}</div>`;
+      };
+      const photoLine = (credit) => `${UI[state.lang].photo} : ${shortCredit(credit) || UI[state.lang].noCredit}`;
+
+      const datesText = (it) => {
+        const format = (d) => { const day = new Date(`${d}T12:00:00`); return Number.isNaN(day.getTime()) ? d : day.toLocaleDateString(state.lang); };
+        if (!it.dates.length) return I18N[state.lang].unknownDate;
+        const shown = it.dates.slice(-4).map(format).join(' · ');
+        return it.dates.length > 4 ? `${shown} (+${it.dates.length - 4})` : shown;
       };
 
       const countDistinctTaxonGroups = (list) => {
@@ -955,6 +1032,7 @@
             <span data-uid="${esc(it.uid)}" class="no-photo-chip group">
               <span class="shrink-0" title="${esc(label)}">${icon}</span>
               <span class="font-medium text-stone-800">${esc(it.title)}</span>
+              ${checkBadge(it)}
               ${it.date ? `<span class="text-[10px] text-stone-400">${esc(it.date)}</span>` : ''}
               <button type="button" data-hide="${esc(it.uid)}" title="${esc(t.hideBtn)}" class="no-print ml-0.5 text-stone-400 hover:text-red-600 font-bold leading-none cursor-pointer">×</button>
             </span>
@@ -970,13 +1048,13 @@
 
       const cardHtml = (it, compact = false) => {
         const meta = { icon: TAXON_META[it.taxonGroup]?.icon || '🔍', color: TAXON_META[it.taxonGroup]?.color || '#475569', label: getTaxonLabel(it.taxonGroup) };
-        const pIdx = state.photoChoice.get(it.uid) || 0;
+        const pIdx = (state.photoChoice.get(it.uid) || 0) % (it.photos.length || 1);
         const photoUrl = it.photos[pIdx] || '';
         const hasMulti = it.photos.length > 1;
         const imgH = compact ? 'h-40' : (state.cols === 2 ? 'h-56 sm:h-64' : 'h-36 sm:h-40');
 
         const mediaHtml = photoUrl
-          ? `<img src="${esc(photoUrl)}" alt="${esc(it.title)}" crossorigin="anonymous" class="w-full ${imgH} object-cover bg-stone-100 block" />`
+          ? `<img src="${esc(photoUrl)}" alt="${esc(it.title)}" class="w-full ${imgH} object-cover bg-stone-100 block" />`
           : `<div class="w-full ${imgH} bg-stone-100 flex flex-col items-center justify-center text-stone-400 gap-1">
                <span class="text-2xl">${meta.icon}</span>
                <span class="text-[11px] font-medium">${esc(I18N[state.lang].noPhoto)}</span>
@@ -996,13 +1074,15 @@
             <div class="p-2.5 flex flex-col gap-0.5">
               <div class="text-xs sm:text-sm font-semibold text-stone-900 leading-snug flex items-center gap-1.5 min-w-0">
                 <span class="shrink-0" title="${esc(meta.label)}" aria-label="${esc(meta.label)}">${meta.icon}</span>
-                <span class="truncate">${esc(it.title)}</span>
+                <span class="min-w-0 break-words">${esc(it.title)}</span>
+                ${checkBadge(it)}
               </div>
-              ${it.scientificName ? `<div class="text-[11px] italic text-stone-500 truncate">${esc(it.scientificName)}</div>` : ''}
+              ${it.scientificName ? `<div class="text-[11px] italic text-stone-500 break-words">${esc(it.scientificName)}</div>` : ''}
               <div class="text-[11px] text-stone-400 mt-0.5 flex items-center justify-between gap-1">
-                <span>${esc(it.date || I18N[state.lang].unknownDate)}</span>
-                ${it.observer ? `<span class="truncate">${esc(it.observer)}</span>` : ''}
+                <span>${esc(datesText(it))}${it.ids.length > 1 ? ` — ${it.ids.length} obs.` : ''}</span>
               </div>
+              ${it.observer ? `<div class="text-[11px] text-stone-500 break-words">${esc(UI[state.lang].observer)} : ${esc(it.observer)}</div>` : ''}
+              ${state.showCredits && photoUrl ? `<div class="text-[9px] text-stone-400 break-words mt-0.5" title="${esc(it.credits[pIdx])}">${esc(photoLine(it.credits[pIdx]))}</div>` : ''}
             </div>
           </article>
         `;
@@ -1026,11 +1106,11 @@
 
       const calendarTileHtml = (it) => {
         const meta = { icon: TAXON_META[it.taxonGroup]?.icon || '🔍', label: getTaxonLabel(it.taxonGroup) };
-        const pIdx = state.photoChoice.get(it.uid) || 0;
+        const pIdx = (state.photoChoice.get(it.uid) || 0) % (it.photos.length || 1);
         const photoUrl = it.photos[pIdx] || '';
         const hasMulti = it.photos.length > 1;
         const media = photoUrl
-          ? `<img src="${esc(photoUrl)}" alt="${esc(it.title)}" crossorigin="anonymous" />`
+          ? `<img src="${esc(photoUrl)}" alt="${esc(it.title)}" />`
           : `<div class="w-full h-full bg-stone-100 flex flex-col items-center justify-center text-stone-400 gap-1"><span class="text-2xl">${meta.icon}</span><span class="text-[10px] font-medium">${esc(I18N[state.lang].noPhoto)}</span></div>`;
 
         return `
@@ -1040,7 +1120,9 @@
               <div class="text-[10px] sm:text-xs font-semibold leading-tight flex items-center gap-1 min-w-0">
                 <span class="shrink-0">${meta.icon}</span>
                 <span class="truncate">${esc(it.title)}</span>
+                ${checkBadge(it)}
               </div>
+              <div class="text-[8px] opacity-80 break-words">${esc(state.showCredits && photoUrl ? photoLine(it.credits[pIdx]) : '')}</div>
             </div>
             <div class="no-print absolute top-1.5 right-1.5 flex items-center gap-1 opacity-0 group-hover:opacity-100 transition">
               ${hasMulti ? `<button type="button" data-cycle="${esc(it.uid)}" title="${esc(I18N[state.lang].changePhoto(pIdx + 1, it.photos.length))}" class="px-1.5 py-0.5 rounded-md bg-black/75 text-white text-[10px] font-semibold cursor-pointer">${pIdx + 1}/${it.photos.length}</button>` : ''}
@@ -1065,7 +1147,8 @@
 
       const render = () => {
         const list = visibleItems();
-        dom.summaryCount.textContent = I18N[state.lang].summaryCount(list.length, state.hiddenIds.size);
+        const legend = checkLegend(list);
+        dom.summaryCount.textContent = I18N[state.lang].summaryCount(observationCount(list), state.hiddenIds.size);
 
         if (!list.length) {
           dom.printRoot.innerHTML = `
@@ -1095,7 +1178,8 @@
 
           dom.printRoot.innerHTML = `
             <div id="poster-sheet" class="sheet sheet-shadow bg-white rounded-2xl p-6 sm:p-8 w-full max-w-[1120px] flex flex-col gap-6">
-              ${sheetHeaderHtml(list.length, headerGroupCount)}
+              ${sheetHeaderHtml(observationCount(list), headerGroupCount)}
+              ${legend}
               ${blocks}
             </div>
           `;
@@ -1128,7 +1212,7 @@
                     ${state.title ? `<p class="text-[11px] sm:text-xs text-stone-500 truncate">${esc(state.title)}${state.subtitle ? ' • ' + esc(state.subtitle) : ''}</p>` : ''}
                   </div>
                   <div class="flex items-center gap-1.5 text-[11px] font-semibold shrink-0">
-                    <span class="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">${esc(I18N[state.lang].obsBadge(p.items.length))}</span>
+                    <span class="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">${esc(I18N[state.lang].obsBadge(observationCount(p.items)))}</span>
                     <span class="px-2 py-0.5 rounded-full bg-stone-100 text-stone-700 border border-stone-200">${esc(I18N[state.lang].taxonBadge(taxonCount))}</span>
                   </div>
                 </div>
@@ -1138,6 +1222,7 @@
                   </div>
                 ` : ''}
                 ${noPhotoComplementHtml(noPhoto, true)}
+                ${checkLegend(p.items)}
               </section>
             `;
           }).join('');
@@ -1157,7 +1242,7 @@
             const { withPhoto, noPhoto } = partitionByPhoto(p.items);
             return `
               <section class="sheet sheet-shadow bg-white rounded-2xl p-6 sm:p-8 w-full max-w-[900px] flex flex-col gap-5">
-                ${idx === 0 ? sheetHeaderHtml(list.length, bookletGroupCount) : ''}
+                ${idx === 0 ? sheetHeaderHtml(observationCount(list), bookletGroupCount) + legend : ''}
                 <div class="flex items-center justify-between border-b border-stone-100 pb-2">
                   <h3 class="text-base sm:text-lg font-bold text-stone-800 flex items-center gap-2">${p.icon ? `<span class="text-lg leading-none">${p.icon}</span>` : ''}<span>${esc(p.label)}</span></h3>
                   <span class="text-xs text-stone-400">${p.items.length} ${esc(I18N[state.lang].cardWord(p.items.length))}</span>
@@ -1171,13 +1256,20 @@
       };
 
       const swapManual = (uid, delta) => {
+        const tile = [...dom.printRoot.querySelectorAll('.obs-tile')].find((n) => n.dataset.uid === uid);
+        const neighbour = delta < 0 ? tile?.previousElementSibling : tile?.nextElementSibling;
+        if (!neighbour) return;
+        const list = visibleItems();
+        const moved = new Set(list.find((e) => e.uid === uid).ids);
+        const target = list.find((e) => e.uid === neighbour.dataset.uid).ids;
+        if (compare()) state.items.sort(compare()); // keep the current order as the manual starting point
         state.sort = 'manual';
         dom.sortSelect.value = 'manual';
-        const idx = state.items.findIndex((it) => it.uid === uid);
-        if (idx < 0) return;
-        const target = idx + delta;
-        if (target < 0 || target >= state.items.length) return;
-        [state.items[idx], state.items[target]] = [state.items[target], state.items[idx]];
+        const block = state.items.filter((it) => moved.has(it.uid));
+        const rest = state.items.filter((it) => !moved.has(it.uid));
+        const at = rest.findIndex((it) => target.includes(it.uid));
+        rest.splice(delta < 0 ? at : at + 1, 0, ...block);
+        state.items = rest;
         render();
       };
 
@@ -1226,65 +1318,6 @@
       dom.demoBtn.addEventListener('click', () => parseGeoJson(JSON.stringify(DEMO_GEOJSON)));
       dom.pdfBtn.addEventListener('click', () => window.print());
 
-      dom.pngBtn.addEventListener('click', async () => {
-        const sheet = document.querySelector('.sheet');
-        if (!sheet) return;
-        const rect = sheet.getBoundingClientRect();
-        const scale = 2;
-        const canvas = document.createElement('canvas');
-        canvas.width = Math.round(rect.width * scale);
-        canvas.height = Math.round(rect.height * scale);
-        const ctx = canvas.getContext('2d');
-        ctx.scale(scale, scale);
-        ctx.fillStyle = '#ffffff';
-        ctx.fillRect(0, 0, rect.width, rect.height);
-
-        const imgs = Array.from(sheet.querySelectorAll('img'));
-        let blocked = 0;
-        const loaded = new Map();
-        await Promise.all(imgs.map((img) => new Promise((resolve) => {
-          const im = new Image();
-          im.crossOrigin = 'anonymous';
-          im.onload = () => { loaded.set(img.src, im); resolve(); };
-          im.onerror = () => { blocked += 1; resolve(); };
-          im.src = img.src;
-        })));
-
-        try {
-          const clone = sheet.cloneNode(true);
-          clone.querySelectorAll('.no-print').forEach((n) => n.remove());
-          const xhtml = new XMLSerializer().serializeToString(clone);
-          const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${Math.round(rect.width)}" height="${Math.round(rect.height)}"><foreignObject width="100%" height="100%">${xhtml}</foreignObject></svg>`;
-          const url = URL.createObjectURL(new Blob([svg], { type: 'image/svg+xml;charset=utf-8' }));
-          const img = new Image();
-          img.onload = () => {
-            try {
-              ctx.drawImage(img, 0, 0);
-              canvas.toBlob((blob) => {
-                URL.revokeObjectURL(url);
-                if (!blob) return showToast(I18N[state.lang].pngBlocked);
-                const a = document.createElement('a');
-                a.href = URL.createObjectURL(blob);
-                a.download = 'poster-biodiversite.png';
-                a.click();
-                setTimeout(() => URL.revokeObjectURL(a.href), 1000);
-                showToast(blocked ? I18N[state.lang].pngExportedCors : I18N[state.lang].pngExported);
-              }, 'image/png');
-            } catch {
-              URL.revokeObjectURL(url);
-              showToast(I18N[state.lang].pngError);
-            }
-          };
-          img.onerror = () => {
-            URL.revokeObjectURL(url);
-            showToast(I18N[state.lang].pngUnsupported);
-          };
-          img.src = url;
-        } catch {
-          showToast(I18N[state.lang].pngFail);
-        }
-      });
-
       dom.langSelect.addEventListener('change', (e) => applyLanguage(e.target.value));
       dom.titleInput.addEventListener('input', () => { state.titleEdited = true; state.title = dom.titleInput.value; render(); });
       dom.subtitleInput.addEventListener('input', () => { state.subtitle = dom.subtitleInput.value; render(); });
@@ -1293,6 +1326,10 @@
       dom.colsSelect.addEventListener('change', () => { state.cols = Number(dom.colsSelect.value) || 4; render(); });
       dom.sortSelect.addEventListener('change', () => { state.sort = dom.sortSelect.value; render(); });
       dom.showNoPhotoToggle.addEventListener('change', () => { state.showNoPhoto = dom.showNoPhotoToggle.checked; render(); });
+
+      [['merge-toggle', 'merge'], ['free-toggle', 'freeOnly'], ['credits-toggle', 'showCredits'], ['status-toggle', 'showStatus']].forEach(([id, key]) => {
+        document.getElementById(id).addEventListener('change', (e) => { state[key] = e.target.checked; render(); });
+      });
 
       dom.restoreBtn.addEventListener('click', () => {
         state.hiddenIds.clear();
@@ -1305,7 +1342,7 @@
         const cycleBtn = e.target.closest('[data-cycle]');
         if (cycleBtn) {
           const uid = cycleBtn.dataset.cycle;
-          const it = state.items.find((x) => x.uid === uid);
+          const it = visibleItems().find((x) => x.uid === uid);
           if (!it || !it.photos.length) return;
           state.photoChoice.set(uid, ((state.photoChoice.get(uid) || 0) + 1) % it.photos.length);
           return render();
@@ -1335,7 +1372,6 @@
 
       // Boot with demo so the layout is immediately inspectable
       applyLanguage(state.lang);
-      parseGeoJson(JSON.stringify(DEMO_GEOJSON));
     })();
   </script>
 </body>
