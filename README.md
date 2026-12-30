@@ -4,7 +4,7 @@ Simple webpage to display iNaturalist or GBIF observations from an user or area,
 
 A single-file, zero-build web application for exploring biodiversity observations from **iNaturalist** and **GBIF**, pairing a responsive observation feed with an interactive **Leaflet** map.
 
-<img width="1649" height="948" alt="image" src="https://github.com/user-attachments/assets/ea8487e7-4090-4bd2-a042-16f941fcd422" />
+<img alt="NOV screenshot" src="https://github.com/user-attachments/assets/ea8487e7-4090-4bd2-a042-16f941fcd422" />
 
 🤖 Generated with Gemini, improved with Claude.
 
@@ -60,7 +60,7 @@ The entire application lives in a single HTML file (`nov.html`) with no backend 
 
 **Nature Poster & Booklet Studio** (`nov-poster.html`) is a standalone, client-side web companion to `nov.html` designed to turn exported biodiversity observations into clean posters and printable booklets. Keeping layout and export in a separate app preserves the speed and ergonomics of the main explorer while sharing its visual identity (`Inter`, `stone`/`emerald` palette, and taxonomic badges).
 
-<img width="1636" height="1001" alt="image" src="https://github.com/user-attachments/assets/d66b0abc-4f64-4682-ac4b-b9ae8262aa1d" />
+<img alt="NOV poster screenshot" src="https://github.com/user-attachments/assets/d66b0abc-4f64-4682-ac4b-b9ae8262aa1d" />
 
 🤖 Generated with Gemini.
 
