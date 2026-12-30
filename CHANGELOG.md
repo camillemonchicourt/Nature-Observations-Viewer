@@ -2,6 +2,11 @@
 
 ## [UNRELEASED]
 
+- [NOV] Add hover highlight functionality for map markers:
+  - Hovering an observation card on desktop (`>= 1024px`) enlarges its map marker and brings it to the front, restoring the previous one.
+  - Leaving the list clears the highlight, and re-rendering markers resets hover state.
+  - Hover updates are batched with `requestAnimationFrame` to stay smooth.
+
 ## 0.7.0 (2026-12-30)
 
 - NOV poster: new formats and small improvements (with Claude AI and ChatGPT).
