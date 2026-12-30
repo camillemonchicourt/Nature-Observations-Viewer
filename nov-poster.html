@@ -16,6 +16,7 @@
     .calendar-wall { display: grid; gap: 6px; flex: 1; min-height: 0; }
     .calendar-tile img { width: 100%; height: 100%; object-fit: cover; display: block; }
     .no-photo-strip { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+    #print-root.photo-fit-contain img:not([alt=\"\"]) { object-fit: contain !important; background: #f5f5f4; }
     .no-photo-chip { display: inline-flex; align-items: center; gap: 5px; padding: 3px 8px; border-radius: 999px; background: #f5f5f4; border: 1px solid #e7e5e4; font-size: 11px; line-height: 1.25; color: #292524; }
     @media (hover: none) { .obs-tile .no-print, .calendar-tile .no-print { opacity: 1 !important; } }
     @media print {
@@ -152,6 +153,11 @@
       </label>
 
       <label class="flex items-center gap-2 text-xs font-medium text-stone-700 cursor-pointer select-none">
+        <input id="fit-photos-toggle" type="checkbox" class="w-4 h-4 rounded border-stone-300 cursor-pointer" />
+        <span id="label-fit-photos"></span>
+      </label>
+
+      <label class="flex items-center gap-2 text-xs font-medium text-stone-700 cursor-pointer select-none">
         <input id="icons-toggle" type="checkbox" checked class="w-4 h-4 rounded border-stone-300 cursor-pointer" />
         <span id="label-icons"></span>
       </label>
@@ -195,7 +201,7 @@
         </button>
       </div>
 
-      <div id="toast" class="hidden rounded-xl bg-amber-50 border border-amber-200 px-3 py-2 text-xs text-amber-800"></div>
+      <div id="toast" role="status" aria-live="polite" aria-atomic="true" class="hidden rounded-xl bg-amber-50 border border-amber-200 px-3 py-2 text-xs text-amber-800"></div>
     </aside>
 
     <!-- Preview Area -->
@@ -259,7 +265,7 @@
       const tiles = items.map((it, i) => {
         const big = varied ? it.ids.length >= threshold : i % 7 === 0;
         return `<figure data-uid="${api.esc(it.uid)}" class="obs-tile group${big ? ' pw-big' : ''}">
-          <img src="${api.esc(api.photo(it, big ? 'large' : 'medium'))}" alt="${api.esc(it.title)}">
+          <img src="${api.esc(api.photo(it, big ? 'large' : 'medium'))}" alt="${api.esc(it.title)}" loading="lazy" decoding="async">
           ${api.option('patchworkNames') || api.option('patchworkDates') ? `<figcaption class="absolute inset-x-0 bottom-0 bg-black/55 text-white text-[9px] leading-tight px-1 py-0.5 line-clamp-2">${[
             api.option('patchworkNames') ? `${api.esc(it.title)} ${api.badge(it)}` : '',
             api.option('patchworkDates') ? api.esc(api.dates(it)) : '',
@@ -287,7 +293,7 @@
       const items = list.filter((it) => it.photos.length);
       const cols = Math.min(4, api.cols);
       const cards = items.map((it, i) => `<figure data-uid="${api.esc(it.uid)}" class="obs-tile group">
-        <img src="${api.esc(api.photo(it, cols < 3 ? 'large' : 'medium'))}" alt="${api.esc(it.title)}">
+        <img src="${api.esc(api.photo(it, cols < 3 ? 'large' : 'medium'))}" alt="${api.esc(it.title)}" loading="lazy" decoding="async">
         <figcaption class="mt-1">
           <div class="text-sm italic">${api.esc(it.scientificName || it.title)}</div>
           <div class="text-[11px]">${i + 1}. ${api.esc(it.title)} ${api.badge(it)}</div>
@@ -322,7 +328,7 @@
         const rest = month.items.length - shown.length;
         const cells = Array.from({ length: 6 }, (_, i) => {
           const it = shown[i];
-          return it ? `<figure data-uid="${api.esc(it.uid)}" class="obs-tile group"><img src="${api.esc(api.photo(it, 'medium'))}" alt="${api.esc(it.title)}">
+          return it ? `<figure data-uid="${api.esc(it.uid)}" class="obs-tile group"><img src="${api.esc(api.photo(it, 'medium'))}" alt="${api.esc(it.title)}" loading="lazy" decoding="async">
             <figcaption class="absolute inset-x-0 bottom-0 bg-black/50 text-white text-[8px] px-1 truncate">${api.esc(it.title)} ${api.badge(it)}</figcaption>${api.controls(it)}</figure>` : '<div></div>';
         }).join('');
         return `<div class="fr-row"><div><div class="text-xs font-bold">${api.esc(month.name)}</div>
@@ -375,7 +381,7 @@
         map += p.map((q, i) => `<span class="mp-dot" style="left:${((q[0] - x0) / W) * 100}%;top:${((q[1] - y0) / H) * 100}%">${points[i].n}</span>`).join('');
       }
       const cards = items.map((it, i) => `<figure data-uid="${api.esc(it.uid)}" class="obs-tile group">
-        <img src="${api.esc(api.photo(it, 'medium'))}" alt="${api.esc(it.title)}">
+        <img src="${api.esc(api.photo(it, 'medium'))}" alt="${api.esc(it.title)}" loading="lazy" decoding="async">
         <div><b>${i + 1}.</b> ${api.esc(it.title)} ${api.badge(it)}</div>
         ${api.showCredits ? `<div class="truncate text-stone-500">${api.esc(api.credit(it))}</div>` : ''}${api.controls(it)}</figure>`).join('');
       const left = located.length - items.length;
@@ -802,6 +808,7 @@
         showStatus: true,
         showIcons: true,
         hd: false,
+        fitPhotos: false,
         showLocality: true,
         freeOnly: true,
         lang: detectLang(),
@@ -856,11 +863,11 @@
 
 
       const UI = {
-        fr: { hd: 'Photos haute définition (PDF plus lourd)', showIcons: 'Afficher les pictos de groupe', showLocality: 'Afficher la localité', hint: 'Survolez une vignette pour la déplacer (‹ ›), la retirer (×) ou changer de photo (1/3) quand il y en a plusieurs.', of: 'de', observations: (n) => `${n} ${n > 1 ? 'observations' : 'observation'}`, species: (n) => `${n} ${n > 1 ? 'espèces' : 'espèce'}`, groups: (n) => `${n} ${n > 1 ? 'groupes' : 'groupe'}`, showCredits: 'Afficher les crédits photos', showStatus: 'Afficher le statut d’identification', validated: 'Identification validée', pending: 'À confirmer', observer: 'Observé par', photo: 'Photo', noCredit: 'crédit non précisé', merge: 'Regrouper par espèce', free: 'Masquer les photos « tous droits réservés »', poster: 'Poster (planche continue)', partial: (n, total) => `Attention : export partiel (${n} / ${total}).` },
-        en: { hd: 'High-resolution photos (larger PDF)', showIcons: 'Show group icons', showLocality: 'Show locality', hint: 'Hover over a card to move it (‹ ›), remove it (×) or change its photo (1/3) when there are several.', of: 'in', observations: (n) => `${n} ${n > 1 ? 'observations' : 'observation'}`, species: (n) => `${n} ${n > 1 ? 'species' : 'species'}`, groups: (n) => `${n} ${n > 1 ? 'groups' : 'group'}`, showCredits: 'Show photo credits', showStatus: 'Show identification status', validated: 'Validated identification', pending: 'To be confirmed', observer: 'Observed by', photo: 'Photo', noCredit: 'credit not specified', merge: 'Group by species', free: 'Hide “all rights reserved” photos', poster: 'Poster (continuous sheet)', partial: (n, total) => `Warning: partial export (${n} / ${total}).` },
-        es: { hd: 'Fotos en alta resolución (PDF más pesado)', showIcons: 'Mostrar iconos de grupo', showLocality: 'Mostrar la localidad', hint: 'Pase el cursor por una tarjeta para moverla (‹ ›), quitarla (×) o cambiar de foto (1/3) si hay varias.', of: 'de', observations: (n) => `${n} ${n > 1 ? 'observaciones' : 'observación'}`, species: (n) => `${n} ${n > 1 ? 'especies' : 'especie'}`, groups: (n) => `${n} ${n > 1 ? 'grupos' : 'grupo'}`, showCredits: 'Mostrar créditos de las fotos', showStatus: 'Mostrar el estado de identificación', validated: 'Identificación validada', pending: 'Por confirmar', observer: 'Observado por', photo: 'Foto', noCredit: 'crédito no indicado', merge: 'Agrupar por especie', free: 'Ocultar fotos con todos los derechos reservados', poster: 'Póster (lámina continua)', partial: (n, total) => `Atención: exportación parcial (${n} / ${total}).` },
-        de: { hd: 'Hochauflösende Fotos (größeres PDF)', showIcons: 'Gruppensymbole anzeigen', showLocality: 'Ort anzeigen', hint: 'Karte überfahren, um sie zu verschieben (‹ ›), zu entfernen (×) oder das Foto zu wechseln (1/3), wenn es mehrere gibt.', of: 'aus', observations: (n) => `${n} ${n > 1 ? 'Beobachtungen' : 'Beobachtung'}`, species: (n) => `${n} ${n > 1 ? 'Arten' : 'Art'}`, groups: (n) => `${n} ${n > 1 ? 'Gruppen' : 'Gruppe'}`, showCredits: 'Bildnachweise anzeigen', showStatus: 'Bestimmungsstatus anzeigen', validated: 'Bestimmung bestätigt', pending: 'Noch zu bestätigen', observer: 'Beobachtet von', photo: 'Foto', noCredit: 'Urheber nicht angegeben', merge: 'Nach Art gruppieren', free: 'Fotos mit allen Rechten vorbehalten ausblenden', poster: 'Poster (fortlaufend)', partial: (n, total) => `Achtung: unvollständiger Export (${n} / ${total}).` },
-        it: { hd: 'Foto ad alta risoluzione (PDF più pesante)', showIcons: 'Mostra le icone dei gruppi', showLocality: 'Mostra la località', hint: 'Passare sopra una scheda per spostarla (‹ ›), rimuoverla (×) o cambiare foto (1/3) quando ce ne sono diverse.', of: 'di', observations: (n) => `${n} ${n > 1 ? 'osservazioni' : 'osservazione'}`, species: (n) => `${n} ${n > 1 ? 'specie' : 'specie'}`, groups: (n) => `${n} ${n > 1 ? 'gruppi' : 'gruppo'}`, showCredits: 'Mostra i crediti fotografici', showStatus: 'Mostra lo stato di identificazione', validated: 'Identificazione convalidata', pending: 'Da confermare', observer: 'Osservato da', photo: 'Foto', noCredit: 'credito non indicato', merge: 'Raggruppa per specie', free: 'Nascondi foto con tutti i diritti riservati', poster: 'Poster (foglio continuo)', partial: (n, total) => `Attenzione: esportazione parziale (${n} / ${total}).` },
+        fr: { hd: 'Photos haute définition (PDF plus lourd)', fitPhotos: 'Afficher les photos entières (sans recadrage)', showIcons: 'Afficher les pictos de groupe', showLocality: 'Afficher la localité', hint: 'Survolez une vignette pour la déplacer (‹ ›), la retirer (×) ou changer de photo (1/3) quand il y en a plusieurs.', of: 'de', observations: (n) => `${n} ${n > 1 ? 'observations' : 'observation'}`, species: (n) => `${n} ${n > 1 ? 'espèces' : 'espèce'}`, groups: (n) => `${n} ${n > 1 ? 'groupes' : 'groupe'}`, showCredits: 'Afficher les crédits photos', showStatus: 'Afficher le statut d’identification', validated: 'Identification validée', pending: 'À confirmer', observer: 'Observé par', photo: 'Photo', noCredit: 'crédit non précisé', merge: 'Regrouper par espèce', free: 'Masquer les photos « tous droits réservés »', poster: 'Poster (planche continue)', partial: (n, total) => `Attention : export partiel (${n} / ${total}).` },
+        en: { hd: 'High-resolution photos (larger PDF)', fitPhotos: 'Show full photos (no cropping)', showIcons: 'Show group icons', showLocality: 'Show locality', hint: 'Hover over a card to move it (‹ ›), remove it (×) or change its photo (1/3) when there are several.', of: 'in', observations: (n) => `${n} ${n > 1 ? 'observations' : 'observation'}`, species: (n) => `${n} ${n > 1 ? 'species' : 'species'}`, groups: (n) => `${n} ${n > 1 ? 'groups' : 'group'}`, showCredits: 'Show photo credits', showStatus: 'Show identification status', validated: 'Validated identification', pending: 'To be confirmed', observer: 'Observed by', photo: 'Photo', noCredit: 'credit not specified', merge: 'Group by species', free: 'Hide “all rights reserved” photos', poster: 'Poster (continuous sheet)', partial: (n, total) => `Warning: partial export (${n} / ${total}).` },
+        es: { hd: 'Fotos en alta resolución (PDF más pesado)', fitPhotos: 'Mostrar fotos completas (sin recortar)', showIcons: 'Mostrar iconos de grupo', showLocality: 'Mostrar la localidad', hint: 'Pase el cursor por una tarjeta para moverla (‹ ›), quitarla (×) o cambiar de foto (1/3) si hay varias.', of: 'de', observations: (n) => `${n} ${n > 1 ? 'observaciones' : 'observación'}`, species: (n) => `${n} ${n > 1 ? 'especies' : 'especie'}`, groups: (n) => `${n} ${n > 1 ? 'grupos' : 'grupo'}`, showCredits: 'Mostrar créditos de las fotos', showStatus: 'Mostrar el estado de identificación', validated: 'Identificación validada', pending: 'Por confirmar', observer: 'Observado por', photo: 'Foto', noCredit: 'crédito no indicado', merge: 'Agrupar por especie', free: 'Ocultar fotos con todos los derechos reservados', poster: 'Póster (lámina continua)', partial: (n, total) => `Atención: exportación parcial (${n} / ${total}).` },
+        de: { hd: 'Hochauflösende Fotos (größeres PDF)', fitPhotos: 'Fotos vollständig anzeigen (ohne Zuschnitt)', showIcons: 'Gruppensymbole anzeigen', showLocality: 'Ort anzeigen', hint: 'Karte überfahren, um sie zu verschieben (‹ ›), zu entfernen (×) oder das Foto zu wechseln (1/3), wenn es mehrere gibt.', of: 'aus', observations: (n) => `${n} ${n > 1 ? 'Beobachtungen' : 'Beobachtung'}`, species: (n) => `${n} ${n > 1 ? 'Arten' : 'Art'}`, groups: (n) => `${n} ${n > 1 ? 'Gruppen' : 'Gruppe'}`, showCredits: 'Bildnachweise anzeigen', showStatus: 'Bestimmungsstatus anzeigen', validated: 'Bestimmung bestätigt', pending: 'Noch zu bestätigen', observer: 'Beobachtet von', photo: 'Foto', noCredit: 'Urheber nicht angegeben', merge: 'Nach Art gruppieren', free: 'Fotos mit allen Rechten vorbehalten ausblenden', poster: 'Poster (fortlaufend)', partial: (n, total) => `Achtung: unvollständiger Export (${n} / ${total}).` },
+        it: { hd: 'Foto ad alta risoluzione (PDF più pesante)', fitPhotos: 'Mostra foto intere (senza ritaglio)', showIcons: 'Mostra le icone dei gruppi', showLocality: 'Mostra la località', hint: 'Passare sopra una scheda per spostarla (‹ ›), rimuoverla (×) o cambiare foto (1/3) quando ce ne sono diverse.', of: 'di', observations: (n) => `${n} ${n > 1 ? 'osservazioni' : 'osservazione'}`, species: (n) => `${n} ${n > 1 ? 'specie' : 'specie'}`, groups: (n) => `${n} ${n > 1 ? 'gruppi' : 'gruppo'}`, showCredits: 'Mostra i crediti fotografici', showStatus: 'Mostra lo stato di identificazione', validated: 'Identificazione convalidata', pending: 'Da confermare', observer: 'Osservato da', photo: 'Foto', noCredit: 'credito non indicato', merge: 'Raggruppa per specie', free: 'Nascondi foto con tutti i diritti riservati', poster: 'Poster (foglio continuo)', partial: (n, total) => `Attenzione: esportazione parziale (${n} / ${total}).` },
       };
 
       const applyLanguage = (lang) => {
@@ -880,6 +887,7 @@
         dom.labelMode.textContent = t.labelMode;
         dom.modeSelect.options[0].textContent = UI[state.lang].poster;
         document.getElementById('label-hd').textContent = UI[state.lang].hd;
+        document.getElementById('label-fit-photos').textContent = UI[state.lang].fitPhotos;
         document.getElementById('label-icons').textContent = UI[state.lang].showIcons;
         document.getElementById('label-locality').textContent = UI[state.lang].showLocality;
         document.getElementById('hover-hint').textContent = UI[state.lang].hint;
@@ -958,8 +966,15 @@
 
       const parseGeoJson = (text) => {
         const data = JSON.parse(text);
-        const features = Array.isArray(data?.features) ? data.features : [];
-        state.metadata = data?.metadata || null;
+        if (!data || data.type !== 'FeatureCollection' || !Array.isArray(data.features)) {
+          throw new Error('not-a-feature-collection');
+        }
+        const features = data.features.filter((feature) =>
+          feature && feature.type === 'Feature' && feature.properties && typeof feature.properties === 'object'
+        );
+        if (!features.length) throw new Error('no-valid-features');
+
+        state.metadata = data.metadata && typeof data.metadata === 'object' ? data.metadata : null;
         if (state.metadata?.filters?.observer) {
           dom.subtitleInput.value = `${I18N[state.lang].observerPrefix}${state.metadata.filters.observer}`;
           state.subtitle = dom.subtitleInput.value;
@@ -974,7 +989,13 @@
             .filter((m) => /^https?:\/\//.test(m.url));
           const photos = media.map((m) => m.url);
           const credits = media.map((m) => m.credit);
-          const coords = Array.isArray(f.geometry?.coordinates) ? f.geometry.coordinates : null;
+          // The map poster expects GeoJSON Point coordinates: [longitude, latitude].
+          const rawCoords = f.geometry?.type === 'Point' ? f.geometry.coordinates : null;
+          const coords = Array.isArray(rawCoords) && rawCoords.length >= 2 &&
+            Number.isFinite(Number(rawCoords[0])) && Number.isFinite(Number(rawCoords[1])) &&
+            Number(rawCoords[0]) >= -180 && Number(rawCoords[0]) <= 180 &&
+            Number(rawCoords[1]) >= -85.05112878 && Number(rawCoords[1]) <= 85.05112878
+              ? [Number(rawCoords[0]), Number(rawCoords[1])] : null;
           return {
             uid: String(p.occurrenceID || f.id || idx),
             title: p.vernacularName || p.scientificName || `#${idx + 1}`,
@@ -1254,7 +1275,7 @@
         const imgH = compact ? 'h-40' : (state.cols === 2 ? 'h-56 sm:h-64' : 'h-36 sm:h-40');
 
         const mediaHtml = photoUrl
-          ? `<img src="${esc(sizedUrl(photoUrl, state.cols))}" alt="${esc(it.title)}" class="w-full ${imgH} object-cover bg-stone-100 block" />`
+          ? `<img src="${esc(sizedUrl(photoUrl, state.cols))}" alt="${esc(it.title)}" loading="lazy" decoding="async" class="w-full ${imgH} object-cover bg-stone-100 block" />`
           : `<div class="w-full ${imgH} bg-stone-100 flex flex-col items-center justify-center text-stone-400 gap-1">
                <span class="text-2xl">${meta.icon}</span>
                <span class="text-[11px] font-medium">${esc(I18N[state.lang].noPhoto)}</span>
@@ -1311,7 +1332,7 @@
         const photoUrl = it.photos[pIdx] || '';
         const hasMulti = it.photos.length > 1;
         const media = photoUrl
-          ? `<img src="${esc(sizedUrl(photoUrl, cols))}" alt="${esc(it.title)}" />`
+          ? `<img src="${esc(sizedUrl(photoUrl, cols))}" alt="${esc(it.title)}" loading="lazy" decoding="async" />`
           : `<div class="w-full h-full bg-stone-100 flex flex-col items-center justify-center text-stone-400 gap-1"><span class="text-2xl">${meta.icon}</span><span class="text-[10px] font-medium">${esc(I18N[state.lang].noPhoto)}</span></div>`;
 
         return `
@@ -1387,6 +1408,7 @@
 
       const render = () => {
         refreshFormatControls();
+        dom.printRoot.classList.toggle('photo-fit-contain', state.fitPhotos);
         const list = visibleItems();
         const legend = checkLegend(list);
         dom.summaryCount.textContent = I18N[state.lang].summaryCount(state.items.length - state.hiddenIds.size, state.hiddenIds.size);
@@ -1520,9 +1542,17 @@
 
       const handleFile = async (f) => {
         if (!f) return;
+        const accepted = /\\.(geojson|json)$/i.test(f.name) ||
+          ['application/geo+json', 'application/json'].includes(f.type);
+        if (!accepted) {
+          showToast(I18N[state.lang].invalidGeoJson);
+          return;
+        }
         try {
           parseGeoJson(await f.text());
-        } catch {
+          dom.fileInput.value = '';
+        } catch (error) {
+          console.warn('GeoJSON import failed:', error);
           showToast(I18N[state.lang].invalidGeoJson);
         }
       };
@@ -1561,7 +1591,77 @@
       });
 
       dom.demoBtn.addEventListener('click', () => parseGeoJson(JSON.stringify(DEMO_GEOJSON)));
-      dom.pdfBtn.addEventListener('click', () => window.print());
+
+      // Load visible photos lazily for a lighter preview, then force all print assets
+      // to load before opening the browser print dialog. A timeout avoids a stuck UI.
+      const preparePrint = async () => {
+        const button = dom.pdfBtn;
+        const originalLabel = button.textContent;
+        button.disabled = true;
+        button.setAttribute('aria-busy', 'true');
+        button.classList.add('opacity-60', 'cursor-wait');
+        button.textContent = state.lang === 'fr' ? 'Préparation…' : 'Preparing…';
+
+        try {
+          if (document.fonts?.ready) await document.fonts.ready;
+          const images = [...dom.printRoot.querySelectorAll('img')];
+          images.forEach((img) => { img.loading = 'eager'; });
+
+          const loadAll = Promise.all(images.map(async (img) => {
+            // Register listeners before checking complete to avoid missing a fast load event.
+            const loaded = await new Promise((resolve) => {
+              let settled = false;
+              const finish = () => {
+                if (settled) return;
+                settled = true;
+                img.removeEventListener('load', finish);
+                img.removeEventListener('error', finish);
+                resolve(img.complete && img.naturalWidth > 0);
+              };
+              img.addEventListener('load', finish, { once: true });
+              img.addEventListener('error', finish, { once: true });
+              if (img.complete) finish();
+            });
+            if (loaded && typeof img.decode === 'function') {
+              try { await img.decode(); } catch { /* A loaded image may still be printable. */ }
+            }
+            return loaded && img.naturalWidth > 0;
+          }));
+
+          let timeoutId;
+          const timedOut = await Promise.race([
+            loadAll.then((results) => ({ results })),
+            new Promise((resolve) => { timeoutId = setTimeout(() => resolve({ timeout: true }), 25000); }),
+          ]);
+          clearTimeout(timeoutId);
+
+          if (timedOut.timeout) {
+            showToast(state.lang === 'fr'
+              ? 'Certaines images mettent trop de temps à charger. Réessaie avec une connexion plus stable.'
+              : 'Some images are taking too long to load. Please try again with a more stable connection.');
+            return;
+          }
+          const failed = timedOut.results.filter((ok) => !ok).length;
+          if (failed) {
+            showToast(state.lang === 'fr'
+              ? `${failed} image(s) n’ont pas pu être chargées. Vérifie la connexion avant l’impression.`
+              : `${failed} image(s) could not be loaded. Check your connection before printing.`);
+            return;
+          }
+          window.print();
+        } catch (error) {
+          console.error('Print preparation failed:', error);
+          showToast(state.lang === 'fr'
+            ? 'La préparation de l’impression a échoué. Réessaie.'
+            : 'Print preparation failed. Please try again.');
+        } finally {
+          button.disabled = false;
+          button.removeAttribute('aria-busy');
+          button.classList.remove('opacity-60', 'cursor-wait');
+          button.textContent = originalLabel;
+        }
+      };
+      dom.pdfBtn.addEventListener('click', preparePrint);
 
       dom.langSelect.addEventListener('change', (e) => applyLanguage(e.target.value));
       dom.titleInput.addEventListener('input', () => { state.titleEdited = true; state.title = dom.titleInput.value; render(); });
@@ -1572,7 +1672,7 @@
       dom.sortSelect.addEventListener('change', () => { state.sort = dom.sortSelect.value; render(); });
       dom.showNoPhotoToggle.addEventListener('change', () => { state.showNoPhoto = dom.showNoPhotoToggle.checked; render(); });
 
-      [['merge-toggle', 'merge'], ['free-toggle', 'freeOnly'], ['credits-toggle', 'showCredits'], ['status-toggle', 'showStatus'], ['icons-toggle', 'showIcons'], ['hd-toggle', 'hd'], ['locality-toggle', 'showLocality']].forEach(([id, key]) => {
+      [['merge-toggle', 'merge'], ['free-toggle', 'freeOnly'], ['fit-photos-toggle', 'fitPhotos'], ['credits-toggle', 'showCredits'], ['status-toggle', 'showStatus'], ['icons-toggle', 'showIcons'], ['hd-toggle', 'hd'], ['locality-toggle', 'showLocality']].forEach(([id, key]) => {
         document.getElementById(id).addEventListener('change', (e) => { state[key] = e.target.checked; render(); });
       });
 
