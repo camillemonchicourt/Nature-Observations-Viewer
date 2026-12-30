@@ -2,9 +2,12 @@
 
 ## [UNRELEASED]
 
-NOV poster new formats and small improvements with Claude AI.
+## 0.7.0 (2026-12-30)
 
-### Added
+- NOV poster: new formats and small improvements (with Claude AI and ChatGPT).
+- NOV: Add Species search, Date Range search & Collapsible advanced filters in (with Gemini).
+
+### Added in NOV poster
 
 - Added four new formats to the **Format** menu in `nov-poster.html`:
   - **Patchwork Wall**: Near edge-to-edge photo tiles, with larger tiles for the most frequently observed species. Includes optional photo dates and species names, with photo authors grouped at the bottom. Requires at least 3 columns.
@@ -15,7 +18,19 @@ NOV poster new formats and small improvements with Claude AI.
 - Options to show or hide taxonomic group icons and localities.
 - Hint explaining the card controls, and card moving added in calendar mode.
 
-### Changed
+### Added in NOV
+
+- **Species autocomplete filter** (`#species-input`, `#species-results`, `#clear-species-btn`) supporting both common and scientific names, clear actions, `Enter` to search, and `Escape` to close.
+- **Date range filter** (`#date-from-input`, `#date-to-input`, `#clear-dates-btn`) with automatic `dateFrom <= dateTo` clamping and one-click reset (`#reset-advanced-btn`).
+- **Collapsible Advanced Filters drawer** (`#advanced-filters-btn`, `#advanced-filters-panel`, `#advanced-badge`) grouping species and date-range filters, auto-expanding on load when any advanced filter is present in the URL.
+- **URL state & sharing support** for `species`, `species_common`, `species_rank`, `taxon_id`, `gbif_taxon_key`, `d1` / `date_from`, and `d2` / `date_to` across initial load, history sync, and share URLs.
+- **Localized UI strings** (`speciesPlaceholder`, `speciesClear`, `speciesSearching`, `speciesNoMatch`, `advancedFilters`, `dateFrom`, `dateTo`, `clearDates`, `resetAdvanced`) in `fr`, `en`, `es`, `de`, and `it`, plus `filters.species`, `filters.date_from`, and `filters.date_to` in GeoJSON export metadata.
+- APIs & Data Handling for species search:
+  - **Autocomplete lookups:** Queries the **iNaturalist Taxa API** (`GET [https://api.inaturalist.org/v1/taxa?q=...&per_page=8&locale=](https://api.inaturalist.org/v1/taxa?q=...&per_page=8&locale=)...`) with debouncing and request cancellation, mapping each match to `{ id, gbifKey, name, commonName, rank }`.
+  - **iNaturalist observations mode:** Uses the selected taxon's numeric `taxon_id` when available (or falls back to free-text `q`) and appends `d1` / `d2` date filters on `v2/observations` (with automatic `v1/observations` fallback).
+  - **GBIF occurrences mode:** Uses a cached `gbifKey` (`taxonKey`) when available—otherwise resolving the scientific name via the **GBIF Species Match API** (`GET [https://api.gbif.org/v1/species/match?name=...&verbose=false](https://api.gbif.org/v1/species/match?name=...&verbose=false)`) to attach `usageKey` as `taxonKey`, or falling back to `q`—and appends `eventDate=from,to` (defaulting missing bounds to `1700-01-01` or the current date) on `occurrence/search`.
+
+### Changed in NOV poster
 
 - Separate observation and species counts, independent of display options. Removed cards stay removed when grouping changes.
 - PDF iNaturalist Image Optimization
@@ -23,6 +38,17 @@ NOV poster new formats and small improvements with Claude AI.
   - Retained 1024 px images for 2-column layouts.
   - Added a **"High-resolution photos (larger PDF)"** option, disabled by default, to restore full-size images when needed (e.g. for A2 poster printing).
   - Note: GBIF photos hosted outside iNaturalist are unaffected. Actual PDF file size savings also depend on browser image compression.
+- Improvements & Refinements to NOV poster (with ChatGPT):
+  - Improved GeoJSON import validation and handling of invalid features and coordinates.
+  - Added clearer error messages and feedback during file import.
+  - Improved accessibility with screen-reader-friendly status messages.
+  - Enhanced PDF export preparation by waiting for fonts and images to load before printing.
+  - Added image loading checks and a timeout to prevent PDF exports from getting stuck.
+  - Improved export button feedback while the document is being prepared.
+  - Optimized image loading in the preview, especially for large observation datasets.
+  - Added an option to display full photos without cropping, while keeping the existing crop mode as the default.
+  - Improved multilingual support for the new photo display option.
+  - Refined print layout settings while preserving consistent page margins.
 
 ## 0.6.2 (2026-12-30)
 
@@ -57,7 +83,7 @@ Global review and improvement of NOV poster by Claude AI, including its initial 
 - PNG export (unreliable). Use "PDF / Print".
 - Invented photo address in the demo data.
 
-## Known limitations on NOV poster
+### Known limitations on NOV poster
 
 - No status mark means unknown or not covered (for example `casual`, and most GBIF records), not validated.
 - Calendar tiles do not show dates.
@@ -66,13 +92,13 @@ Global review and improvement of NOV poster by Claude AI, including its initial 
 
 ### Added in NOV and NOV poster
 
-* **Multilingual Info / About modal (`nov.html`, `nov-poster.html`)**: Added an `(i)` header button and accessible modal dialog translated across `FR`, `EN`, `ES`, `DE`, and `IT`, covering both companion apps, their live URLs, complementarity, open-source license, GitHub repository link, and credits (Camille Monchicourt, Gemini AI, and Claude AI).
-* **Updated documentation (`README.md`)**: Documented recent features missing from the previous README, including CSV (UTF-8 BOM) and RFC 7946 GeoJSON exports, `observer` query parameter handling (with `user` fallback), TTL caching, calendar mode, 5-language UI, 2-column grids, year/month groupings, no-photo observation strips, direct drag-and-drop onto the GeoJSON import button, sticky sidebar controls, and distinct taxonomic group badges.
+- **Multilingual Info / About modal (`nov.html`, `nov-poster.html`)**: Added an `(i)` header button and accessible modal dialog translated across `FR`, `EN`, `ES`, `DE`, and `IT`, covering both companion apps, their live URLs, complementarity, open-source license, GitHub repository link, and credits (Camille Monchicourt, Gemini AI, and Claude AI).
+- **Updated documentation (`README.md`)**: Documented recent features missing from the previous README, including CSV (UTF-8 BOM) and RFC 7946 GeoJSON exports, `observer` query parameter handling (with `user` fallback), TTL caching, calendar mode, 5-language UI, 2-column grids, year/month groupings, no-photo observation strips, direct drag-and-drop onto the GeoJSON import button, sticky sidebar controls, and distinct taxonomic group badges.
 
 ### Changed in NOV
 
-* **Taxonomic group filter icon (`nov.html`)**: Replaced the magnifying glass prefix in `#taxon-select` with a filter (funnel) SVG icon and removed the emoji from the default all-groups label.
-* **Map area search icon (`nov.html`)**: Replaced the magnifying glass SVG on `#search-area-btn` with a folded-map SVG icon.
+- **Taxonomic group filter icon (`nov.html`)**: Replaced the magnifying glass prefix in `#taxon-select` with a filter (funnel) SVG icon and removed the emoji from the default all-groups label.
+- **Map area search icon (`nov.html`)**: Replaced the magnifying glass SVG on `#search-area-btn` with a folded-map SVG icon.
 
 ## 0.6.0 (2026-12-30)
 
@@ -115,11 +141,11 @@ Add NOV poster (Nature Poster & Booklet Studio) application by Gemini, based on 
 
 <img src="https://raw.githubusercontent.com/camillemonchicourt/Nature-Observations-Viewer/refs/heads/gh-pages/docs/nov-poster.svg"/>
 
-* Initial standalone release of NOV poster (`nov-poster.html`) aligned with the `nov.html` visual system.
-* Added GeoJSON file import (picker + drag-and-drop) and a **Exemple jardin** sample dataset.
-* Implemented **Poster** and **Booklet** modes, configurable column counts (3 to 6), grouping (none, taxon group, date), and sorting (manual, date, name).
-* Added hover controls for multi-photo selection, manual reordering, and hiding/restoring observations.
-* Added `@media print` PDF/print styling and experimental Canvas PNG export with CORS error messaging.
+- Initial standalone release of NOV poster (`nov-poster.html`) aligned with the `nov.html` visual system.
+- Added GeoJSON file import (picker + drag-and-drop) and a **Exemple jardin** sample dataset.
+- Implemented **Poster** and **Booklet** modes, configurable column counts (3 to 6), grouping (none, taxon group, date), and sorting (manual, date, name).
+- Added hover controls for multi-photo selection, manual reordering, and hiding/restoring observations.
+- Added `@media print` PDF/print styling and experimental Canvas PNG export with CORS error messaging.
 
 <img alt="image" src="https://github.com/user-attachments/assets/d66b0abc-4f64-4682-ac4b-b9ae8262aa1d" />
 
