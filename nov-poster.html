@@ -12,6 +12,11 @@
     body { font-family: 'Inter', sans-serif; }
     .sheet-shadow { box-shadow: 0 12px 36px -12px rgba(28, 25, 23, 0.18), 0 0 0 1px rgba(214, 211, 209, 0.8); }
     .poster-grid { display: grid; gap: 14px; }
+    .calendar-sheet { aspect-ratio: 1 / 1; }
+    .calendar-wall { display: grid; gap: 6px; flex: 1; min-height: 0; }
+    .calendar-tile img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .no-photo-strip { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+    .no-photo-chip { display: inline-flex; align-items: center; gap: 5px; padding: 3px 8px; border-radius: 999px; background: #f5f5f4; border: 1px solid #e7e5e4; font-size: 11px; line-height: 1.25; color: #292524; }
     @media print {
       body { background: #fff !important; }
       .no-print { display: none !important; }
@@ -19,6 +24,7 @@
       #print-root { padding: 0 !important; margin: 0 !important; gap: 0 !important; }
       .sheet { box-shadow: none !important; border: none !important; break-after: page; page-break-after: always; }
       .sheet:last-child { break-after: auto; page-break-after: auto; }
+      .calendar-sheet { aspect-ratio: 1 / 1; width: 100% !important; max-width: 190mm !important; margin: 0 auto !important; }
       @page { size: A4; margin: 10mm; }
     }
   </style>
@@ -76,7 +82,7 @@
   <div class="flex-1 flex flex-col lg:flex-row max-w-[1600px] w-full mx-auto">
 
     <!-- Sidebar Controls -->
-    <aside class="no-print w-full lg:w-80 shrink-0 bg-white border-b lg:border-b-0 lg:border-r border-stone-200 p-4 flex flex-col gap-4">
+    <aside class="no-print w-full lg:w-80 shrink-0 bg-white border-b lg:border-b-0 lg:border-r border-stone-200 p-4 flex flex-col gap-4 lg:sticky lg:top-[61px] lg:self-start lg:max-h-[calc(100vh-61px)] lg:overflow-y-auto">
       <div>
         <label id="label-title" for="title-input" class="block text-xs font-semibold text-stone-600 mb-1">Titre du poster / livret</label>
         <input id="title-input" type="text" value="Biodiversité du jardin"
@@ -95,6 +101,7 @@
           <select id="mode-select" class="w-full px-2.5 py-2 bg-white border border-stone-200 rounded-xl text-xs font-semibold text-stone-700">
             <option value="poster">Poster (1 planche)</option>
             <option value="booklet">Livret (fiches / page)</option>
+            <option value="calendar">Calendrier (1 page carrée / mois)</option>
           </select>
         </div>
         <div>
@@ -130,6 +137,11 @@
           </select>
         </div>
       </div>
+
+      <label class="flex items-center gap-2 text-xs font-medium text-stone-700 cursor-pointer select-none">
+        <input id="show-no-photo-toggle" type="checkbox" checked class="w-4 h-4 rounded border-stone-300 text-emerald-600 focus:ring-emerald-500 cursor-pointer" />
+        <span id="label-show-no-photo">Inclure les observations sans photo</span>
+      </label>
 
       <div class="pt-2 border-t border-stone-100 flex items-center justify-between text-xs text-stone-500">
         <span id="summary-count">0 observation</span>
@@ -170,6 +182,7 @@
           labelMode: 'Format',
           modePoster: 'Poster (1 planche)',
           modeBooklet: 'Livret (fiches / page)',
+          modeCalendar: 'Calendrier (1 page carrée / mois)',
           labelGroup: 'Regroupement',
           groupNone: 'Aucun (grille)',
           groupTaxon: 'Groupe taxonomique',
@@ -183,11 +196,13 @@
           sortDateDesc: 'Date (récent → ancien)',
           sortDateAsc: 'Date (ancien → récent)',
           sortNameAsc: 'Nom (A → Z)',
+          labelShowNoPhoto: 'Inclure les observations sans photo',
           restoreBtn: 'Restaurer masquées',
           summaryCount: (n, h) => `${n} affichée${n > 1 ? 's' : ''} (${h} masquée${h > 1 ? 's' : ''})`,
           emptyTitle: 'Aucune observation à afficher',
           emptyHint: 'Importez un fichier <code>.geojson</code> exporté depuis <code>nov.html</code> ou cliquez sur « Exemple jardin ».',
           noPhoto: 'Sans photo',
+          alsoObservedNoPhoto: 'Également observés (sans photo)',
           unknownDate: 'Date inconnue',
           noYear: 'Sans année',
           noMonth: 'Sans mois',
@@ -240,6 +255,7 @@
           labelMode: 'Layout',
           modePoster: 'Poster (1 sheet)',
           modeBooklet: 'Booklet (cards / page)',
+          modeCalendar: 'Calendar (1 square page / month)',
           labelGroup: 'Grouping',
           groupNone: 'None (grid)',
           groupTaxon: 'Taxonomic group',
@@ -253,11 +269,13 @@
           sortDateDesc: 'Date (newest → oldest)',
           sortDateAsc: 'Date (oldest → newest)',
           sortNameAsc: 'Name (A → Z)',
+          labelShowNoPhoto: 'Include observations without photo',
           restoreBtn: 'Restore hidden',
           summaryCount: (n, h) => `${n} shown (${h} hidden)`,
           emptyTitle: 'No observations to display',
           emptyHint: 'Import a <code>.geojson</code> file exported from <code>nov.html</code> or click “Garden sample”.',
           noPhoto: 'No photo',
+          alsoObservedNoPhoto: 'Also observed (no photo)',
           unknownDate: 'Unknown date',
           noYear: 'No year',
           noMonth: 'No month',
@@ -310,6 +328,7 @@
           labelMode: 'Formato',
           modePoster: 'Póster (1 lámina)',
           modeBooklet: 'Folleto (fichas / página)',
+          modeCalendar: 'Calendario (1 página cuadrada / mes)',
           labelGroup: 'Agrupación',
           groupNone: 'Ninguna (cuadrícula)',
           groupTaxon: 'Grupo taxonómico',
@@ -323,11 +342,13 @@
           sortDateDesc: 'Fecha (reciente → antiguo)',
           sortDateAsc: 'Fecha (antiguo → reciente)',
           sortNameAsc: 'Nombre (A → Z)',
+          labelShowNoPhoto: 'Incluir observaciones sin foto',
           restoreBtn: 'Restaurar ocultas',
           summaryCount: (n, h) => `${n} mostrada${n > 1 ? 's' : ''} (${h} oculta${h > 1 ? 's' : ''})`,
           emptyTitle: 'No hay observaciones para mostrar',
           emptyHint: 'Importa un archivo <code>.geojson</code> exportado desde <code>nov.html</code> o haz clic en «Ejemplo jardín».',
           noPhoto: 'Sin foto',
+          alsoObservedNoPhoto: 'También observados (sin foto)',
           unknownDate: 'Fecha desconocida',
           noYear: 'Sin año',
           noMonth: 'Sin mes',
@@ -380,6 +401,7 @@
           labelMode: 'Format',
           modePoster: 'Poster (1 Bogen)',
           modeBooklet: 'Heft (Karten / Seite)',
+          modeCalendar: 'Kalender (1 quadratische Seite / Monat)',
           labelGroup: 'Gruppierung',
           groupNone: 'Keine (Raster)',
           groupTaxon: 'Taxonomische Gruppe',
@@ -393,11 +415,13 @@
           sortDateDesc: 'Datum (neu → alt)',
           sortDateAsc: 'Datum (alt → neu)',
           sortNameAsc: 'Name (A → Z)',
+          labelShowNoPhoto: 'Beobachtungen ohne Foto einbeziehen',
           restoreBtn: 'Ausgeblendete wiederherstellen',
           summaryCount: (n, h) => `${n} angezeigt (${h} ausgeblendet)`,
           emptyTitle: 'Keine Beobachtungen vorhanden',
           emptyHint: 'Importiere eine aus <code>nov.html</code> exportierte <code>.geojson</code>-Datei oder klicke auf „Garten-Beispiel“.',
           noPhoto: 'Kein Foto',
+          alsoObservedNoPhoto: 'Ebenfalls beobachtet (ohne Foto)',
           unknownDate: 'Unbekanntes Datum',
           noYear: 'Ohne Jahr',
           noMonth: 'Ohne Monat',
@@ -450,6 +474,7 @@
           labelMode: 'Formato',
           modePoster: 'Poster (1 tavola)',
           modeBooklet: 'Opuscolo (schede / pagina)',
+          modeCalendar: 'Calendario (1 pagina quadrata / mese)',
           labelGroup: 'Raggruppamento',
           groupNone: 'Nessuno (griglia)',
           groupTaxon: 'Gruppo tassonomico',
@@ -463,11 +488,13 @@
           sortDateDesc: 'Data (recente → vecchio)',
           sortDateAsc: 'Data (vecchio → recente)',
           sortNameAsc: 'Nome (A → Z)',
+          labelShowNoPhoto: 'Includi osservazioni senza foto',
           restoreBtn: 'Ripristina nascoste',
           summaryCount: (n, h) => `${n} mostrat${n > 1 ? 'e' : 'a'} (${h} nascost${h > 1 ? 'e' : 'a'})`,
           emptyTitle: 'Nessuna osservazione da mostrare',
           emptyHint: 'Importa un file <code>.geojson</code> esportato da <code>nov.html</code> oppure clicca su «Esempio giardino».',
           noPhoto: 'Nessuna foto',
+          alsoObservedNoPhoto: 'Osservati anche (senza foto)',
           unknownDate: 'Data sconosciuta',
           noYear: 'Senza anno',
           noMonth: 'Senza mese',
@@ -556,6 +583,7 @@
         groupBy: 'none',
         cols: 4,
         sort: 'manual',
+        showNoPhoto: true,
         metadata: null,
       };
 
@@ -582,6 +610,8 @@
         colsSelect: document.getElementById('cols-select'),
         sortSelect: document.getElementById('sort-select'),
         summaryCount: document.getElementById('summary-count'),
+        showNoPhotoToggle: document.getElementById('show-no-photo-toggle'),
+        labelShowNoPhoto: document.getElementById('label-show-no-photo'),
         restoreBtn: document.getElementById('restore-btn'),
         toast: document.getElementById('toast'),
         dropzone: document.getElementById('dropzone'),
@@ -611,6 +641,7 @@
         dom.labelMode.textContent = t.labelMode;
         dom.modeSelect.options[0].textContent = t.modePoster;
         dom.modeSelect.options[1].textContent = t.modeBooklet;
+        dom.modeSelect.options[2].textContent = t.modeCalendar;
         dom.labelGroup.textContent = t.labelGroup;
         dom.groupSelect.options[0].textContent = t.groupNone;
         dom.groupSelect.options[1].textContent = t.groupTaxon;
@@ -626,6 +657,7 @@
         dom.sortSelect.options[1].textContent = t.sortDateDesc;
         dom.sortSelect.options[2].textContent = t.sortDateAsc;
         dom.sortSelect.options[3].textContent = t.sortNameAsc;
+        dom.labelShowNoPhoto.textContent = t.labelShowNoPhoto;
         dom.restoreBtn.textContent = t.restoreBtn;
 
         if (!state.titleEdited) {
@@ -743,7 +775,7 @@
       };
 
       const visibleItems = () => {
-        const list = state.items.filter((it) => !state.hiddenIds.has(it.uid));
+        const list = state.items.filter((it) => !state.hiddenIds.has(it.uid) && (state.showNoPhoto || hasPhoto(it)));
         if (state.sort === 'date-desc') return [...list].sort((a, b) => b.date.localeCompare(a.date));
         if (state.sort === 'date-asc') return [...list].sort((a, b) => a.date.localeCompare(b.date));
         if (state.sort === 'name-asc') return [...list].sort((a, b) => a.title.localeCompare(b.title, state.lang));
@@ -814,6 +846,35 @@
         return Array.from(map.entries()).map(([label, items]) => ({ label, icon: '', items }));
       };
 
+      const hasPhoto = (it) => Array.isArray(it.photos) && it.photos.length > 0;
+      const partitionByPhoto = (items) => ({
+        withPhoto: items.filter(hasPhoto),
+        noPhoto: items.filter((it) => !hasPhoto(it)),
+      });
+
+      const noPhotoComplementHtml = (items, dense = false) => {
+        if (!state.showNoPhoto || !items.length) return '';
+        const t = I18N[state.lang] || I18N.en;
+        const chips = items.map((it) => {
+          const icon = TAXON_META[it.taxonGroup]?.icon || '🔍';
+          const label = getTaxonLabel(it.taxonGroup);
+          return `
+            <span data-uid="${esc(it.uid)}" class="no-photo-chip group">
+              <span class="shrink-0" title="${esc(label)}">${icon}</span>
+              <span class="font-medium text-stone-800">${esc(it.title)}</span>
+              ${it.date ? `<span class="text-[10px] text-stone-400">${esc(it.date)}</span>` : ''}
+              <button type="button" data-hide="${esc(it.uid)}" title="${esc(t.hideBtn)}" class="no-print ml-0.5 text-stone-400 hover:text-red-600 font-bold leading-none cursor-pointer">×</button>
+            </span>
+          `;
+        }).join('');
+        return `
+          <div class="${dense ? 'pt-1.5 border-t border-stone-100 shrink-0' : 'mt-2 pt-2.5 border-t border-stone-100'}">
+            <div class="text-[10px] font-semibold uppercase tracking-wider text-stone-400 mb-1.5">${esc(t.alsoObservedNoPhoto)} (${items.length})</div>
+            <div class="no-photo-strip">${chips}</div>
+          </div>
+        `;
+      };
+
       const cardHtml = (it, compact = false) => {
         const meta = { icon: TAXON_META[it.taxonGroup]?.icon || '🔍', color: TAXON_META[it.taxonGroup]?.color || '#475569', label: getTaxonLabel(it.taxonGroup) };
         const pIdx = state.photoChoice.get(it.uid) || 0;
@@ -854,6 +915,48 @@
         `;
       };
 
+      const calendarGridShape = (count) => {
+        if (count <= 1) return { cols: 1, rows: 1 };
+        if (count === 2) return { cols: 2, rows: 1 };
+        if (count <= 4) return { cols: 2, rows: 2 };
+        if (count <= 6) return { cols: 3, rows: 2 };
+        if (count <= 9) return { cols: 3, rows: 3 };
+        if (count <= 12) return { cols: 4, rows: 3 };
+        if (count <= 16) return { cols: 4, rows: 4 };
+        if (count <= 20) return { cols: 5, rows: 4 };
+        if (count <= 25) return { cols: 5, rows: 5 };
+        if (count <= 30) return { cols: 6, rows: 5 };
+        const cols = Math.ceil(Math.sqrt(count));
+        const rows = Math.ceil(count / cols);
+        return { cols, rows };
+      };
+
+      const calendarTileHtml = (it) => {
+        const meta = { icon: TAXON_META[it.taxonGroup]?.icon || '🔍', label: getTaxonLabel(it.taxonGroup) };
+        const pIdx = state.photoChoice.get(it.uid) || 0;
+        const photoUrl = it.photos[pIdx] || '';
+        const hasMulti = it.photos.length > 1;
+        const media = photoUrl
+          ? `<img src="${esc(photoUrl)}" alt="${esc(it.title)}" crossorigin="anonymous" />`
+          : `<div class="w-full h-full bg-stone-100 flex flex-col items-center justify-center text-stone-400 gap-1"><span class="text-2xl">${meta.icon}</span><span class="text-[10px] font-medium">${esc(I18N[state.lang].noPhoto)}</span></div>`;
+
+        return `
+          <div data-uid="${esc(it.uid)}" class="calendar-tile group relative rounded-lg overflow-hidden bg-stone-100 border border-stone-200 min-h-0">
+            ${media}
+            <div class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/75 via-black/30 to-transparent p-1.5 sm:p-2 text-white pointer-events-none">
+              <div class="text-[10px] sm:text-xs font-semibold leading-tight flex items-center gap-1 min-w-0">
+                <span class="shrink-0">${meta.icon}</span>
+                <span class="truncate">${esc(it.title)}</span>
+              </div>
+            </div>
+            <div class="no-print absolute top-1.5 right-1.5 flex items-center gap-1 opacity-0 group-hover:opacity-100 transition">
+              ${hasMulti ? `<button type="button" data-cycle="${esc(it.uid)}" title="${esc(I18N[state.lang].changePhoto(pIdx + 1, it.photos.length))}" class="px-1.5 py-0.5 rounded-md bg-black/75 text-white text-[10px] font-semibold cursor-pointer">${pIdx + 1}/${it.photos.length}</button>` : ''}
+              <button type="button" data-hide="${esc(it.uid)}" title="${esc(I18N[state.lang].hideBtn)}" class="w-5 h-5 rounded-md bg-red-600/90 text-white text-[10px] font-bold cursor-pointer">×</button>
+            </div>
+          </div>
+        `;
+      };
+
       const sheetHeaderHtml = (total, taxonGroupsCount) => `
         <div class="flex flex-wrap items-end justify-between gap-3 pb-4 border-b border-stone-200">
           <div>
@@ -886,12 +989,16 @@
         const gridStyle = `grid-template-columns: repeat(${state.cols}, minmax(0, 1fr));`;
 
         if (state.mode === 'poster') {
-          const blocks = groups.map((g) => `
-            <section class="flex flex-col gap-2.5">
-              ${g.label ? `<h3 class="text-base sm:text-lg font-bold text-stone-800 flex items-center gap-2 border-b border-stone-200 pb-1.5">${g.icon ? `<span class="text-lg leading-none">${g.icon}</span>` : ''}<span>${esc(g.label)}</span><span class="text-sm text-stone-400 font-medium">(${g.items.length})</span></h3>` : ''}
-              <div class="poster-grid" style="${gridStyle}">${g.items.map((it) => cardHtml(it, false)).join('')}</div>
-            </section>
-          `).join('');
+          const blocks = groups.map((g) => {
+            const { withPhoto, noPhoto } = partitionByPhoto(g.items);
+            return `
+              <section class="flex flex-col gap-2.5">
+                ${g.label ? `<h3 class="text-base sm:text-lg font-bold text-stone-800 flex items-center gap-2 border-b border-stone-200 pb-1.5">${g.icon ? `<span class="text-lg leading-none">${g.icon}</span>` : ''}<span>${esc(g.label)}</span><span class="text-sm text-stone-400 font-medium">(${g.items.length})</span></h3>` : ''}
+                ${withPhoto.length ? `<div class="poster-grid" style="${gridStyle}">${withPhoto.map((it) => cardHtml(it, false)).join('')}</div>` : ''}
+                ${noPhotoComplementHtml(noPhoto, false)}
+              </section>
+            `;
+          }).join('');
 
           dom.printRoot.innerHTML = `
             <div id="poster-sheet" class="sheet sheet-shadow bg-white rounded-2xl p-6 sm:p-8 w-full max-w-[1120px] flex flex-col gap-6">
@@ -899,6 +1006,48 @@
               ${blocks}
             </div>
           `;
+        } else if (state.mode === 'calendar') {
+          // Calendar mode: 1 square page per month (all years combined), adaptive photo wall
+          const byMonth = new Map();
+          list.forEach((it) => {
+            const m = /^\d{4}-(\d{2})/.exec(it.date || '');
+            const idx = m ? Number(m[1]) - 1 : -1;
+            const key = idx >= 0 && idx < 12 ? idx : 99;
+            if (!byMonth.has(key)) byMonth.set(key, []);
+            byMonth.get(key).push(it);
+          });
+          const pages = Array.from(byMonth.entries())
+            .sort(([a], [b]) => a - b)
+            .map(([idx, items]) => ({
+              label: idx < 12 ? I18N[state.lang].months[idx] : I18N[state.lang].noMonth,
+              items,
+            }));
+
+          dom.printRoot.innerHTML = pages.map((p) => {
+            const { withPhoto, noPhoto } = partitionByPhoto(p.items);
+            const shape = calendarGridShape(withPhoto.length || p.items.length);
+            const taxonCount = countDistinctTaxonGroups(p.items);
+            return `
+              <section class="sheet calendar-sheet sheet-shadow bg-white rounded-2xl p-5 sm:p-6 w-full max-w-[780px] flex flex-col gap-3">
+                <div class="flex items-end justify-between gap-2 border-b border-stone-200 pb-2 shrink-0">
+                  <div class="min-w-0">
+                    <h2 class="text-xl sm:text-2xl font-bold text-stone-900 tracking-tight truncate">${esc(p.label)}</h2>
+                    ${state.title ? `<p class="text-[11px] sm:text-xs text-stone-500 truncate">${esc(state.title)}${state.subtitle ? ' • ' + esc(state.subtitle) : ''}</p>` : ''}
+                  </div>
+                  <div class="flex items-center gap-1.5 text-[11px] font-semibold shrink-0">
+                    <span class="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">${esc(I18N[state.lang].obsBadge(p.items.length))}</span>
+                    <span class="px-2 py-0.5 rounded-full bg-stone-100 text-stone-700 border border-stone-200">${esc(I18N[state.lang].taxonBadge(taxonCount))}</span>
+                  </div>
+                </div>
+                ${withPhoto.length ? `
+                  <div class="calendar-wall" style="grid-template-columns: repeat(${shape.cols}, minmax(0, 1fr)); grid-template-rows: repeat(${shape.rows}, minmax(0, 1fr));">
+                    ${withPhoto.map((it) => calendarTileHtml(it)).join('')}
+                  </div>
+                ` : ''}
+                ${noPhotoComplementHtml(noPhoto, true)}
+              </section>
+            `;
+          }).join('');
         } else {
           // Booklet mode: 1 sheet per group (or chunks of 12 when ungrouped)
           const pages = state.groupBy === 'none'
@@ -911,16 +1060,20 @@
 
           const bookletGroupCount = countDistinctTaxonGroups(list);
 
-          dom.printRoot.innerHTML = pages.map((p, idx) => `
-            <section class="sheet sheet-shadow bg-white rounded-2xl p-6 sm:p-8 w-full max-w-[900px] flex flex-col gap-5">
-              ${idx === 0 ? sheetHeaderHtml(list.length, bookletGroupCount) : ''}
-              <div class="flex items-center justify-between border-b border-stone-100 pb-2">
-                <h3 class="text-base sm:text-lg font-bold text-stone-800 flex items-center gap-2">${p.icon ? `<span class="text-lg leading-none">${p.icon}</span>` : ''}<span>${esc(p.label)}</span></h3>
-                <span class="text-xs text-stone-400">${p.items.length} ${esc(I18N[state.lang].cardWord(p.items.length))}</span>
-              </div>
-              <div class="poster-grid" style="${gridStyle}">${p.items.map((it) => cardHtml(it, true)).join('')}</div>
-            </section>
-          `).join('');
+          dom.printRoot.innerHTML = pages.map((p, idx) => {
+            const { withPhoto, noPhoto } = partitionByPhoto(p.items);
+            return `
+              <section class="sheet sheet-shadow bg-white rounded-2xl p-6 sm:p-8 w-full max-w-[900px] flex flex-col gap-5">
+                ${idx === 0 ? sheetHeaderHtml(list.length, bookletGroupCount) : ''}
+                <div class="flex items-center justify-between border-b border-stone-100 pb-2">
+                  <h3 class="text-base sm:text-lg font-bold text-stone-800 flex items-center gap-2">${p.icon ? `<span class="text-lg leading-none">${p.icon}</span>` : ''}<span>${esc(p.label)}</span></h3>
+                  <span class="text-xs text-stone-400">${p.items.length} ${esc(I18N[state.lang].cardWord(p.items.length))}</span>
+                </div>
+                ${withPhoto.length ? `<div class="poster-grid" style="${gridStyle}">${withPhoto.map((it) => cardHtml(it, true)).join('')}</div>` : ''}
+                ${noPhotoComplementHtml(noPhoto, false)}
+              </section>
+            `;
+          }).join('');
         }
       };
 
@@ -1046,6 +1199,7 @@
       dom.groupSelect.addEventListener('change', () => { state.groupBy = dom.groupSelect.value; render(); });
       dom.colsSelect.addEventListener('change', () => { state.cols = Number(dom.colsSelect.value) || 4; render(); });
       dom.sortSelect.addEventListener('change', () => { state.sort = dom.sortSelect.value; render(); });
+      dom.showNoPhotoToggle.addEventListener('change', () => { state.showNoPhoto = dom.showNoPhotoToggle.checked; render(); });
 
       dom.restoreBtn.addEventListener('click', () => {
         state.hiddenIds.clear();
