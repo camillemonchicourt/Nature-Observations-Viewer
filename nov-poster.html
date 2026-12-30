@@ -1550,7 +1550,7 @@
 
       const handleFile = async (f) => {
         if (!f) return;
-        const accepted = /\\.(geojson|json)$/i.test(f.name) ||
+        const accepted = /\.(geojson|json)$/i.test(f.name) ||
           ['application/geo+json', 'application/json'].includes(f.type);
         if (!accepted) {
           showToast(I18N[state.lang].invalidGeoJson);
