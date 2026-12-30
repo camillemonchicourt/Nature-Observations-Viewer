@@ -1,5 +1,43 @@
 # CHANGELOG
 
+## 0.6.2 (2026-12-30)
+
+Global review and improvement of NOV poster by Claude AI, including its initial propositions (#10).
+
+### Added to NOV poster
+
+- "Group by species" option (on by default): observation count, latest dates, and photo choice among all observations of the species. With time-based grouping or calendar, a species appears once per period.
+- Short photo credits (for example "© Jane Doe · CC BY-NC"), with a "Show photo credits" option (on by default).
+- Option to hide "all rights reserved" photos (on by default).
+- Identification status, with a "Show identification status" option (on by default) and a discreet legend: ✓ validated (`research`), ? to be confirmed (`needs_id`). A grouped species is validated if at least one of its observations is.
+- Warning when the imported file contains only part of the search results.
+
+### Changed to NOV poster
+
+- Observer ("Observed by") and photo author ("Photo") are clearly labelled.
+- Species, observer and author names on cards are no longer truncated.
+- "Poster (1 page)" is now called "Poster (continuous sheet)".
+- iNaturalist photos are loaded in "large" size instead of the original.
+- The demo is no longer loaded at startup.
+
+### Fixed to NOV poster
+
+- Photo credits stay aligned with their photo, including after changing the photo shown.
+- Photos from servers without CORS support can be displayed.
+- Page breaks should no longer cut cards when printing.
+- Card buttons are visible on touch screens.
+- Moving a card now swaps it with its visible neighbour, including with grouping or hidden cards.
+
+### Removed from NOV poster
+
+- PNG export (unreliable). Use "PDF / Print".
+- Invented photo address in the demo data.
+
+## Known limitations on NOV poster
+
+- No status mark means unknown or not covered (for example `casual`, and most GBIF records), not validated.
+- Calendar tiles do not show dates.
+
 ## 0.6.1 (2026-12-30)
 
 ### Added in NOV and NOV poster
