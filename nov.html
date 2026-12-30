@@ -393,6 +393,38 @@
     </div>
   </div>
 
+  <!-- Species Wikipedia Modal -->
+  <div id="species-modal" class="hidden fixed inset-0 z-[1150] bg-black/50 backdrop-blur-sm flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="species-modal-title">
+    <div class="bg-white rounded-2xl border border-stone-200 shadow-2xl max-w-lg w-full overflow-hidden text-sm text-stone-700 flex flex-col max-h-[90vh]">
+      <div class="flex items-start justify-between gap-3 px-5 py-3.5 border-b border-stone-200 bg-stone-50 shrink-0">
+        <div class="min-w-0">
+          <h2 id="species-modal-title" class="text-base font-bold text-stone-900 truncate"></h2>
+          <p id="species-modal-sci" class="text-xs italic text-stone-500 truncate"></p>
+          <p id="species-modal-desc" class="hidden text-xs text-stone-600 mt-0.5 line-clamp-2"></p>
+        </div>
+        <button id="species-modal-close" type="button" aria-label="Fermer" class="w-8 h-8 rounded-full hover:bg-stone-200 text-stone-500 hover:text-stone-800 flex items-center justify-center text-xl font-bold cursor-pointer transition shrink-0">×</button>
+      </div>
+      <div class="p-5 overflow-y-auto flex flex-col gap-4">
+        <div id="species-modal-loading" class="hidden text-xs text-stone-500 py-6 text-center"></div>
+        <div id="species-modal-empty" class="hidden text-xs text-stone-500 py-6 text-center"></div>
+        <div id="species-modal-body" class="hidden flex flex-col gap-3">
+          <figure id="species-modal-figure" class="hidden flex flex-col gap-1">
+            <img id="species-modal-img" src="" alt="" class="w-full max-h-64 object-cover rounded-xl bg-stone-100 border border-stone-200" />
+            <figcaption id="species-modal-credit" class="hidden text-[11px] text-stone-500 text-right truncate"></figcaption>
+          </figure>
+          <p id="species-modal-extract" class="text-sm leading-relaxed text-stone-700"></p>
+          <p id="species-modal-note" class="hidden text-[11px] italic text-stone-400"></p>
+          <div class="pt-2 flex justify-end">
+            <a id="species-modal-link" href="#" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold shadow-sm transition">
+              <span id="species-modal-link-label"></span>
+              <span aria-hidden="true">→</span>
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <script>
     (() => {
       'use strict';
@@ -483,6 +515,12 @@
           infoComplement: 'Les deux outils sont complémentaires : filtrez et exportez vos données en GeoJSON dans Nature Observations Viewer, puis ouvrez-les dans Nature Poster & Booklet Studio pour la mise en page.',
           infoLicense: 'Outils libres et open source disponibles sur GitHub :',
           infoCredits: 'Développé par Camille Monchicourt avec l’assistance des IA Gemini et Claude.',
+          wikiLoading: 'Chargement de la fiche Wikipédia…',
+          wikiNotFound: 'Aucune fiche Wikipédia trouvée pour cette espèce.',
+          wikiReadMore: 'En savoir plus sur Wikipédia',
+          wikiFallbackEn: 'Affiché depuis Wikipédia en anglais',
+          wikiClose: 'Fermer',
+          wikiTooltip: 'Voir la fiche espèce (Wikipédia)',
         },
         en: {
           title: (src) => `${src} Observations`,
@@ -565,6 +603,12 @@
           infoComplement: 'Both tools work together: filter and export your observations as GeoJSON in Nature Observations Viewer, then open the file in Nature Poster & Booklet Studio for layout and printing.',
           infoLicense: 'Free and open-source tools available on GitHub:',
           infoCredits: 'Developed by Camille Monchicourt with the assistance of Gemini and Claude AI.',
+          wikiLoading: 'Loading Wikipedia summary…',
+          wikiNotFound: 'No Wikipedia article found for this species.',
+          wikiReadMore: 'Read more on Wikipedia',
+          wikiFallbackEn: 'Shown from English Wikipedia',
+          wikiClose: 'Close',
+          wikiTooltip: 'View species sheet (Wikipedia)',
         },
         es: {
           title: (src) => `Observaciones de ${src}`,
@@ -647,6 +691,12 @@
           infoComplement: 'Ambas herramientas son complementarias: filtra y exporta tus datos en GeoJSON en Nature Observations Viewer, y luego ábrelos en Nature Poster & Booklet Studio para la maquetación.',
           infoLicense: 'Herramientas libres y de código abierto disponibles en GitHub:',
           infoCredits: 'Desarrollado por Camille Monchicourt con la asistencia de las IA Gemini y Claude.',
+          wikiLoading: 'Cargando resumen de Wikipedia…',
+          wikiNotFound: 'No se encontró ningún artículo de Wikipedia para esta especie.',
+          wikiReadMore: 'Leer más en Wikipedia',
+          wikiFallbackEn: 'Mostrado desde Wikipedia en inglés',
+          wikiClose: 'Cerrar',
+          wikiTooltip: 'Ver ficha de la especie (Wikipedia)',
         },
         de: {
           title: (src) => `${src} Beobachtungen`,
@@ -729,6 +779,12 @@
           infoComplement: 'Beide Tools ergänzen sich: Filtere und exportiere deine Beobachtungen als GeoJSON im Nature Observations Viewer und öffne sie anschließend im Nature Poster & Booklet Studio für das Layout.',
           infoLicense: 'Freie Open-Source-Tools auf GitHub:',
           infoCredits: 'Entwickelt von Camille Monchicourt mit Unterstützung der KIs Gemini und Claude.',
+          wikiLoading: 'Wikipedia-Zusammenfassung wird geladen…',
+          wikiNotFound: 'Kein Wikipedia-Artikel für diese Art gefunden.',
+          wikiReadMore: 'Mehr auf Wikipedia lesen',
+          wikiFallbackEn: 'Aus der englischen Wikipedia angezeigt',
+          wikiClose: 'Schließen',
+          wikiTooltip: 'Artenblatt ansehen (Wikipedia)',
         },
         it: {
           title: (src) => `Osservazioni ${src}`,
@@ -811,6 +867,12 @@
           infoComplement: 'I due strumenti sono complementari: filtra ed esporta i dati in GeoJSON in Nature Observations Viewer, poi aprili in Nature Poster & Booklet Studio per l’impaginazione.',
           infoLicense: 'Strumenti liberi e open source disponibili su GitHub:',
           infoCredits: 'Sviluppato da Camille Monchicourt con l’assistenza delle IA Gemini e Claude.',
+          wikiLoading: 'Caricamento della scheda Wikipedia…',
+          wikiNotFound: 'Nessuna voce Wikipedia trovata per questa specie.',
+          wikiReadMore: 'Approfondisci su Wikipedia',
+          wikiFallbackEn: 'Visualizzato da Wikipedia in inglese',
+          wikiClose: 'Chiudi',
+          wikiTooltip: 'Vedi scheda specie (Wikipedia)',
         }
       };
 
@@ -1850,7 +1912,7 @@
                 <div class="flex items-start justify-between gap-2">
                   <div class="flex items-center gap-1.5 min-w-0">
                     <span class="text-base leading-none shrink-0 cursor-help" data-taxon-tooltip="${escapeHtml(groupLabel)}" aria-label="${escapeHtml(groupLabel)}">${safeIcon}</span>
-                    <span class="text-left text-base font-semibold text-stone-900 hover:text-emerald-700 line-clamp-1">${escapeHtml(obs._title)}</span>
+                    <button type="button" data-open-species="${escapeHtml(String(obs.id))}" title="${escapeHtml(t('wikiTooltip'))}" class="text-left text-base font-semibold text-stone-900 hover:text-emerald-700 hover:underline line-clamp-1 cursor-pointer bg-transparent border-0 p-0">${escapeHtml(obs._title)}</button>
                   </div>
                   ${badge}
                 </div>
@@ -2666,6 +2728,14 @@
           return;
         }
 
+        const speciesBtn = e.target.closest('[data-open-species]');
+        if (speciesBtn) {
+          e.preventDefault();
+          e.stopPropagation();
+          openSpeciesModal(String(speciesBtn.dataset.openSpecies));
+          return;
+        }
+
         if (e.target.closest('a[href]')) return;
 
         const card = e.target.closest('.obs-card[data-obs-id]');
@@ -2804,6 +2874,203 @@
           closeInfoModal();
         }
       });
+
+      // ---------- Species Wikipedia Modal (lazy-loaded on click) ----------
+      const wikiCache = new Map();
+      const speciesModalEl = document.getElementById('species-modal');
+      const speciesModalCloseEl = document.getElementById('species-modal-close');
+      const speciesModalTitleEl = document.getElementById('species-modal-title');
+      const speciesModalSciEl = document.getElementById('species-modal-sci');
+      const speciesModalDescEl = document.getElementById('species-modal-desc');
+      const speciesModalLoadingEl = document.getElementById('species-modal-loading');
+      const speciesModalEmptyEl = document.getElementById('species-modal-empty');
+      const speciesModalBodyEl = document.getElementById('species-modal-body');
+      const speciesModalFigureEl = document.getElementById('species-modal-figure');
+      const speciesModalImgEl = document.getElementById('species-modal-img');
+      const speciesModalCreditEl = document.getElementById('species-modal-credit');
+      const speciesModalExtractEl = document.getElementById('species-modal-extract');
+      const speciesModalNoteEl = document.getElementById('species-modal-note');
+      const speciesModalLinkEl = document.getElementById('species-modal-link');
+      const speciesModalLinkLabelEl = document.getElementById('species-modal-link-label');
+      let speciesReqId = 0;
+
+      const closeSpeciesModal = () => speciesModalEl?.classList.add('hidden');
+      speciesModalCloseEl?.addEventListener('click', closeSpeciesModal);
+      speciesModalEl?.addEventListener('click', (e) => {
+        if (e.target === speciesModalEl) closeSpeciesModal();
+      });
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && speciesModalEl && !speciesModalEl.classList.contains('hidden')) {
+          closeSpeciesModal();
+        }
+      });
+
+      const stripHtml = (raw) => {
+        if (!raw) return '';
+        const tmp = document.createElement('div');
+        tmp.innerHTML = raw;
+        return (tmp.textContent || tmp.innerText || '').replace(/\s+/g, ' ').trim();
+      };
+
+      const extractWikiFileTitle = (data) => {
+        const src = data?.originalimage?.source || data?.thumbnail?.source || '';
+        if (!src) return '';
+        try {
+          const pathname = new URL(src).pathname;
+          const parts = pathname.split('/').filter(Boolean);
+          const thumbIdx = parts.indexOf('thumb');
+          let rawName = '';
+          if (thumbIdx !== -1 && parts.length >= thumbIdx + 4) {
+            rawName = parts[thumbIdx + 3];
+          } else if (parts.length) {
+            rawName = parts[parts.length - 1];
+          }
+          return decodeURIComponent(rawName).replace(/_/g, ' ');
+        } catch {
+          return '';
+        }
+      };
+
+      const queryImageCreditApi = async (host, fileTitle) => {
+        const title = fileTitle.startsWith('File:') ? fileTitle : `File:${fileTitle}`;
+        const url = `${host}/w/api.php?action=query&titles=${encodeURIComponent(title)}&prop=imageinfo&iiprop=extmetadata&format=json&origin=*`;
+        const res = await fetch(url);
+        if (!res.ok) return '';
+        const data = await res.json();
+        const pages = data?.query?.pages || {};
+        const page = Object.values(pages)[0];
+        if (!page || page.missing !== undefined) return '';
+        const meta = page?.imageinfo?.[0]?.extmetadata;
+        if (!meta) return '';
+        const artist = stripHtml(meta.Artist?.value || '');
+        const license = stripHtml(meta.LicenseShortName?.value || '');
+        return [artist, license].filter(Boolean).join(' · ');
+      };
+
+      const fetchWikiImageCredit = async (fileTitle, lang) => {
+        if (!fileTitle) return '';
+        const hosts = [
+          'https://commons.wikimedia.org',
+          `https://${lang}.wikipedia.org`,
+        ];
+        for (const host of hosts) {
+          try {
+            const credit = await queryImageCreditApi(host, fileTitle);
+            if (credit) return credit;
+          } catch {
+            // Try next host
+          }
+        }
+        return '';
+      };
+
+      const fetchWikiSummary = async (query, lang) => {
+        const key = `${lang}:${query.toLowerCase()}`;
+        if (wikiCache.has(key)) return wikiCache.get(key);
+        const url = `https://${lang}.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(query.replace(/ /g, '_'))}`;
+        const res = await fetch(url);
+        if (!res.ok) {
+          wikiCache.set(key, null);
+          return null;
+        }
+        const data = await res.json();
+        if (!data || !data.extract) {
+          wikiCache.set(key, null);
+          return null;
+        }
+        const thumb = data.thumbnail?.source || '';
+        const fileTitle = extractWikiFileTitle(data);
+        const credit = thumb ? await fetchWikiImageCredit(fileTitle, lang) : '';
+        const entry = {
+          extract: data.extract,
+          description: data.description || '',
+          thumb,
+          credit,
+          pageUrl: data.content_urls?.desktop?.page || `https://${lang}.wikipedia.org/wiki/${encodeURIComponent(query.replace(/ /g, '_'))}`,
+          lang,
+        };
+        wikiCache.set(key, entry);
+        return entry;
+      };
+
+      const openSpeciesModal = async (obsId) => {
+        const obs = state.obsMap.get(String(obsId));
+        if (!obs || !speciesModalEl) return;
+        const reqId = ++speciesReqId;
+
+        speciesModalTitleEl.textContent = obs._title || '';
+        speciesModalSciEl.textContent = obs._sci || '';
+        speciesModalSciEl.classList.toggle('hidden', !obs._sci);
+        speciesModalDescEl.textContent = '';
+        speciesModalDescEl.classList.add('hidden');
+        speciesModalCloseEl.setAttribute('aria-label', t('wikiClose'));
+        speciesModalLoadingEl.textContent = t('wikiLoading');
+        speciesModalEmptyEl.textContent = t('wikiNotFound');
+        speciesModalLinkLabelEl.textContent = t('wikiReadMore');
+
+        speciesModalLoadingEl.classList.remove('hidden');
+        speciesModalEmptyEl.classList.add('hidden');
+        speciesModalBodyEl.classList.add('hidden');
+        speciesModalEl.classList.remove('hidden');
+
+        const candidates = [obs._sci, obs._title].filter(Boolean);
+        let result = null;
+        let usedFallbackEn = false;
+
+        try {
+          for (const q of candidates) {
+            result = await fetchWikiSummary(q, state.lang);
+            if (result) break;
+          }
+          if (!result && state.lang !== 'en') {
+            for (const q of candidates) {
+              result = await fetchWikiSummary(q, 'en');
+              if (result) {
+                usedFallbackEn = true;
+                break;
+              }
+            }
+          }
+        } catch {
+          result = null;
+        }
+
+        if (reqId !== speciesReqId) return;
+        speciesModalLoadingEl.classList.add('hidden');
+
+        if (!result) {
+          speciesModalEmptyEl.classList.remove('hidden');
+          return;
+        }
+
+        if (result.description) {
+          speciesModalDescEl.textContent = result.description.charAt(0).toUpperCase() + result.description.slice(1);
+          speciesModalDescEl.classList.remove('hidden');
+        }
+        if (result.thumb) {
+          speciesModalImgEl.src = result.thumb;
+          speciesModalImgEl.alt = obs._title || obs._sci || '';
+          speciesModalFigureEl.classList.remove('hidden');
+          if (result.credit) {
+            speciesModalCreditEl.textContent = `© ${result.credit}`;
+            speciesModalCreditEl.title = result.credit;
+            speciesModalCreditEl.classList.remove('hidden');
+          } else {
+            speciesModalCreditEl.textContent = '';
+            speciesModalCreditEl.classList.add('hidden');
+          }
+        } else {
+          speciesModalImgEl.src = '';
+          speciesModalFigureEl.classList.add('hidden');
+          speciesModalCreditEl.textContent = '';
+          speciesModalCreditEl.classList.add('hidden');
+        }
+        speciesModalExtractEl.textContent = result.extract;
+        speciesModalNoteEl.textContent = usedFallbackEn ? t('wikiFallbackEn') : '';
+        speciesModalNoteEl.classList.toggle('hidden', !usedFallbackEn);
+        speciesModalLinkEl.href = result.pageUrl;
+        speciesModalBodyEl.classList.remove('hidden');
+      };
 
       // ---------- Boot ----------
       applyLanguage();
