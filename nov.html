@@ -132,22 +132,35 @@
 
       <!-- Search & filters row -->
       <div class="flex flex-col sm:flex-row sm:items-center gap-2.5 flex-wrap">
-        <form id="search-form" class="flex items-center gap-2 flex-1 min-w-[220px] max-w-md">
-          <div class="relative flex-1">
-            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-stone-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
-            </svg>
-            <input id="user-input" type="text" placeholder="Identifiant de l'observateur..." autocomplete="off"
-              class="w-full pl-9 pr-8 py-2 bg-stone-50 border border-stone-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white transition" />
-            <button id="clear-user-btn" type="button" title="Vider" aria-label="Vider"
-              class="hidden absolute right-2 top-1/2 -translate-y-1/2 w-5 h-5 rounded-full bg-stone-200 hover:bg-stone-300 text-stone-600 flex items-center justify-center text-xs font-bold cursor-pointer">
-              ×
+        <div class="flex items-center gap-2 flex-1 min-w-0 sm:max-w-md">
+          <form id="search-form" class="flex items-center gap-2 flex-1 min-w-0">
+            <div class="relative flex-1 min-w-0">
+              <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-stone-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+              </svg>
+              <input id="user-input" type="text" placeholder="Identifiant de l'observateur..." autocomplete="off"
+                class="w-full pl-9 pr-8 py-2 bg-stone-50 border border-stone-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white transition" />
+              <button id="clear-user-btn" type="button" title="Vider" aria-label="Vider"
+                class="hidden absolute right-2 top-1/2 -translate-y-1/2 w-5 h-5 rounded-full bg-stone-200 hover:bg-stone-300 text-stone-600 flex items-center justify-center text-xs font-bold cursor-pointer">
+                ×
+              </button>
+            </div>
+            <button id="search-btn" type="submit" class="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-medium rounded-xl shadow-sm transition cursor-pointer shrink-0">
+              Rechercher
             </button>
-          </div>
-          <button id="search-btn" type="submit" class="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-medium rounded-xl shadow-sm transition cursor-pointer shrink-0">
-            Rechercher
+          </form>
+
+          <!-- Advanced Filters Toggle (compact icon on mobile, labeled on sm+) -->
+          <button id="advanced-filters-btn" type="button" aria-expanded="false" aria-controls="advanced-filters-panel" title="Filtres avancés" aria-label="Filtres avancés"
+            class="inline-flex items-center justify-center gap-1.5 w-10 h-10 sm:w-auto sm:h-auto sm:px-3 sm:py-2 bg-white hover:bg-stone-50 border border-stone-200 text-stone-700 text-xs sm:text-sm font-medium rounded-xl transition cursor-pointer shrink-0">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-emerald-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4" />
+            </svg>
+            <span id="advanced-filters-label" class="hidden sm:inline">Filtres avancés</span>
+            <span id="advanced-badge" class="hidden px-1.5 py-0.2 rounded-full text-[11px] font-semibold bg-emerald-100 text-emerald-800">0</span>
           </button>
-        </form>
+        </div>
+
 
         <!-- Taxon Group Filter -->
         <div class="relative inline-flex items-center">
@@ -177,6 +190,45 @@
 
         <!-- Stats -->
         <div id="stats" class="text-xs sm:text-sm text-stone-500 sm:ml-auto font-medium"></div>
+      </div>
+
+      <!-- Collapsible Advanced Filters (Species + Date Range) -->
+      <div id="advanced-filters-panel" class="hidden pt-2.5 border-t border-stone-100 flex flex-wrap items-center gap-3">
+        <!-- Species Search (Autocomplete) -->
+        <div id="species-search-wrap" class="relative min-w-[220px] max-w-sm flex-1 sm:flex-initial">
+          <div class="relative flex items-center">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-emerald-600 absolute left-3 pointer-events-none" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M11 19a8 8 0 100-16 8 8 0 000 16z" />
+            </svg>
+            <input id="species-input" type="text" placeholder="Espèce (nom latin ou commun)..." autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="species-results"
+              class="w-full pl-9 pr-8 py-1.5 bg-stone-50 border border-stone-200 rounded-xl text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white transition" />
+            <button id="clear-species-btn" type="button" title="Effacer l’espèce" aria-label="Effacer l’espèce"
+              class="hidden absolute right-2 top-1/2 -translate-y-1/2 w-5 h-5 rounded-full bg-stone-200 hover:bg-stone-300 text-stone-600 flex items-center justify-center text-xs font-bold cursor-pointer">
+              ×
+            </button>
+          </div>
+          <ul id="species-results" role="listbox" class="hidden absolute left-0 right-0 mt-1 bg-white border border-stone-200 rounded-xl shadow-lg max-h-72 overflow-y-auto divide-y divide-stone-100 text-xs text-stone-700 z-50"></ul>
+        </div>
+
+        <!-- Date Range Filter -->
+        <div class="flex flex-wrap items-center gap-2 bg-stone-50 border border-stone-200 rounded-xl px-3 py-1.5">
+          <label id="date-from-label" for="date-from-input" class="text-xs font-medium text-stone-600">Du</label>
+          <input id="date-from-input" type="date"
+            class="bg-white border border-stone-200 rounded-lg px-2 py-1 text-xs text-stone-700 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          <label id="date-to-label" for="date-to-input" class="text-xs font-medium text-stone-600">Au</label>
+          <input id="date-to-input" type="date"
+            class="bg-white border border-stone-200 rounded-lg px-2 py-1 text-xs text-stone-700 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          <button id="clear-dates-btn" type="button" title="Effacer la période" aria-label="Effacer la période"
+            class="hidden px-2 py-0.5 rounded-lg text-xs font-medium text-stone-500 hover:text-stone-900 hover:bg-stone-200/70 transition cursor-pointer">
+            ×
+          </button>
+        </div>
+
+        <!-- Reset Advanced Filters -->
+        <button id="reset-advanced-btn" type="button"
+          class="px-3 py-1.5 rounded-xl text-xs font-medium text-stone-600 hover:text-stone-900 hover:bg-stone-100 border border-stone-200 transition cursor-pointer">
+          Réinitialiser
+        </button>
       </div>
     </div>
   </header>
@@ -353,6 +405,15 @@
       const I18N = {
         fr: {
           title: (src) => `Observations ${src}`,
+          advancedFilters: 'Filtres avancés',
+          dateFrom: 'Du',
+          dateTo: 'Au',
+          clearDates: 'Effacer la période',
+          resetAdvanced: 'Réinitialiser',
+          speciesPlaceholder: 'Espèce (nom latin ou commun)...',
+          speciesClear: 'Effacer l’espèce',
+          speciesSearching: 'Recherche d’espèces…',
+          speciesNoMatch: 'Aucune espèce trouvée',
           subtitle: "Explorez les observations d'un observateur ou d'une zone",
           userPlaceholder: "Identifiant de l'observateur...",
           clear: 'Vider',
@@ -426,6 +487,15 @@
         },
         en: {
           title: (src) => `${src} Observations`,
+          advancedFilters: 'Advanced filters',
+          dateFrom: 'From',
+          dateTo: 'To',
+          clearDates: 'Clear date range',
+          resetAdvanced: 'Reset',
+          speciesPlaceholder: 'Species (scientific or common name)...',
+          speciesClear: 'Clear species',
+          speciesSearching: 'Searching species…',
+          speciesNoMatch: 'No species found',
           subtitle: 'Explore observations from an observer or an area',
           userPlaceholder: 'Observer username...',
           clear: 'Clear',
@@ -499,6 +569,15 @@
         },
         es: {
           title: (src) => `Observaciones de ${src}`,
+          advancedFilters: 'Filtros avanzados',
+          dateFrom: 'Desde',
+          dateTo: 'Hasta',
+          clearDates: 'Borrar período',
+          resetAdvanced: 'Restablecer',
+          speciesPlaceholder: 'Especie (nombre científico o común)...',
+          speciesClear: 'Borrar especie',
+          speciesSearching: 'Buscando especies…',
+          speciesNoMatch: 'No se encontraron especies',
           subtitle: 'Explora las observaciones de un observador o de una zona',
           userPlaceholder: 'Usuario del observador...',
           clear: 'Limpiar',
@@ -572,6 +651,15 @@
         },
         de: {
           title: (src) => `${src} Beobachtungen`,
+          advancedFilters: 'Erweiterte Filter',
+          dateFrom: 'Von',
+          dateTo: 'Bis',
+          clearDates: 'Zeitraum löschen',
+          resetAdvanced: 'Zurücksetzen',
+          speciesPlaceholder: 'Art (wissenschaftlicher oder Trivialname)...',
+          speciesClear: 'Art löschen',
+          speciesSearching: 'Arten werden gesucht…',
+          speciesNoMatch: 'Keine Art gefunden',
           subtitle: 'Erkunde Beobachtungen eines Beobachters oder einer Region',
           userPlaceholder: 'Benutzername...',
           clear: 'Leeren',
@@ -645,6 +733,15 @@
         },
         it: {
           title: (src) => `Osservazioni ${src}`,
+          advancedFilters: 'Filtri avanzati',
+          dateFrom: 'Dal',
+          dateTo: 'Al',
+          clearDates: 'Cancella periodo',
+          resetAdvanced: 'Reimposta',
+          speciesPlaceholder: 'Specie (nome scientifico o comune)...',
+          speciesClear: 'Cancella specie',
+          speciesSearching: 'Ricerca specie…',
+          speciesNoMatch: 'Nessuna specie trovata',
           subtitle: 'Esplora le osservazioni di un osservatore o di una zona',
           userPlaceholder: "Nome dell'osservatore...",
           clear: 'Cancella',
@@ -790,6 +887,10 @@
         user: '',
         userCleared: false,
         taxonGroup: '',
+        speciesQuery: '',
+        speciesTaxon: null,
+        dateFrom: '',
+        dateTo: '',
         filter: 'all',
         useBounds: false,
         bounds: null,
@@ -975,6 +1076,19 @@
         clearUserBtn: document.getElementById('clear-user-btn'),
         searchBtn: document.getElementById('search-btn'),
         taxonSelect: document.getElementById('taxon-select'),
+        speciesInput: document.getElementById('species-input'),
+        clearSpeciesBtn: document.getElementById('clear-species-btn'),
+        speciesResults: document.getElementById('species-results'),
+        advancedFiltersBtn: document.getElementById('advanced-filters-btn'),
+        advancedFiltersLabel: document.getElementById('advanced-filters-label'),
+        advancedBadge: document.getElementById('advanced-badge'),
+        advancedFiltersPanel: document.getElementById('advanced-filters-panel'),
+        dateFromInput: document.getElementById('date-from-input'),
+        dateToInput: document.getElementById('date-to-input'),
+        dateFromLabel: document.getElementById('date-from-label'),
+        dateToLabel: document.getElementById('date-to-label'),
+        clearDatesBtn: document.getElementById('clear-dates-btn'),
+        resetAdvancedBtn: document.getElementById('reset-advanced-btn'),
         validationGroup: document.getElementById('validation-filter-group'),
         searchAreaBtn: document.getElementById('search-area-btn'),
         searchAreaLabel: document.getElementById('search-area-label'),
@@ -1051,6 +1165,13 @@
           const hasObserverParam = params.has('observer') || params.has('user');
           const observer = params.has('observer') ? params.get('observer') : params.get('user');
           const taxon = params.get('taxon');
+          const speciesId = params.get('taxon_id');
+          const speciesGbif = params.get('gbif_taxon_key');
+          const speciesName = params.get('species');
+          const speciesCommon = params.get('species_common') || '';
+          const speciesRank = params.get('species_rank') || '';
+          const dateFrom = params.get('d1') || params.get('date_from') || '';
+          const dateTo = params.get('d2') || params.get('date_to') || '';
           const filter = params.get('filter');
           const layer = params.get('layer');
           const useBounds = params.get('area') === '1';
@@ -1074,7 +1195,19 @@
             state.user = '';
             state.userCleared = true;
           }
-          if (taxon !== null) {
+          if (/^\d{4}-\d{2}-\d{2}$/.test(dateFrom)) state.dateFrom = dateFrom;
+          if (/^\d{4}-\d{2}-\d{2}$/.test(dateTo)) state.dateTo = dateTo;
+                    if (speciesName || speciesId || speciesGbif) {
+            state.speciesQuery = speciesCommon || speciesName || '';
+            state.speciesTaxon = {
+              id: speciesId ? Number(speciesId) : null,
+              gbifKey: speciesGbif ? Number(speciesGbif) : null,
+              name: speciesName || speciesCommon || '',
+              commonName: speciesCommon || '',
+              rank: speciesRank || '',
+            };
+          }
+                    if (taxon !== null) {
             const legacy = { Trees: 'Plantae', Flowers: 'Plantae', Algae: 'Plantae', SmallLand: 'Arachnida', MarineInverts: 'Mollusca' };
             const group = legacy[taxon] || taxon;
             state.taxonGroup = Object.prototype.hasOwnProperty.call(GBIF_TAXON_KEYS, group) ? group : '';
@@ -1109,6 +1242,17 @@
             params.set('lang', state.lang);
             if (state.user) params.set('observer', state.user);
             if (state.taxonGroup) params.set('taxon', state.taxonGroup);
+            if (state.speciesTaxon) {
+              if (state.speciesTaxon.name) params.set('species', state.speciesTaxon.name);
+              if (state.speciesTaxon.commonName) params.set('species_common', state.speciesTaxon.commonName);
+              if (state.speciesTaxon.rank) params.set('species_rank', state.speciesTaxon.rank);
+              if (state.speciesTaxon.id) params.set('taxon_id', String(state.speciesTaxon.id));
+              if (state.speciesTaxon.gbifKey) params.set('gbif_taxon_key', String(state.speciesTaxon.gbifKey));
+            } else if (state.speciesQuery) {
+              params.set('species', state.speciesQuery);
+            }
+            if (state.dateFrom) params.set('d1', state.dateFrom);
+            if (state.dateTo) params.set('d2', state.dateTo);
             if (state.source === 'inat' && state.filter !== 'all') params.set('filter', state.filter);
             if (activeLayerKey && activeLayerKey !== 'osm') params.set('layer', activeLayerKey);
 
@@ -1474,11 +1618,18 @@
               locale: state.lang,
             });
             if (state.user) p.set('user_login', state.user);
+            if (state.dateFrom) p.set('d1', state.dateFrom);
+            if (state.dateTo) p.set('d2', state.dateTo);
             if (!state.crustaceaId) {
               const r = await fetchWithRetry('https://api.inaturalist.org/v1/taxa?q=Crustacea&rank=subphylum', { signal });
               if (r.ok) state.crustaceaId = (await r.json()).results?.find((x) => x.name === 'Crustacea')?.id || null;
             }
-            if (state.taxonGroup === 'Malacostraca') {
+            if (state.speciesTaxon?.id) {
+              p.set('taxon_id', String(state.speciesTaxon.id));
+            } else if (state.speciesQuery) {
+              p.set('q', state.speciesQuery);
+            }
+                        if (state.taxonGroup === 'Malacostraca') {
               if (!state.crustaceaId) throw new Error('Crustacea not found');
               p.set('taxon_id', String(state.crustaceaId));
             } else if (state.taxonGroup) {
@@ -1528,7 +1679,23 @@
           async fetchBatch({ reset, signal }) {
             const base = new URLSearchParams({ hasCoordinate: 'true' });
             if (state.user) base.set('recordedBy', state.user);
-            if (GBIF_TAXON_KEYS[state.taxonGroup]) {
+            if (state.dateFrom || state.dateTo) {
+              const from = state.dateFrom || '1700-01-01';
+              const to = state.dateTo || new Date().toISOString().slice(0, 10);
+              base.set('eventDate', `${from},${to}`);
+            }
+            if (state.speciesTaxon?.gbifKey) {
+              base.append('taxonKey', String(state.speciesTaxon.gbifKey));
+            } else if (state.speciesTaxon?.name) {
+              const m = await fetchJson(`https://api.gbif.org/v1/species/match?name=${encodeURIComponent(state.speciesTaxon.name)}&verbose=false`, signal);
+              if (m?.usageKey) {
+                state.speciesTaxon.gbifKey = m.usageKey;
+                base.append('taxonKey', String(m.usageKey));
+              }
+            } else if (state.speciesQuery) {
+              base.set('q', state.speciesQuery);
+            }
+                        if (GBIF_TAXON_KEYS[state.taxonGroup]) {
               const keys = [...GBIF_TAXON_KEYS[state.taxonGroup]];
               const names = GBIF_EXTRA_NAMES[state.taxonGroup] || [];
               const matched = await Promise.all(names.map(async (name) => {
@@ -1729,6 +1896,17 @@
         dom.appTitle.textContent = t('title', srcLabel);
         dom.appSubtitle.textContent = t('subtitle');
         dom.userInput.placeholder = t('userPlaceholder');
+        dom.speciesInput.placeholder = t('speciesPlaceholder');
+        dom.clearSpeciesBtn.title = t('speciesClear');
+        dom.clearSpeciesBtn.setAttribute('aria-label', t('speciesClear'));
+        dom.advancedFiltersLabel.textContent = t('advancedFilters');
+        dom.advancedFiltersBtn.title = t('advancedFilters');
+        dom.advancedFiltersBtn.setAttribute('aria-label', t('advancedFilters'));
+        dom.dateFromLabel.textContent = t('dateFrom');
+        dom.dateToLabel.textContent = t('dateTo');
+        dom.clearDatesBtn.title = t('clearDates');
+        dom.clearDatesBtn.setAttribute('aria-label', t('clearDates'));
+        dom.resetAdvancedBtn.textContent = t('resetAdvanced');
         dom.clearUserBtn.title = t('clear');
         dom.clearUserBtn.setAttribute('aria-label', t('clear'));
         dom.searchBtn.textContent = t('search');
@@ -1937,6 +2115,9 @@
             filters: {
               observer: state.user || null,
               taxon_group: state.taxonGroup || null,
+              species: state.speciesTaxon?.name || state.speciesQuery || null,
+              date_from: state.dateFrom || null,
+              date_to: state.dateTo || null,
               validation: state.source === 'inat' ? state.filter : null,
               bounds: state.useBounds ? state.bounds : null,
             },
@@ -2021,6 +2202,25 @@
       dom.langSelect.value = state.lang;
       dom.userInput.value = state.user;
       dom.taxonSelect.value = state.taxonGroup;
+      dom.speciesInput.value = state.speciesTaxon
+        ? (state.speciesTaxon.commonName || state.speciesTaxon.name)
+        : state.speciesQuery;
+      dom.clearSpeciesBtn.classList.toggle('hidden', !dom.speciesInput.value.trim());
+      dom.dateFromInput.value = state.dateFrom;
+      dom.dateToInput.value = state.dateTo;
+      dom.clearDatesBtn.classList.toggle('hidden', !(state.dateFrom || state.dateTo));
+      const syncAdvancedBadge = () => {
+        const hasSpecies = Boolean(state.speciesTaxon?.name || state.speciesQuery);
+        const hasDates = Boolean(state.dateFrom || state.dateTo);
+        const count = (hasSpecies ? 1 : 0) + (hasDates ? 1 : 0);
+        dom.advancedBadge.textContent = String(count);
+        dom.advancedBadge.classList.toggle('hidden', count === 0);
+      };
+      syncAdvancedBadge();
+      if (state.speciesTaxon?.name || state.speciesQuery || state.dateFrom || state.dateTo) {
+        dom.advancedFiltersPanel.classList.remove('hidden');
+        dom.advancedFiltersBtn.setAttribute('aria-expanded', 'true');
+      }
       syncSourceAndFilterUI();
       if (initialUrl.layer) mapCtrl.setLayer(initialUrl.layer);
       if (initialUrl.hasBounds && initialUrl.bounds) {
@@ -2080,6 +2280,169 @@
         state.bounds = null;
         urlState.syncToUrl(mapCtrl.getActiveLayerKey());
         loadObservations({ reset: true, fitMap: true });
+      });
+
+
+      // Species autocomplete (iNaturalist taxa + GBIF match)
+      let speciesDebounce = null;
+      let speciesAbort = null;
+      const closeSpeciesResults = () => {
+        dom.speciesResults.classList.add('hidden');
+        dom.speciesInput.setAttribute('aria-expanded', 'false');
+      };
+      const syncClearSpeciesBtn = () => {
+        dom.clearSpeciesBtn.classList.toggle('hidden', !dom.speciesInput.value.trim());
+      };
+      const renderSpeciesOptions = (items) => {
+        if (!items.length) {
+          dom.speciesResults.innerHTML = `<li class="px-3 py-2 text-stone-500">${escapeHtml(t('speciesNoMatch'))}</li>`;
+          dom.speciesResults.classList.remove('hidden');
+          dom.speciesInput.setAttribute('aria-expanded', 'true');
+          return;
+        }
+        dom.speciesResults.innerHTML = items.map((it, idx) => {
+          const primary = it.commonName || it.name;
+          const secondary = it.commonName && it.name !== it.commonName ? it.name : '';
+          const rank = it.rank ? `<span class="text-[10px] uppercase tracking-wide px-1.5 py-0.5 rounded bg-stone-100 text-stone-500 shrink-0">${escapeHtml(it.rank)}</span>` : '';
+          return `<li role="option" data-idx="${idx}" class="px-3 py-2 hover:bg-emerald-50 cursor-pointer flex items-center justify-between gap-2">
+            <div class="min-w-0">
+              <div class="font-semibold text-stone-900 truncate">${escapeHtml(primary)}</div>
+              ${secondary ? `<div class="italic text-[11px] text-stone-500 truncate">${escapeHtml(secondary)}</div>` : ''}
+            </div>
+            ${rank}
+          </li>`;
+        }).join('');
+        dom.speciesResults._items = items;
+        dom.speciesResults.classList.remove('hidden');
+        dom.speciesInput.setAttribute('aria-expanded', 'true');
+      };
+      const searchSpecies = async (q) => {
+        if (speciesAbort) speciesAbort.abort();
+        speciesAbort = new AbortController();
+        const sig = speciesAbort.signal;
+        dom.speciesResults.innerHTML = `<li class="px-3 py-2 text-stone-500">${escapeHtml(t('speciesSearching'))}</li>`;
+        dom.speciesResults.classList.remove('hidden');
+        try {
+          const res = await fetch(`https://api.inaturalist.org/v1/taxa?q=${encodeURIComponent(q)}&per_page=8&locale=${encodeURIComponent(state.lang)}`, { signal: sig });
+          const data = await res.json();
+          const items = (data.results || []).map((tx) => ({
+            id: tx.id,
+            gbifKey: null,
+            name: tx.name || '',
+            commonName: tx.preferred_common_name || '',
+            rank: tx.rank || '',
+          }));
+          renderSpeciesOptions(items);
+        } catch (err) {
+          if (err.name === 'AbortError') return;
+          closeSpeciesResults();
+        }
+      };
+      dom.speciesInput.addEventListener('input', () => {
+        syncClearSpeciesBtn();
+        state.speciesTaxon = null;
+        const q = dom.speciesInput.value.trim();
+        state.speciesQuery = q;
+        clearTimeout(speciesDebounce);
+        if (q.length < 2) {
+          closeSpeciesResults();
+          return;
+        }
+        speciesDebounce = setTimeout(() => searchSpecies(q), 240);
+      });
+      dom.speciesInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+          closeSpeciesResults();
+        } else if (e.key === 'Enter' && dom.speciesResults.classList.contains('hidden')) {
+          e.preventDefault();
+          state.speciesQuery = dom.speciesInput.value.trim();
+          urlState.syncToUrl(mapCtrl.getActiveLayerKey());
+          loadObservations({ reset: true, fitMap: true });
+        }
+      });
+      dom.speciesResults.addEventListener('click', async (e) => {
+        const li = e.target.closest('li[data-idx]');
+        if (!li) return;
+        const items = dom.speciesResults._items || [];
+        const picked = items[Number(li.dataset.idx)];
+        if (!picked) return;
+        state.speciesTaxon = { ...picked };
+        state.speciesQuery = picked.commonName || picked.name;
+        dom.speciesInput.value = state.speciesQuery;
+        syncClearSpeciesBtn();
+        closeSpeciesResults();
+        if (state.source === 'gbif' && picked.name && !picked.gbifKey) {
+          try {
+            const m = await fetchJson(`https://api.gbif.org/v1/species/match?name=${encodeURIComponent(picked.name)}&verbose=false`);
+            if (m?.usageKey) state.speciesTaxon.gbifKey = m.usageKey;
+          } catch {}
+        }
+        syncAdvancedBadge();
+        urlState.syncToUrl(mapCtrl.getActiveLayerKey());
+        loadObservations({ reset: true, fitMap: true });
+      });
+      dom.clearSpeciesBtn.addEventListener('click', () => {
+        dom.speciesInput.value = '';
+        state.speciesQuery = '';
+        state.speciesTaxon = null;
+        syncClearSpeciesBtn();
+        closeSpeciesResults();
+        syncAdvancedBadge();
+        const hasBounds = Boolean(mapCtrl.captureCurrentBounds());
+        urlState.syncToUrl(mapCtrl.getActiveLayerKey());
+        loadObservations({ reset: true, fitMap: !hasBounds });
+      });
+      document.addEventListener('click', (e) => {
+        if (!e.target.closest('#species-search-wrap')) closeSpeciesResults();
+      });
+
+
+      // Advanced filters toggle & date range
+      dom.advancedFiltersBtn.addEventListener('click', () => {
+        const willOpen = dom.advancedFiltersPanel.classList.contains('hidden');
+        dom.advancedFiltersPanel.classList.toggle('hidden', !willOpen);
+        dom.advancedFiltersBtn.setAttribute('aria-expanded', String(willOpen));
+      });
+      const onDateChange = () => {
+        let d1 = dom.dateFromInput.value;
+        let d2 = dom.dateToInput.value;
+        if (d1 && d2 && d1 > d2) {
+          d2 = d1;
+          dom.dateToInput.value = d2;
+        }
+        state.dateFrom = d1;
+        state.dateTo = d2;
+        dom.clearDatesBtn.classList.toggle('hidden', !(d1 || d2));
+        syncAdvancedBadge();
+        urlState.syncToUrl(mapCtrl.getActiveLayerKey());
+        loadObservations({ reset: true, fitMap: false });
+      };
+      dom.dateFromInput.addEventListener('change', onDateChange);
+      dom.dateToInput.addEventListener('change', onDateChange);
+      dom.clearDatesBtn.addEventListener('click', () => {
+        state.dateFrom = '';
+        state.dateTo = '';
+        dom.dateFromInput.value = '';
+        dom.dateToInput.value = '';
+        dom.clearDatesBtn.classList.add('hidden');
+        syncAdvancedBadge();
+        urlState.syncToUrl(mapCtrl.getActiveLayerKey());
+        loadObservations({ reset: true, fitMap: false });
+      });
+      dom.resetAdvancedBtn.addEventListener('click', () => {
+        state.speciesQuery = '';
+        state.speciesTaxon = null;
+        dom.speciesInput.value = '';
+        dom.clearSpeciesBtn.classList.add('hidden');
+        closeSpeciesResults();
+        state.dateFrom = '';
+        state.dateTo = '';
+        dom.dateFromInput.value = '';
+        dom.dateToInput.value = '';
+        dom.clearDatesBtn.classList.add('hidden');
+        syncAdvancedBadge();
+        urlState.syncToUrl(mapCtrl.getActiveLayerKey());
+        loadObservations({ reset: true, fitMap: false });
       });
 
       // Taxon group filter
