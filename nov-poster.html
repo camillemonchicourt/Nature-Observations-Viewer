@@ -36,17 +36,24 @@
           </svg>
         </div>
         <div class="min-w-0">
-          <h1 class="text-base sm:text-lg font-bold text-stone-900 truncate">Atelier Poster &amp; Livret</h1>
-          <p class="text-xs text-stone-500 truncate">Import GeoJSON exporté depuis nov.html • Aperçu, édition légère &amp; PDF/PNG</p>
+          <h1 id="app-title" class="text-base sm:text-lg font-bold text-stone-900 truncate">Atelier Poster &amp; Livret</h1>
+          <p id="app-subtitle" class="text-xs text-stone-500 truncate">Import GeoJSON exporté depuis nov.html • Aperçu, édition légère &amp; PDF/PNG</p>
         </div>
       </div>
 
       <div class="flex items-center gap-2 flex-wrap">
+        <select id="lang-select" aria-label="Language" class="px-2.5 py-1.5 bg-white hover:bg-stone-50 border border-stone-200 rounded-xl text-xs font-semibold text-stone-700 cursor-pointer focus:outline-none focus:ring-2 focus:ring-emerald-500">
+          <option value="fr">FR</option>
+          <option value="en">EN</option>
+          <option value="es">ES</option>
+          <option value="de">DE</option>
+          <option value="it">IT</option>
+        </select>
         <label id="import-drop-btn" class="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold rounded-xl shadow-sm cursor-pointer transition inline-flex items-center gap-1.5 ring-offset-1">
           <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
             <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M12 4v12m0-12l-4 4m4-4l4 4" />
           </svg>
-          <span>Importer un GeoJSON</span>
+          <span id="import-label">Importer un GeoJSON</span>
           <input id="file-input" type="file" accept=".geojson,.json,application/geo+json,application/json" class="hidden" />
         </label>
 
@@ -71,27 +78,27 @@
     <!-- Sidebar Controls -->
     <aside class="no-print w-full lg:w-80 shrink-0 bg-white border-b lg:border-b-0 lg:border-r border-stone-200 p-4 flex flex-col gap-4">
       <div>
-        <label for="title-input" class="block text-xs font-semibold text-stone-600 mb-1">Titre du poster / livret</label>
+        <label id="label-title" for="title-input" class="block text-xs font-semibold text-stone-600 mb-1">Titre du poster / livret</label>
         <input id="title-input" type="text" value="Biodiversité du jardin"
           class="w-full px-3 py-2 bg-stone-50 border border-stone-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white" />
       </div>
 
       <div>
-        <label for="subtitle-input" class="block text-xs font-semibold text-stone-600 mb-1">Sous-titre (zone, observateur, période)</label>
+        <label id="label-subtitle" for="subtitle-input" class="block text-xs font-semibold text-stone-600 mb-1">Sous-titre (zone, observateur, période)</label>
         <input id="subtitle-input" type="text" placeholder="Ex. Gap • Printemps–Été 2026"
           class="w-full px-3 py-2 bg-stone-50 border border-stone-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white" />
       </div>
 
       <div class="grid grid-cols-2 gap-2.5">
         <div>
-          <label for="mode-select" class="block text-xs font-semibold text-stone-600 mb-1">Format</label>
+          <label id="label-mode" for="mode-select" class="block text-xs font-semibold text-stone-600 mb-1">Format</label>
           <select id="mode-select" class="w-full px-2.5 py-2 bg-white border border-stone-200 rounded-xl text-xs font-semibold text-stone-700">
             <option value="poster">Poster (1 planche)</option>
             <option value="booklet">Livret (fiches / page)</option>
           </select>
         </div>
         <div>
-          <label for="group-select" class="block text-xs font-semibold text-stone-600 mb-1">Regroupement</label>
+          <label id="label-group" for="group-select" class="block text-xs font-semibold text-stone-600 mb-1">Regroupement</label>
           <select id="group-select" class="w-full px-2.5 py-2 bg-white border border-stone-200 rounded-xl text-xs font-semibold text-stone-700">
             <option value="none">Aucun (grille)</option>
             <option value="taxonGroup">Groupe taxonomique</option>
@@ -104,7 +111,7 @@
 
       <div class="grid grid-cols-2 gap-2.5">
         <div>
-          <label for="cols-select" class="block text-xs font-semibold text-stone-600 mb-1">Colonnes</label>
+          <label id="label-cols" for="cols-select" class="block text-xs font-semibold text-stone-600 mb-1">Colonnes</label>
           <select id="cols-select" class="w-full px-2.5 py-2 bg-white border border-stone-200 rounded-xl text-xs font-semibold text-stone-700">
             <option value="2">2 colonnes</option>
             <option value="3">3 colonnes</option>
@@ -114,7 +121,7 @@
           </select>
         </div>
         <div>
-          <label for="sort-select" class="block text-xs font-semibold text-stone-600 mb-1">Tri</label>
+          <label id="label-sort" for="sort-select" class="block text-xs font-semibold text-stone-600 mb-1">Tri</label>
           <select id="sort-select" class="w-full px-2.5 py-2 bg-white border border-stone-200 rounded-xl text-xs font-semibold text-stone-700">
             <option value="manual">Ordre manuel</option>
             <option value="date-desc">Date (récent → ancien)</option>
@@ -146,6 +153,378 @@
     (() => {
       'use strict';
 
+      const I18N = {
+        fr: {
+          pageTitle: 'Nature Poster & Booklet Studio',
+          appTitle: 'Atelier Poster & Livret',
+          appSubtitle: 'Import GeoJSON exporté depuis nov.html • Aperçu, édition légère & PDF/PNG',
+          importBtn: 'Importer un GeoJSON',
+          demoBtn: 'Exemple jardin',
+          pngBtn: 'Exporter PNG',
+          pdfBtn: 'PDF / Imprimer',
+          labelTitle: 'Titre du poster / livret',
+          defaultTitle: 'Biodiversité du jardin',
+          labelSubtitle: 'Sous-titre (zone, observateur, période)',
+          subtitlePlaceholder: 'Ex. Gap • Printemps–Été 2026',
+          observerPrefix: 'Observateur : ',
+          labelMode: 'Format',
+          modePoster: 'Poster (1 planche)',
+          modeBooklet: 'Livret (fiches / page)',
+          labelGroup: 'Regroupement',
+          groupNone: 'Aucun (grille)',
+          groupTaxon: 'Groupe taxonomique',
+          groupDate: "Date d'observation",
+          groupYear: 'Année',
+          groupMonth: 'Mois (toutes années)',
+          labelCols: 'Colonnes',
+          colUnit: 'colonnes',
+          labelSort: 'Tri',
+          sortManual: 'Ordre manuel',
+          sortDateDesc: 'Date (récent → ancien)',
+          sortDateAsc: 'Date (ancien → récent)',
+          sortNameAsc: 'Nom (A → Z)',
+          restoreBtn: 'Restaurer masquées',
+          summaryCount: (n, h) => `${n} affichée${n > 1 ? 's' : ''} (${h} masquée${h > 1 ? 's' : ''})`,
+          emptyTitle: 'Aucune observation à afficher',
+          emptyHint: 'Importez un fichier <code>.geojson</code> exporté depuis <code>nov.html</code> ou cliquez sur « Exemple jardin ».',
+          noPhoto: 'Sans photo',
+          unknownDate: 'Date inconnue',
+          noYear: 'Sans année',
+          noMonth: 'Sans mois',
+          noDate: 'Sans date',
+          other: 'Autres',
+          observation: 'Observation',
+          pageLabel: (n) => `Page ${n}`,
+          cardWord: (n) => n > 1 ? 'fiches' : 'fiche',
+          obsBadge: (n) => `${n} observation${n > 1 ? 's' : ''}`,
+          taxonBadge: (n) => `${n} groupe${n > 1 ? 's' : ''} taxonomique${n > 1 ? 's' : ''}`,
+          changePhoto: (i, len) => `Changer de photo (${i}/${len})`,
+          movePrev: 'Déplacer avant',
+          moveNext: 'Déplacer après',
+          hideBtn: 'Masquer',
+          invalidGeoJson: 'Fichier GeoJSON invalide.',
+          pngExported: 'PNG exporté.',
+          pngExportedCors: 'PNG exporté (certaines photos externes ont été ignorées par CORS).',
+          pngBlocked: 'Export PNG bloqué par le navigateur (CORS sur certaines photos). Utilisez « PDF / Imprimer ».',
+          pngError: 'Export PNG impossible (CORS photos). Utilisez « PDF / Imprimer » pour un PDF complet.',
+          pngUnsupported: 'Export PNG impossible sur ce navigateur. Utilisez « PDF / Imprimer ».',
+          pngFail: 'Export PNG impossible. Utilisez « PDF / Imprimer ».',
+          months: ['Janvier', 'Février', 'Mars', 'Avril', 'Mai', 'Juin', 'Juillet', 'Août', 'Septembre', 'Octobre', 'Novembre', 'Décembre'],
+          taxa: {
+            Birds: 'Oiseaux',
+            Mammals: 'Mammifères',
+            'Reptiles & amphibians': 'Reptiles & amphibiens',
+            Fish: 'Poissons',
+            Insects: 'Insectes',
+            Arachnids: 'Araignées',
+            Crustaceans: 'Crustacés',
+            Molluscs: 'Mollusques',
+            Plants: 'Plantes',
+            Fungi: 'Champignons',
+            'Other animals': 'Autres animaux',
+          },
+        },
+        en: {
+          pageTitle: 'Nature Poster & Booklet Studio',
+          appTitle: 'Poster & Booklet Studio',
+          appSubtitle: 'Import GeoJSON exported from nov.html • Preview, light editing & PDF/PNG',
+          importBtn: 'Import GeoJSON',
+          demoBtn: 'Garden sample',
+          pngBtn: 'Export PNG',
+          pdfBtn: 'PDF / Print',
+          labelTitle: 'Poster / booklet title',
+          defaultTitle: 'Garden biodiversity',
+          labelSubtitle: 'Subtitle (area, observer, period)',
+          subtitlePlaceholder: 'e.g. Gap • Spring–Summer 2026',
+          observerPrefix: 'Observer: ',
+          labelMode: 'Layout',
+          modePoster: 'Poster (1 sheet)',
+          modeBooklet: 'Booklet (cards / page)',
+          labelGroup: 'Grouping',
+          groupNone: 'None (grid)',
+          groupTaxon: 'Taxonomic group',
+          groupDate: 'Observation date',
+          groupYear: 'Year',
+          groupMonth: 'Month (all years)',
+          labelCols: 'Columns',
+          colUnit: 'columns',
+          labelSort: 'Sort',
+          sortManual: 'Manual order',
+          sortDateDesc: 'Date (newest → oldest)',
+          sortDateAsc: 'Date (oldest → newest)',
+          sortNameAsc: 'Name (A → Z)',
+          restoreBtn: 'Restore hidden',
+          summaryCount: (n, h) => `${n} shown (${h} hidden)`,
+          emptyTitle: 'No observations to display',
+          emptyHint: 'Import a <code>.geojson</code> file exported from <code>nov.html</code> or click “Garden sample”.',
+          noPhoto: 'No photo',
+          unknownDate: 'Unknown date',
+          noYear: 'No year',
+          noMonth: 'No month',
+          noDate: 'No date',
+          other: 'Other',
+          observation: 'Observation',
+          pageLabel: (n) => `Page ${n}`,
+          cardWord: (n) => n > 1 ? 'cards' : 'card',
+          obsBadge: (n) => `${n} observation${n > 1 ? 's' : ''}`,
+          taxonBadge: (n) => `${n} taxonomic group${n > 1 ? 's' : ''}`,
+          changePhoto: (i, len) => `Change photo (${i}/${len})`,
+          movePrev: 'Move earlier',
+          moveNext: 'Move later',
+          hideBtn: 'Hide',
+          invalidGeoJson: 'Invalid GeoJSON file.',
+          pngExported: 'PNG exported.',
+          pngExportedCors: 'PNG exported (some external photos were skipped due to CORS).',
+          pngBlocked: 'PNG export blocked by browser (CORS on some photos). Use “PDF / Print”.',
+          pngError: 'PNG export failed (photo CORS). Use “PDF / Print” for a complete PDF.',
+          pngUnsupported: 'PNG export unavailable in this browser. Use “PDF / Print”.',
+          pngFail: 'PNG export failed. Use “PDF / Print”.',
+          months: ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'],
+          taxa: {
+            Birds: 'Birds',
+            Mammals: 'Mammals',
+            'Reptiles & amphibians': 'Reptiles & amphibians',
+            Fish: 'Fish',
+            Insects: 'Insects',
+            Arachnids: 'Arachnids',
+            Crustaceans: 'Crustaceans',
+            Molluscs: 'Molluscs',
+            Plants: 'Plants',
+            Fungi: 'Fungi',
+            'Other animals': 'Other animals',
+          },
+        },
+        es: {
+          pageTitle: 'Estudio de Póster y Folleto',
+          appTitle: 'Estudio de Póster y Folleto',
+          appSubtitle: 'Importa GeoJSON exportado desde nov.html • Vista previa, edición ligera y PDF/PNG',
+          importBtn: 'Importar GeoJSON',
+          demoBtn: 'Ejemplo jardín',
+          pngBtn: 'Exportar PNG',
+          pdfBtn: 'PDF / Imprimir',
+          labelTitle: 'Título del póster / folleto',
+          defaultTitle: 'Biodiversidad del jardín',
+          labelSubtitle: 'Subtítulo (zona, observador, periodo)',
+          subtitlePlaceholder: 'Ej. Gap • Primavera–Verano 2026',
+          observerPrefix: 'Observador: ',
+          labelMode: 'Formato',
+          modePoster: 'Póster (1 lámina)',
+          modeBooklet: 'Folleto (fichas / página)',
+          labelGroup: 'Agrupación',
+          groupNone: 'Ninguna (cuadrícula)',
+          groupTaxon: 'Grupo taxonómico',
+          groupDate: 'Fecha de observación',
+          groupYear: 'Año',
+          groupMonth: 'Mes (todos los años)',
+          labelCols: 'Columnas',
+          colUnit: 'columnas',
+          labelSort: 'Orden',
+          sortManual: 'Orden manual',
+          sortDateDesc: 'Fecha (reciente → antiguo)',
+          sortDateAsc: 'Fecha (antiguo → reciente)',
+          sortNameAsc: 'Nombre (A → Z)',
+          restoreBtn: 'Restaurar ocultas',
+          summaryCount: (n, h) => `${n} mostrada${n > 1 ? 's' : ''} (${h} oculta${h > 1 ? 's' : ''})`,
+          emptyTitle: 'No hay observaciones para mostrar',
+          emptyHint: 'Importa un archivo <code>.geojson</code> exportado desde <code>nov.html</code> o haz clic en «Ejemplo jardín».',
+          noPhoto: 'Sin foto',
+          unknownDate: 'Fecha desconocida',
+          noYear: 'Sin año',
+          noMonth: 'Sin mes',
+          noDate: 'Sin fecha',
+          other: 'Otros',
+          observation: 'Observación',
+          pageLabel: (n) => `Página ${n}`,
+          cardWord: (n) => n > 1 ? 'fichas' : 'ficha',
+          obsBadge: (n) => `${n} observaci${n > 1 ? 'ones' : 'ón'}`,
+          taxonBadge: (n) => `${n} grupo${n > 1 ? 's' : ''} taxonómic${n > 1 ? 'os' : 'o'}`,
+          changePhoto: (i, len) => `Cambiar foto (${i}/${len})`,
+          movePrev: 'Mover antes',
+          moveNext: 'Mover después',
+          hideBtn: 'Ocultar',
+          invalidGeoJson: 'Archivo GeoJSON no válido.',
+          pngExported: 'PNG exportado.',
+          pngExportedCors: 'PNG exportado (algunas fotos externas se omitieron por CORS).',
+          pngBlocked: 'Exportación PNG bloqueada por el navegador (CORS en algunas fotos). Usa «PDF / Imprimir».',
+          pngError: 'No se pudo exportar el PNG (CORS de fotos). Usa «PDF / Imprimir» para un PDF completo.',
+          pngUnsupported: 'Exportación PNG no disponible en este navegador. Usa «PDF / Imprimir».',
+          pngFail: 'No se pudo exportar el PNG. Usa «PDF / Imprimir».',
+          months: ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'],
+          taxa: {
+            Birds: 'Aves',
+            Mammals: 'Mamíferos',
+            'Reptiles & amphibians': 'Reptiles y anfibios',
+            Fish: 'Peces',
+            Insects: 'Insectos',
+            Arachnids: 'Arácnidos',
+            Crustaceans: 'Crustáceos',
+            Molluscs: 'Moluscos',
+            Plants: 'Plantas',
+            Fungi: 'Hongos',
+            'Other animals': 'Otros animales',
+          },
+        },
+        de: {
+          pageTitle: 'Poster- & Broschüren-Studio',
+          appTitle: 'Poster- & Broschüren-Studio',
+          appSubtitle: 'GeoJSON-Import aus nov.html • Vorschau, leichte Bearbeitung & PDF/PNG',
+          importBtn: 'GeoJSON importieren',
+          demoBtn: 'Garten-Beispiel',
+          pngBtn: 'PNG exportieren',
+          pdfBtn: 'PDF / Drucken',
+          labelTitle: 'Titel des Posters / Hefts',
+          defaultTitle: 'Artenvielfalt im Garten',
+          labelSubtitle: 'Untertitel (Gebiet, Beobachter, Zeitraum)',
+          subtitlePlaceholder: 'z. B. Gap • Frühjahr–Sommer 2026',
+          observerPrefix: 'Beobachter: ',
+          labelMode: 'Format',
+          modePoster: 'Poster (1 Bogen)',
+          modeBooklet: 'Heft (Karten / Seite)',
+          labelGroup: 'Gruppierung',
+          groupNone: 'Keine (Raster)',
+          groupTaxon: 'Taxonomische Gruppe',
+          groupDate: 'Beobachtungsdatum',
+          groupYear: 'Jahr',
+          groupMonth: 'Monat (alle Jahre)',
+          labelCols: 'Spalten',
+          colUnit: 'Spalten',
+          labelSort: 'Sortierung',
+          sortManual: 'Manuelle Reihenfolge',
+          sortDateDesc: 'Datum (neu → alt)',
+          sortDateAsc: 'Datum (alt → neu)',
+          sortNameAsc: 'Name (A → Z)',
+          restoreBtn: 'Ausgeblendete wiederherstellen',
+          summaryCount: (n, h) => `${n} angezeigt (${h} ausgeblendet)`,
+          emptyTitle: 'Keine Beobachtungen vorhanden',
+          emptyHint: 'Importiere eine aus <code>nov.html</code> exportierte <code>.geojson</code>-Datei oder klicke auf „Garten-Beispiel“.',
+          noPhoto: 'Kein Foto',
+          unknownDate: 'Unbekanntes Datum',
+          noYear: 'Ohne Jahr',
+          noMonth: 'Ohne Monat',
+          noDate: 'Ohne Datum',
+          other: 'Sonstige',
+          observation: 'Beobachtung',
+          pageLabel: (n) => `Seite ${n}`,
+          cardWord: (n) => n > 1 ? 'Karten' : 'Karte',
+          obsBadge: (n) => `${n} Beobachtung${n > 1 ? 'en' : ''}`,
+          taxonBadge: (n) => `${n} taxonomische Gruppe${n > 1 ? 'n' : ''}`,
+          changePhoto: (i, len) => `Foto wechseln (${i}/${len})`,
+          movePrev: 'Nach vorne',
+          moveNext: 'Nach hinten',
+          hideBtn: 'Ausblenden',
+          invalidGeoJson: 'Ungültige GeoJSON-Datei.',
+          pngExported: 'PNG exportiert.',
+          pngExportedCors: 'PNG exportiert (einige externe Fotos wurden wegen CORS übersprungen).',
+          pngBlocked: 'PNG-Export vom Browser blockiert (CORS bei einigen Fotos). Nutze „PDF / Drucken“.',
+          pngError: 'PNG-Export fehlgeschlagen (Foto-CORS). Nutze „PDF / Drucken“ für ein vollständiges PDF.',
+          pngUnsupported: 'PNG-Export in diesem Browser nicht verfügbar. Nutze „PDF / Drucken“.',
+          pngFail: 'PNG-Export fehlgeschlagen. Nutze „PDF / Drucken“.',
+          months: ['Januar', 'Februar', 'März', 'April', 'Mai', 'Juni', 'Juli', 'August', 'September', 'Oktober', 'November', 'Dezember'],
+          taxa: {
+            Birds: 'Vögel',
+            Mammals: 'Säugetiere',
+            'Reptiles & amphibians': 'Reptilien & Amphibien',
+            Fish: 'Fische',
+            Insects: 'Insekten',
+            Arachnids: 'Spinnentiere',
+            Crustaceans: 'Krebstiere',
+            Molluscs: 'Weichtiere',
+            Plants: 'Pflanzen',
+            Fungi: 'Pilze',
+            'Other animals': 'Andere Tiere',
+          },
+        },
+        it: {
+          pageTitle: 'Studio Poster e Opuscolo',
+          appTitle: 'Studio Poster e Opuscolo',
+          appSubtitle: 'Importa GeoJSON esportato da nov.html • Anteprima, modifica leggera e PDF/PNG',
+          importBtn: 'Importa GeoJSON',
+          demoBtn: 'Esempio giardino',
+          pngBtn: 'Esporta PNG',
+          pdfBtn: 'PDF / Stampa',
+          labelTitle: 'Titolo del poster / opuscolo',
+          defaultTitle: 'Biodiversità del giardino',
+          labelSubtitle: 'Sottotitolo (zona, osservatore, periodo)',
+          subtitlePlaceholder: 'Es. Gap • Primavera–Estate 2026',
+          observerPrefix: 'Osservatore: ',
+          labelMode: 'Formato',
+          modePoster: 'Poster (1 tavola)',
+          modeBooklet: 'Opuscolo (schede / pagina)',
+          labelGroup: 'Raggruppamento',
+          groupNone: 'Nessuno (griglia)',
+          groupTaxon: 'Gruppo tassonomico',
+          groupDate: 'Data di osservazione',
+          groupYear: 'Anno',
+          groupMonth: 'Mese (tutti gli anni)',
+          labelCols: 'Colonne',
+          colUnit: 'colonne',
+          labelSort: 'Ordine',
+          sortManual: 'Ordine manuale',
+          sortDateDesc: 'Data (recente → vecchio)',
+          sortDateAsc: 'Data (vecchio → recente)',
+          sortNameAsc: 'Nome (A → Z)',
+          restoreBtn: 'Ripristina nascoste',
+          summaryCount: (n, h) => `${n} mostrat${n > 1 ? 'e' : 'a'} (${h} nascost${h > 1 ? 'e' : 'a'})`,
+          emptyTitle: 'Nessuna osservazione da mostrare',
+          emptyHint: 'Importa un file <code>.geojson</code> esportato da <code>nov.html</code> oppure clicca su «Esempio giardino».',
+          noPhoto: 'Nessuna foto',
+          unknownDate: 'Data sconosciuta',
+          noYear: 'Senza anno',
+          noMonth: 'Senza mese',
+          noDate: 'Senza data',
+          other: 'Altri',
+          observation: 'Osservazione',
+          pageLabel: (n) => `Pagina ${n}`,
+          cardWord: (n) => n > 1 ? 'schede' : 'scheda',
+          obsBadge: (n) => `${n} osservazion${n > 1 ? 'i' : 'e'}`,
+          taxonBadge: (n) => `${n} grupp${n > 1 ? 'i' : 'o'} tassonomic${n > 1 ? 'i' : 'o'}`,
+          changePhoto: (i, len) => `Cambia foto (${i}/${len})`,
+          movePrev: 'Sposta prima',
+          moveNext: 'Sposta dopo',
+          hideBtn: 'Nascondi',
+          invalidGeoJson: 'File GeoJSON non valido.',
+          pngExported: 'PNG esportato.',
+          pngExportedCors: 'PNG esportato (alcune foto esterne sono state ignorate per CORS).',
+          pngBlocked: 'Esportazione PNG bloccata dal browser (CORS su alcune foto). Usa «PDF / Stampa».',
+          pngError: 'Esportazione PNG non riuscita (CORS foto). Usa «PDF / Stampa» per un PDF completo.',
+          pngUnsupported: 'Esportazione PNG non disponibile in questo browser. Usa «PDF / Stampa».',
+          pngFail: 'Esportazione PNG non riuscita. Usa «PDF / Stampa».',
+          months: ['Gennaio', 'Febbraio', 'Marzo', 'Aprile', 'Maggio', 'Giugno', 'Luglio', 'Agosto', 'Settembre', 'Ottobre', 'Novembre', 'Dicembre'],
+          taxa: {
+            Birds: 'Uccelli',
+            Mammals: 'Mammiferi',
+            'Reptiles & amphibians': 'Rettili e anfibi',
+            Fish: 'Pesci',
+            Insects: 'Insetti',
+            Arachnids: 'Aracnidi',
+            Crustaceans: 'Crostacei',
+            Molluscs: 'Molluschi',
+            Plants: 'Piante',
+            Fungi: 'Funghi',
+            'Other animals': 'Altri animali',
+          },
+        },
+      };
+
+      const SUPPORTED_LANGS = ['fr', 'en', 'es', 'de', 'it'];
+      const detectLang = () => {
+        const candidates = [
+          ...(Array.isArray(navigator.languages) ? navigator.languages : []),
+          navigator.language || ''
+        ];
+        for (const raw of candidates) {
+          const code = String(raw).toLowerCase().slice(0, 2);
+          if (SUPPORTED_LANGS.includes(code)) return code;
+        }
+        return 'en';
+      };
+
+      const getTaxonLabel = (groupKey) => {
+        const dict = I18N[state.lang] || I18N.en;
+        return dict.taxa[groupKey] || groupKey || dict.other;
+      };
+
+
       const TAXON_META = {
         Birds: { icon: '🐦', color: '#0066ff', label: 'Oiseaux' },
         Mammals: { icon: '🦊', color: '#b45309', label: 'Mammifères' },
@@ -166,6 +545,8 @@
       ];
 
       const state = {
+        lang: detectLang(),
+        titleEdited: false,
         items: [],
         hiddenIds: new Set(),
         photoChoice: new Map(),
@@ -179,6 +560,16 @@
       };
 
       const dom = {
+        langSelect: document.getElementById('lang-select'),
+        appTitle: document.getElementById('app-title'),
+        appSubtitle: document.getElementById('app-subtitle'),
+        importLabel: document.getElementById('import-label'),
+        labelTitle: document.getElementById('label-title'),
+        labelSubtitle: document.getElementById('label-subtitle'),
+        labelMode: document.getElementById('label-mode'),
+        labelGroup: document.getElementById('label-group'),
+        labelCols: document.getElementById('label-cols'),
+        labelSort: document.getElementById('label-sort'),
         fileInput: document.getElementById('file-input'),
         importDropBtn: document.getElementById('import-drop-btn'),
         demoBtn: document.getElementById('demo-btn'),
@@ -201,6 +592,49 @@
         '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
       }[c]));
 
+
+      const applyLanguage = (lang) => {
+        state.lang = SUPPORTED_LANGS.includes(lang) ? lang : 'en';
+        const t = I18N[state.lang];
+        document.documentElement.lang = state.lang;
+        document.title = t.pageTitle;
+        dom.langSelect.value = state.lang;
+        dom.appTitle.textContent = t.appTitle;
+        dom.appSubtitle.textContent = t.appSubtitle;
+        dom.importLabel.textContent = t.importBtn;
+        dom.demoBtn.textContent = t.demoBtn;
+        dom.pngBtn.textContent = t.pngBtn;
+        dom.pdfBtn.textContent = t.pdfBtn;
+        dom.labelTitle.textContent = t.labelTitle;
+        dom.labelSubtitle.textContent = t.labelSubtitle;
+        dom.subtitleInput.placeholder = t.subtitlePlaceholder;
+        dom.labelMode.textContent = t.labelMode;
+        dom.modeSelect.options[0].textContent = t.modePoster;
+        dom.modeSelect.options[1].textContent = t.modeBooklet;
+        dom.labelGroup.textContent = t.labelGroup;
+        dom.groupSelect.options[0].textContent = t.groupNone;
+        dom.groupSelect.options[1].textContent = t.groupTaxon;
+        dom.groupSelect.options[2].textContent = t.groupDate;
+        dom.groupSelect.options[3].textContent = t.groupYear;
+        dom.groupSelect.options[4].textContent = t.groupMonth;
+        dom.labelCols.textContent = t.labelCols;
+        Array.from(dom.colsSelect.options).forEach((opt) => {
+          opt.textContent = `${opt.value} ${t.colUnit}`;
+        });
+        dom.labelSort.textContent = t.labelSort;
+        dom.sortSelect.options[0].textContent = t.sortManual;
+        dom.sortSelect.options[1].textContent = t.sortDateDesc;
+        dom.sortSelect.options[2].textContent = t.sortDateAsc;
+        dom.sortSelect.options[3].textContent = t.sortNameAsc;
+        dom.restoreBtn.textContent = t.restoreBtn;
+
+        if (!state.titleEdited) {
+          state.title = t.defaultTitle;
+          dom.titleInput.value = t.defaultTitle;
+        }
+        render();
+      };
+
       const showToast = (msg) => {
         dom.toast.textContent = msg;
         dom.toast.classList.toggle('hidden', !msg);
@@ -213,7 +647,7 @@
         const features = Array.isArray(data?.features) ? data.features : [];
         state.metadata = data?.metadata || null;
         if (state.metadata?.filters?.observer) {
-          dom.subtitleInput.value = `Observateur : ${state.metadata.filters.observer}`;
+          dom.subtitleInput.value = `${I18N[state.lang].observerPrefix}${state.metadata.filters.observer}`;
           state.subtitle = dom.subtitleInput.value;
         }
         state.hiddenIds.clear();
@@ -312,12 +746,12 @@
         const list = state.items.filter((it) => !state.hiddenIds.has(it.uid));
         if (state.sort === 'date-desc') return [...list].sort((a, b) => b.date.localeCompare(a.date));
         if (state.sort === 'date-asc') return [...list].sort((a, b) => a.date.localeCompare(b.date));
-        if (state.sort === 'name-asc') return [...list].sort((a, b) => a.title.localeCompare(b.title, 'fr'));
+        if (state.sort === 'name-asc') return [...list].sort((a, b) => a.title.localeCompare(b.title, state.lang));
         return list;
       };
 
       const countDistinctTaxonGroups = (list) => {
-        return new Set(list.map((it) => TAXON_META[it.taxonGroup]?.label || it.taxonGroup || 'Autres')).size;
+        return new Set(list.map((it) => getTaxonLabel(it.taxonGroup))).size;
       };
 
       const groupItems = (list) => {
@@ -326,9 +760,10 @@
         if (state.groupBy === 'taxonGroup') {
           const map = new Map();
           list.forEach((it) => {
-            const meta = TAXON_META[it.taxonGroup] || { icon: '🔍', label: it.taxonGroup || 'Autres' };
-            if (!map.has(meta.label)) map.set(meta.label, { icon: meta.icon, items: [] });
-            map.get(meta.label).items.push(it);
+            const icon = TAXON_META[it.taxonGroup]?.icon || '🔍';
+            const label = getTaxonLabel(it.taxonGroup);
+            if (!map.has(label)) map.set(label, { icon, items: [] });
+            map.get(label).items.push(it);
           });
           return Array.from(map.entries()).map(([label, val]) => ({ label, icon: val.icon, items: val.items }));
         }
@@ -337,14 +772,15 @@
           const map = new Map();
           list.forEach((it) => {
             const m = /^(\d{4})/.exec(it.date || '');
-            const key = m ? m[1] : 'Sans année';
+            const key = m ? m[1] : I18N[state.lang].noYear;
             if (!map.has(key)) map.set(key, []);
             map.get(key).push(it);
           });
           return Array.from(map.entries())
             .sort(([a], [b]) => {
-              if (a === 'Sans année') return 1;
-              if (b === 'Sans année') return -1;
+              const noY = I18N[state.lang].noYear;
+              if (a === noY) return 1;
+              if (b === noY) return -1;
               return b.localeCompare(a);
             })
             .map(([label, items]) => ({ label, icon: '', items }));
@@ -362,7 +798,7 @@
           return Array.from(map.entries())
             .sort(([a], [b]) => a - b)
             .map(([idx, items]) => ({
-              label: idx < 12 ? MONTH_LABELS[idx] : 'Sans mois',
+              label: idx < 12 ? I18N[state.lang].months[idx] : I18N[state.lang].noMonth,
               icon: '',
               items,
             }));
@@ -371,7 +807,7 @@
         // Default: exact date
         const map = new Map();
         list.forEach((it) => {
-          const key = it.date || 'Sans date';
+          const key = it.date || I18N[state.lang].noDate;
           if (!map.has(key)) map.set(key, []);
           map.get(key).push(it);
         });
@@ -379,7 +815,7 @@
       };
 
       const cardHtml = (it, compact = false) => {
-        const meta = TAXON_META[it.taxonGroup] || { icon: '🔍', color: '#475569', label: it.taxonGroup || 'Observation' };
+        const meta = { icon: TAXON_META[it.taxonGroup]?.icon || '🔍', color: TAXON_META[it.taxonGroup]?.color || '#475569', label: getTaxonLabel(it.taxonGroup) };
         const pIdx = state.photoChoice.get(it.uid) || 0;
         const photoUrl = it.photos[pIdx] || '';
         const hasMulti = it.photos.length > 1;
@@ -389,7 +825,7 @@
           ? `<img src="${esc(photoUrl)}" alt="${esc(it.title)}" crossorigin="anonymous" class="w-full ${imgH} object-cover bg-stone-100 block" />`
           : `<div class="w-full ${imgH} bg-stone-100 flex flex-col items-center justify-center text-stone-400 gap-1">
                <span class="text-2xl">${meta.icon}</span>
-               <span class="text-[11px] font-medium">Sans photo</span>
+               <span class="text-[11px] font-medium">${esc(I18N[state.lang].noPhoto)}</span>
              </div>`;
 
         return `
@@ -397,10 +833,10 @@
             <div class="relative">
               ${mediaHtml}
               <div class="no-print absolute top-2 right-2 flex items-center gap-1 opacity-0 group-hover:opacity-100 transition">
-                ${hasMulti ? `<button type="button" data-cycle="${esc(it.uid)}" title="Changer de photo (${pIdx + 1}/${it.photos.length})" class="px-1.5 py-0.5 rounded-md bg-black/75 text-white text-[10px] font-semibold cursor-pointer">${pIdx + 1}/${it.photos.length}</button>` : ''}
-                <button type="button" data-move-prev="${esc(it.uid)}" title="Déplacer avant" class="w-6 h-6 rounded-md bg-black/75 text-white text-xs font-bold cursor-pointer">‹</button>
-                <button type="button" data-move-next="${esc(it.uid)}" title="Déplacer après" class="w-6 h-6 rounded-md bg-black/75 text-white text-xs font-bold cursor-pointer">›</button>
-                <button type="button" data-hide="${esc(it.uid)}" title="Masquer" class="w-6 h-6 rounded-md bg-red-600/90 text-white text-xs font-bold cursor-pointer">×</button>
+                ${hasMulti ? `<button type="button" data-cycle="${esc(it.uid)}" title="${esc(I18N[state.lang].changePhoto(pIdx + 1, it.photos.length))}" class="px-1.5 py-0.5 rounded-md bg-black/75 text-white text-[10px] font-semibold cursor-pointer">${pIdx + 1}/${it.photos.length}</button>` : ''}
+                <button type="button" data-move-prev="${esc(it.uid)}" title="${esc(I18N[state.lang].movePrev)}" class="w-6 h-6 rounded-md bg-black/75 text-white text-xs font-bold cursor-pointer">‹</button>
+                <button type="button" data-move-next="${esc(it.uid)}" title="${esc(I18N[state.lang].moveNext)}" class="w-6 h-6 rounded-md bg-black/75 text-white text-xs font-bold cursor-pointer">›</button>
+                <button type="button" data-hide="${esc(it.uid)}" title="${esc(I18N[state.lang].hideBtn)}" class="w-6 h-6 rounded-md bg-red-600/90 text-white text-xs font-bold cursor-pointer">×</button>
               </div>
             </div>
             <div class="p-2.5 flex flex-col gap-0.5">
@@ -410,7 +846,7 @@
               </div>
               ${it.scientificName ? `<div class="text-[11px] italic text-stone-500 truncate">${esc(it.scientificName)}</div>` : ''}
               <div class="text-[11px] text-stone-400 mt-0.5 flex items-center justify-between gap-1">
-                <span>${esc(it.date || 'Date inconnue')}</span>
+                <span>${esc(it.date || I18N[state.lang].unknownDate)}</span>
                 ${it.observer ? `<span class="truncate">${esc(it.observer)}</span>` : ''}
               </div>
             </div>
@@ -425,21 +861,21 @@
             ${state.subtitle ? `<p class="text-xs sm:text-sm text-stone-500 mt-0.5">${esc(state.subtitle)}</p>` : ''}
           </div>
           <div class="flex items-center gap-2 text-xs font-semibold">
-            <span class="px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">${total} observation${total > 1 ? 's' : ''}</span>
-            <span class="px-2.5 py-1 rounded-full bg-stone-100 text-stone-700 border border-stone-200">${taxonGroupsCount} groupe${taxonGroupsCount > 1 ? 's' : ''} taxonomique${taxonGroupsCount > 1 ? 's' : ''}</span>
+            <span class="px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">${esc(I18N[state.lang].obsBadge(total))}</span>
+            <span class="px-2.5 py-1 rounded-full bg-stone-100 text-stone-700 border border-stone-200">${esc(I18N[state.lang].taxonBadge(taxonGroupsCount))}</span>
           </div>
         </div>
       `;
 
       const render = () => {
         const list = visibleItems();
-        dom.summaryCount.textContent = `${list.length} affichée${list.length > 1 ? 's' : ''} (${state.hiddenIds.size} masquée${state.hiddenIds.size > 1 ? 's' : ''})`;
+        dom.summaryCount.textContent = I18N[state.lang].summaryCount(list.length, state.hiddenIds.size);
 
         if (!list.length) {
           dom.printRoot.innerHTML = `
             <div class="bg-white rounded-2xl border border-stone-200 p-10 text-center max-w-lg w-full">
-              <p class="text-base font-semibold text-stone-800">Aucune observation à afficher</p>
-              <p class="text-xs text-stone-500 mt-1">Importez un fichier <code>.geojson</code> exporté depuis <code>nov.html</code> ou cliquez sur « Exemple jardin ».</p>
+              <p class="text-base font-semibold text-stone-800">${esc(I18N[state.lang].emptyTitle)}</p>
+              <p class="text-xs text-stone-500 mt-1">${I18N[state.lang].emptyHint}</p>
             </div>
           `;
           return;
@@ -467,7 +903,7 @@
           // Booklet mode: 1 sheet per group (or chunks of 12 when ungrouped)
           const pages = state.groupBy === 'none'
             ? Array.from({ length: Math.ceil(list.length / 12) }, (_, i) => ({
-                label: `Page ${i + 1}`,
+                label: I18N[state.lang].pageLabel(i + 1),
                 icon: '',
                 items: list.slice(i * 12, (i + 1) * 12),
               }))
@@ -480,7 +916,7 @@
               ${idx === 0 ? sheetHeaderHtml(list.length, bookletGroupCount) : ''}
               <div class="flex items-center justify-between border-b border-stone-100 pb-2">
                 <h3 class="text-base sm:text-lg font-bold text-stone-800 flex items-center gap-2">${p.icon ? `<span class="text-lg leading-none">${p.icon}</span>` : ''}<span>${esc(p.label)}</span></h3>
-                <span class="text-xs text-stone-400">${p.items.length} fiche${p.items.length > 1 ? 's' : ''}</span>
+                <span class="text-xs text-stone-400">${p.items.length} ${esc(I18N[state.lang].cardWord(p.items.length))}</span>
               </div>
               <div class="poster-grid" style="${gridStyle}">${p.items.map((it) => cardHtml(it, true)).join('')}</div>
             </section>
@@ -504,7 +940,7 @@
         try {
           parseGeoJson(await f.text());
         } catch {
-          showToast('Fichier GeoJSON invalide.');
+          showToast(I18N[state.lang].invalidGeoJson);
         }
       };
 
@@ -580,30 +1016,31 @@
               ctx.drawImage(img, 0, 0);
               canvas.toBlob((blob) => {
                 URL.revokeObjectURL(url);
-                if (!blob) return showToast('Export PNG bloqué par le navigateur (CORS sur certaines photos). Utilisez « PDF / Imprimer ».');
+                if (!blob) return showToast(I18N[state.lang].pngBlocked);
                 const a = document.createElement('a');
                 a.href = URL.createObjectURL(blob);
                 a.download = 'poster-biodiversite.png';
                 a.click();
                 setTimeout(() => URL.revokeObjectURL(a.href), 1000);
-                showToast(blocked ? 'PNG exporté (certaines photos externes ont été ignorées par CORS).' : 'PNG exporté.');
+                showToast(blocked ? I18N[state.lang].pngExportedCors : I18N[state.lang].pngExported);
               }, 'image/png');
             } catch {
               URL.revokeObjectURL(url);
-              showToast('Export PNG impossible (CORS photos). Utilisez « PDF / Imprimer » pour un PDF complet.');
+              showToast(I18N[state.lang].pngError);
             }
           };
           img.onerror = () => {
             URL.revokeObjectURL(url);
-            showToast('Export PNG impossible sur ce navigateur. Utilisez « PDF / Imprimer ».');
+            showToast(I18N[state.lang].pngUnsupported);
           };
           img.src = url;
         } catch {
-          showToast('Export PNG impossible. Utilisez « PDF / Imprimer ».');
+          showToast(I18N[state.lang].pngFail);
         }
       });
 
-      dom.titleInput.addEventListener('input', () => { state.title = dom.titleInput.value; render(); });
+      dom.langSelect.addEventListener('change', (e) => applyLanguage(e.target.value));
+      dom.titleInput.addEventListener('input', () => { state.titleEdited = true; state.title = dom.titleInput.value; render(); });
       dom.subtitleInput.addEventListener('input', () => { state.subtitle = dom.subtitleInput.value; render(); });
       dom.modeSelect.addEventListener('change', () => { state.mode = dom.modeSelect.value; render(); });
       dom.groupSelect.addEventListener('change', () => { state.groupBy = dom.groupSelect.value; render(); });
@@ -633,6 +1070,7 @@
       });
 
       // Boot with demo so the layout is immediately inspectable
+      applyLanguage(state.lang);
       parseGeoJson(JSON.stringify(DEMO_GEOJSON));
     })();
   </script>
