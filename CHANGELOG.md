@@ -1,5 +1,16 @@
 # CHANGELOG
 
+## 0.6.1 (2026-12-30)
+
+### Added in NOV and NOV poster
+
+* **Multilingual Info / About modal (`nov.html`, `nov-poster.html`)**: Added an `(i)` header button and accessible modal dialog translated across `FR`, `EN`, `ES`, `DE`, and `IT`, covering both companion apps, their live URLs, complementarity, open-source license, GitHub repository link, and credits (Camille Monchicourt, Gemini AI, and Claude AI).
+* **Updated documentation (`README.md`)**: Documented recent features missing from the previous README, including CSV (UTF-8 BOM) and RFC 7946 GeoJSON exports, `observer` query parameter handling (with `user` fallback), TTL caching, calendar mode, 5-language UI, 2-column grids, year/month groupings, no-photo observation strips, direct drag-and-drop onto the GeoJSON import button, sticky sidebar controls, and distinct taxonomic group badges.
+
+### Changed in NOV
+
+* **Taxonomic group filter icon (`nov.html`)**: Replaced the magnifying glass prefix in `#taxon-select` with a filter (funnel) SVG icon and removed the emoji from the default all-groups label.
+* **Map area search icon (`nov.html`)**: Replaced the magnifying glass SVG on `#search-area-btn` with a folded-map SVG icon.
 
 ## 0.6.0 (2026-12-30)
 
