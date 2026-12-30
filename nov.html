@@ -1391,6 +1391,7 @@
         };
 
         const renderMarkers = (items, fitMap) => {
+          hoveredId = null;
           markers.forEach((m) => map.removeLayer(m));
           markers.clear();
           const boundsList = [];
@@ -1532,7 +1533,25 @@
           urlState.syncToUrl(activeLayerKey);
         });
 
-        return { map, setLayer, getActiveLayerKey, getBounds, captureCurrentBounds, renderMarkers, focusObservation, setWorldView, invalidateSize };
+        let hoveredId = null;
+        const highlightMarker = (obsId) => {
+          const nextId = obsId != null ? String(obsId) : null;
+          if (hoveredId === nextId) return;
+          if (hoveredId) {
+            const prev = markers.get(hoveredId);
+            if (prev) prev.setStyle({ radius: 6, weight: 1.5, fillOpacity: 0.9 });
+          }
+          hoveredId = nextId;
+          if (hoveredId) {
+            const cur = markers.get(hoveredId);
+            if (cur) {
+              cur.setStyle({ radius: 11, weight: 2.5, fillOpacity: 1 });
+              cur.bringToFront();
+            }
+          }
+        };
+
+        return { map, setLayer, getActiveLayerKey, getBounds, captureCurrentBounds, renderMarkers, focusObservation, highlightMarker, setWorldView, invalidateSize };
       })();
 
       // ---------- Normalizers ----------
@@ -2603,6 +2622,26 @@
         placeholder.append(iconSpan, textSpan);
         img.replaceWith(placeholder);
       }, true);
+
+      // Desktop hover highlight on map marker
+      let hoverRaf = null;
+      let pendingHoverId = null;
+      const scheduleHover = (id) => {
+        pendingHoverId = id;
+        if (hoverRaf) return;
+        hoverRaf = requestAnimationFrame(() => {
+          hoverRaf = null;
+          mapCtrl.highlightMarker(pendingHoverId);
+        });
+      };
+      dom.obsGrid.addEventListener('mouseover', (e) => {
+        if (window.innerWidth < 1024) return;
+        const card = e.target.closest('.obs-card[data-obs-id]');
+        scheduleHover(card ? card.dataset.obsId : null);
+      });
+      dom.obsGrid.addEventListener('mouseleave', () => {
+        scheduleHover(null);
+      });
 
       // Card click delegation: carousel, lightbox, external link, map focus
       dom.obsGrid.addEventListener('click', (e) => {
