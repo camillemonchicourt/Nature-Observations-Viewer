@@ -2,10 +2,19 @@
 
 ## [UNRELEASED]
 
-- [NOV] Add hover highlight functionality for map markers:
+- [NOV] Add hover highlight functionality for map markers (with Gemini):
   - Hovering an observation card on desktop (`>= 1024px`) enlarges its map marker and brings it to the front, restoring the previous one.
   - Leaving the list clears the highlight, and re-rendering markers resets hover state.
   - Hover updates are batched with `requestAnimationFrame` to stay smooth.
+
+### `nov.html` (with Gemini)
+- Added an inline green SVG favicon (`#059669`) in `<head>`.
+- Moved the validation status filter group into `#advanced-filters-panel` (hidden in GBIF mode).
+- Updated validation filter labels and `I18N` translations across languages to **All**, **Confirmed ID**, and **To be confirmed**.
+
+### `nov-poster.html` (with Gemini)
+- Added an inline green SVG favicon (`#059669`) in `<head>`.
+- Added `#observer-toggle` (`showObserver`, enabled by default) to show or hide observers on cards.
 
 ## 0.7.0 (2026-12-30)
 
