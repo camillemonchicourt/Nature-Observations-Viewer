@@ -2,16 +2,27 @@
 
 ## [UNRELEASED]
 
-NOV poster small improvements with Claude AI.
+NOV poster new formats and small improvements with Claude AI.
 
 ### Added
 
+- Added four new formats to the **Format** menu in `nov-poster.html`:
+  - **Patchwork Wall**: Near edge-to-edge photo tiles, with larger tiles for the most frequently observed species. Includes optional photo dates and species names, with photo authors grouped at the bottom. Requires at least 3 columns.
+  - **Naturalist Plate**: A vintage-inspired layout featuring a cream background, double-line border, framed and numbered photos, and italicized scientific names. Supports up to 4 columns.
+  - **Seasonal Timeline**: Displays 12 equally sized horizontal bands, one per month, with up to 6 photos selected from the most frequently observed species, followed by a "+N" indicator. Includes a small observation-volume bar to highlight seasonal variations without distorting the overall layout.
+  - **Map Poster**: Designed for approximately 30 species or fewer, with numbered photos linked to their corresponding locations on the map. Requires a map background to be available when printing.
+  - Each new export format is implemented in its own clearly identified `<script>` block in `nov-poster.html`, allowing individual formats to be removed independently.
 - Options to show or hide taxonomic group icons and localities.
 - Hint explaining the card controls, and card moving added in calendar mode.
 
 ### Changed
 
 - Separate observation and species counts, independent of display options. Removed cards stay removed when grouping changes.
+- PDF iNaturalist Image Optimization
+  - Optimized iNaturalist photo loading for PDF exports: 500 px images are now used from 3 columns onwards, instead of 1024 px, reducing the number of pixels per image by approximately 75%.
+  - Retained 1024 px images for 2-column layouts.
+  - Added a **"High-resolution photos (larger PDF)"** option, disabled by default, to restore full-size images when needed (e.g. for A2 poster printing).
+  - Note: GBIF photos hosted outside iNaturalist are unaffected. Actual PDF file size savings also depend on browser image compression.
 
 ## 0.6.2 (2026-12-30)
 
