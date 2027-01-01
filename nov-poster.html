@@ -933,6 +933,25 @@
         dropzone: document.getElementById('dropzone'),
         printRoot: document.getElementById('print-root'),
         formatOptions: document.getElementById('format-options'),
+        hoverHint: document.getElementById('hover-hint'),
+        labelHd: document.getElementById('label-hd'),
+        labelFitPhotos: document.getElementById('label-fit-photos'),
+        labelIcons: document.getElementById('label-icons'),
+        labelLocality: document.getElementById('label-locality'),
+        labelObserver: document.getElementById('label-observer'),
+        labelCredits: document.getElementById('label-credits'),
+        labelStatus: document.getElementById('label-status'),
+        labelMerge: document.getElementById('label-merge'),
+        labelFree: document.getElementById('label-free'),
+        infoBtn: document.getElementById('info-btn'),
+        infoModal: document.getElementById('info-modal'),
+        infoModalTitle: document.getElementById('info-modal-title'),
+        infoModalClose: document.getElementById('info-modal-close'),
+        infoNovDesc: document.getElementById('info-nov-desc'),
+        infoPosterDesc: document.getElementById('info-poster-desc'),
+        infoComplement: document.getElementById('info-complement'),
+        infoLicense: document.getElementById('info-license'),
+        infoCredits: document.getElementById('info-credits'),
       };
 
       const dict = () => I18N[state.lang] || I18N.en;
@@ -961,7 +980,6 @@
 
       // Empty slots are kept so that each credit stays aligned with its photo
       const splitPipe = (raw) => String(raw || '').split('|').map((s) => s.trim());
-      const printUrl = (url) => (/inaturalist/.test(url) ? url.replace('/original.', '/large.') : url);
       const isReserved = (credit) => /all rights reserved|tous droits réservés/i.test(credit);
       const shortCredit = (raw) => {
         const text = String(raw || '').trim();
@@ -1004,7 +1022,7 @@
           const p = f.properties || {};
           const allCredits = splitPipe(p.mediaCredits);
           const media = splitPipe(p.associatedMedia)
-            .map((url, i) => ({ url: printUrl(url), credit: allCredits[i] || '' }))
+            .map((url, i) => ({ url: sizedUrl(url, 'large'), credit: allCredits[i] || '' }))
             .filter((m) => /^https?:\/\//.test(m.url));
           const rawCoords = f.geometry?.type === 'Point' ? f.geometry.coordinates : null;
           const coords = Array.isArray(rawCoords) && rawCoords.length >= 2 &&
@@ -1531,16 +1549,16 @@
         dom.labelSubtitle.textContent = t.labelSubtitle;
         dom.subtitleInput.placeholder = t.subtitlePlaceholder;
         dom.labelMode.textContent = t.labelMode;
-        document.getElementById('label-hd').textContent = t.hd;
-        document.getElementById('label-fit-photos').textContent = t.fitPhotos;
-        document.getElementById('label-icons').textContent = t.showIcons;
-        document.getElementById('label-locality').textContent = t.showLocality;
-        document.getElementById('label-observer').textContent = t.showObserver;
-        document.getElementById('hover-hint').textContent = t.hint;
-        document.getElementById('label-credits').textContent = t.showCredits;
-        document.getElementById('label-status').textContent = t.showStatus;
-        document.getElementById('label-merge').textContent = t.merge;
-        document.getElementById('label-free').textContent = t.free;
+        dom.labelHd.textContent = t.hd;
+        dom.labelFitPhotos.textContent = t.fitPhotos;
+        dom.labelIcons.textContent = t.showIcons;
+        dom.labelLocality.textContent = t.showLocality;
+        dom.labelObserver.textContent = t.showObserver;
+        dom.hoverHint.textContent = t.hint;
+        dom.labelCredits.textContent = t.showCredits;
+        dom.labelStatus.textContent = t.showStatus;
+        dom.labelMerge.textContent = t.merge;
+        dom.labelFree.textContent = t.free;
         dom.labelGroup.textContent = t.labelGroup;
         dom.groupSelect.options[0].textContent = t.groupNone;
         dom.groupSelect.options[1].textContent = t.groupTaxon;
@@ -1563,20 +1581,18 @@
           state.title = t.defaultTitle;
           dom.titleInput.value = t.defaultTitle;
         }
-        const infoBtn = document.getElementById('info-btn');
-        const infoModal = document.getElementById('info-modal');
-        if (infoBtn) {
-          infoBtn.title = t.infoTitle;
-          infoBtn.setAttribute('aria-label', t.infoTitle);
+        if (dom.infoBtn) {
+          dom.infoBtn.title = t.infoTitle;
+          dom.infoBtn.setAttribute('aria-label', t.infoTitle);
         }
-        if (infoModal) {
-          document.getElementById('info-modal-title').textContent = t.infoTitle;
-          document.getElementById('info-modal-close').setAttribute('aria-label', t.infoClose);
-          document.getElementById('info-nov-desc').textContent = t.infoNovDesc;
-          document.getElementById('info-poster-desc').textContent = t.infoPosterDesc;
-          document.getElementById('info-complement').textContent = t.infoComplement;
-          document.getElementById('info-license').textContent = t.infoLicense;
-          document.getElementById('info-credits').textContent = t.infoCredits;
+        if (dom.infoModal) {
+          dom.infoModalTitle.textContent = t.infoTitle;
+          dom.infoModalClose.setAttribute('aria-label', t.infoClose);
+          dom.infoNovDesc.textContent = t.infoNovDesc;
+          dom.infoPosterDesc.textContent = t.infoPosterDesc;
+          dom.infoComplement.textContent = t.infoComplement;
+          dom.infoLicense.textContent = t.infoLicense;
+          dom.infoCredits.textContent = t.infoCredits;
         }
 
         if (shouldRender) render();
@@ -1767,29 +1783,26 @@
       });
 
       // Info / About modal controls
-      const infoBtnEl = document.getElementById('info-btn');
-      const infoModalEl = document.getElementById('info-modal');
-      const infoCloseEl = document.getElementById('info-modal-close');
       let lastInfoTrigger = null;
       const openInfoModal = () => {
         lastInfoTrigger = document.activeElement;
-        infoModalEl?.classList.remove('hidden');
-        infoCloseEl?.focus();
+        dom.infoModal?.classList.remove('hidden');
+        dom.infoModalClose?.focus();
       };
       const closeInfoModal = () => {
-        infoModalEl?.classList.add('hidden');
+        dom.infoModal?.classList.add('hidden');
         if (lastInfoTrigger && typeof lastInfoTrigger.focus === 'function') {
           lastInfoTrigger.focus();
           lastInfoTrigger = null;
         }
       };
-      infoBtnEl?.addEventListener('click', openInfoModal);
-      infoCloseEl?.addEventListener('click', closeInfoModal);
-      infoModalEl?.addEventListener('click', (e) => {
-        if (e.target === infoModalEl) closeInfoModal();
+      dom.infoBtn?.addEventListener('click', openInfoModal);
+      dom.infoModalClose?.addEventListener('click', closeInfoModal);
+      dom.infoModal?.addEventListener('click', (e) => {
+        if (e.target === dom.infoModal) closeInfoModal();
       });
       document.addEventListener('keydown', (e) => {
-        if (e.key === 'Escape' && infoModalEl && !infoModalEl.classList.contains('hidden')) {
+        if (e.key === 'Escape' && dom.infoModal && !dom.infoModal.classList.contains('hidden')) {
           closeInfoModal();
         }
       });
