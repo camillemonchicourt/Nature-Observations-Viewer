@@ -982,6 +982,11 @@
         if (!features.length) throw new Error('no-valid-features');
 
         state.metadata = data.metadata && typeof data.metadata === 'object' ? data.metadata : null;
+        state.titleEdited = false;
+        if (state.metadata?.language && SUPPORTED_LANGS.includes(state.metadata.language) && state.metadata.language !== state.lang) {
+          state.lang = state.metadata.language;
+          dom.langSelect.value = state.lang;
+        }
         if (state.metadata?.filters?.observer) {
           dom.subtitleInput.value = `${I18N[state.lang].observerPrefix}${state.metadata.filters.observer}`;
           state.subtitle = dom.subtitleInput.value;
@@ -1413,8 +1418,13 @@
           ${[['data-move-prev', '‹'], ['data-move-next', '›'], ['data-hide', '×']].map(([a, sign]) => `<button type="button" ${a}="${esc(it.uid)}" class="w-5 h-5 rounded bg-black/75 text-white text-xs cursor-pointer">${sign}</button>`).join('')}</div>`,
       });
 
+      let lastFormatControlsKey = '';
       const render = () => {
-        refreshFormatControls();
+        const fmtKey = `${state.lang}:${state.mode}`;
+        if (fmtKey !== lastFormatControlsKey) {
+          refreshFormatControls();
+          lastFormatControlsKey = fmtKey;
+        }
         dom.printRoot.classList.toggle('photo-fit-contain', state.fitPhotos);
         const list = visibleItems();
         const legend = checkLegend(list);
@@ -1710,8 +1720,19 @@
       const infoBtnEl = document.getElementById('info-btn');
       const infoModalEl = document.getElementById('info-modal');
       const infoCloseEl = document.getElementById('info-modal-close');
-      const openInfoModal = () => infoModalEl?.classList.remove('hidden');
-      const closeInfoModal = () => infoModalEl?.classList.add('hidden');
+      let lastInfoTrigger = null;
+      const openInfoModal = () => {
+        lastInfoTrigger = document.activeElement;
+        infoModalEl?.classList.remove('hidden');
+        infoCloseEl?.focus();
+      };
+      const closeInfoModal = () => {
+        infoModalEl?.classList.add('hidden');
+        if (lastInfoTrigger && typeof lastInfoTrigger.focus === 'function') {
+          lastInfoTrigger.focus();
+          lastInfoTrigger = null;
+        }
+      };
       infoBtnEl?.addEventListener('click', openInfoModal);
       infoCloseEl?.addEventListener('click', closeInfoModal);
       infoModalEl?.addEventListener('click', (e) => {
