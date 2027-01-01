@@ -21,6 +21,7 @@
 - Added an inline green SVG favicon (`#059669`) in `<head>`.
 - Added `#observer-toggle` (`showObserver`, enabled by default) to show or hide observers on cards.
 - Fix regex for file type validation - Replaced the double-escaped regex `/\\.(geojson|json)$/i` with `/\.(geojson|json)$/i` in `handleFile()` so `.geojson` and `.json` files are properly recognized by extension even when browsers report an empty MIME type.
+- Global code cleaning (with Gemini): #22 & #23
 
 ## 0.7.0 (2026-12-30)
 
