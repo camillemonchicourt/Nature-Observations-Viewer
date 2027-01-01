@@ -1296,57 +1296,24 @@
           };
         };
 
-        const syncToUrl = (activeLayerKey = 'osm') => {
-          try {
-            const params = new URLSearchParams();
-            params.set('source', state.source);
-            params.set('lang', state.lang);
-            if (state.user) params.set('observer', state.user);
-            if (state.taxonGroup) params.set('taxon', state.taxonGroup);
-            if (state.speciesTaxon) {
-              if (state.speciesTaxon.name) params.set('species', state.speciesTaxon.name);
-              if (state.speciesTaxon.commonName) params.set('species_common', state.speciesTaxon.commonName);
-              if (state.speciesTaxon.rank) params.set('species_rank', state.speciesTaxon.rank);
-              if (state.speciesTaxon.id) params.set('taxon_id', String(state.speciesTaxon.id));
-              if (state.speciesTaxon.gbifKey) params.set('gbif_taxon_key', String(state.speciesTaxon.gbifKey));
-            } else if (state.speciesQuery) {
-              params.set('species', state.speciesQuery);
-            }
-            if (state.dateFrom) params.set('d1', state.dateFrom);
-            if (state.dateTo) params.set('d2', state.dateTo);
-            if (state.source === 'inat' && state.filter !== 'all') params.set('filter', state.filter);
-            if (activeLayerKey && activeLayerKey !== 'osm') params.set('layer', activeLayerKey);
-
-            if (state.useBounds && state.bounds) {
-              params.set('area', '1');
-              params.set('swlat', String(state.bounds.swlat));
-              params.set('swlng', String(state.bounds.swlng));
-              params.set('nelat', String(state.bounds.nelat));
-              params.set('nelng', String(state.bounds.nelng));
-            } else if (mapCtrl?.map) {
-              const c = mapCtrl.map.getCenter();
-              const z = mapCtrl.map.getZoom();
-              if (Number.isFinite(c.lat) && Number.isFinite(c.lng) && Number.isFinite(z)) {
-                params.set('lat', c.lat.toFixed(5));
-                params.set('lng', c.lng.toFixed(5));
-                params.set('zoom', String(z));
-              }
-            }
-
-            const nextUrl = `${window.location.pathname}?${params.toString()}`;
-            window.history.replaceState(null, '', nextUrl);
-          } catch {
-            // Ignore History API restrictions
-          }
-        };
-
-        const buildShareUrl = (activeLayerKey = 'osm') => {
+        const buildParams = (activeLayerKey = 'osm', observerOverride = undefined) => {
           const params = new URLSearchParams();
           params.set('source', state.source);
           params.set('lang', state.lang);
-          const currentUser = (dom.userInput?.value ?? state.user ?? '').trim();
-          if (currentUser) params.set('observer', currentUser);
+          const observer = observerOverride !== undefined ? observerOverride : state.user;
+          if (observer) params.set('observer', observer);
           if (state.taxonGroup) params.set('taxon', state.taxonGroup);
+          if (state.speciesTaxon) {
+            if (state.speciesTaxon.name) params.set('species', state.speciesTaxon.name);
+            if (state.speciesTaxon.commonName) params.set('species_common', state.speciesTaxon.commonName);
+            if (state.speciesTaxon.rank) params.set('species_rank', state.speciesTaxon.rank);
+            if (state.speciesTaxon.id) params.set('taxon_id', String(state.speciesTaxon.id));
+            if (state.speciesTaxon.gbifKey) params.set('gbif_taxon_key', String(state.speciesTaxon.gbifKey));
+          } else if (state.speciesQuery) {
+            params.set('species', state.speciesQuery);
+          }
+          if (state.dateFrom) params.set('d1', state.dateFrom);
+          if (state.dateTo) params.set('d2', state.dateTo);
           if (state.source === 'inat' && state.filter !== 'all') params.set('filter', state.filter);
           if (activeLayerKey && activeLayerKey !== 'osm') params.set('layer', activeLayerKey);
 
@@ -1366,6 +1333,22 @@
             }
           }
 
+          return params;
+        };
+
+        const syncToUrl = (activeLayerKey = 'osm') => {
+          try {
+            const params = buildParams(activeLayerKey);
+            const nextUrl = `${window.location.pathname}?${params.toString()}`;
+            window.history.replaceState(null, '', nextUrl);
+          } catch {
+            // Ignore History API restrictions
+          }
+        };
+
+        const buildShareUrl = (activeLayerKey = 'osm') => {
+          const currentUser = (dom.userInput?.value ?? state.user ?? '').trim();
+          const params = buildParams(activeLayerKey, currentUser);
           return `${window.location.origin}${window.location.pathname}?${params.toString()}`;
         };
 
@@ -1700,18 +1683,25 @@
             if (state.user) p.set('user_login', state.user);
             if (state.dateFrom) p.set('d1', state.dateFrom);
             if (state.dateTo) p.set('d2', state.dateTo);
-            if (!state.crustaceaId) {
-              const r = await fetchWithRetry('https://api.inaturalist.org/v1/taxa?q=Crustacea&rank=subphylum', { signal });
-              if (r.ok) state.crustaceaId = (await r.json()).results?.find((x) => x.name === 'Crustacea')?.id || null;
-            }
             if (state.speciesTaxon?.id) {
               p.set('taxon_id', String(state.speciesTaxon.id));
             } else if (state.speciesQuery) {
               p.set('q', state.speciesQuery);
             }
-                        if (state.taxonGroup === 'Malacostraca') {
-              if (!state.crustaceaId) throw new Error('Crustacea not found');
-              p.set('taxon_id', String(state.crustaceaId));
+            if (state.taxonGroup === 'Malacostraca') {
+              if (!state.crustaceaId) {
+                try {
+                  const r = await fetchWithRetry('https://api.inaturalist.org/v1/taxa?q=Crustacea&rank=subphylum', { signal });
+                  if (r.ok) state.crustaceaId = (await r.json()).results?.find((x) => x.name === 'Crustacea')?.id || null;
+                } catch (err) {
+                  if (err.name === 'AbortError') throw err;
+                }
+              }
+              if (state.crustaceaId) {
+                p.set('taxon_id', String(state.crustaceaId));
+              } else {
+                p.set('iconic_taxa', 'Malacostraca');
+              }
             } else if (state.taxonGroup) {
               p.set('iconic_taxa', GROUPS[state.taxonGroup]?.inat || state.taxonGroup);
             }
@@ -2150,7 +2140,7 @@
             datasetName: inat ? 'iNaturalist observations' : o._dataset || '',
             vernacularName: (inat
               ? o.taxon?.preferred_common_name
-              : o.vernacularName || state.gbifVernacularCache?.get(`${o._taxonKey}:${state.lang}`)?.value) || '',
+              : o.vernacularName || (o._taxonKey ? getCached(state.gbifVernacularCache, `${o._taxonKey}:${state.lang}`).value : '')) || '',
             scientificName: (inat ? o.taxon?.name : o.scientificName) || '',
             taxonRank: ((inat ? o.taxon?.rank : o.taxonRank) || '').toLowerCase(),
             kingdom: (inat ? inatKingdom(o) : o.kingdom) || '',
@@ -2366,6 +2356,7 @@
       // Species autocomplete (iNaturalist taxa + GBIF match)
       let speciesDebounce = null;
       let speciesAbort = null;
+      let speciesItems = [];
       const closeSpeciesResults = () => {
         dom.speciesResults.classList.add('hidden');
         dom.speciesInput.setAttribute('aria-expanded', 'false');
@@ -2392,7 +2383,7 @@
             ${rank}
           </li>`;
         }).join('');
-        dom.speciesResults._items = items;
+        speciesItems = items;
         dom.speciesResults.classList.remove('hidden');
         dom.speciesInput.setAttribute('aria-expanded', 'true');
       };
@@ -2443,7 +2434,7 @@
       dom.speciesResults.addEventListener('click', async (e) => {
         const li = e.target.closest('li[data-idx]');
         if (!li) return;
-        const items = dom.speciesResults._items || [];
+        const items = speciesItems;
         const picked = items[Number(li.dataset.idx)];
         if (!picked) return;
         state.speciesTaxon = { ...picked };
@@ -2732,7 +2723,7 @@
         if (speciesBtn) {
           e.preventDefault();
           e.stopPropagation();
-          openSpeciesModal(String(speciesBtn.dataset.openSpecies));
+          openSpeciesModal(String(speciesBtn.dataset.openSpecies), speciesBtn);
           return;
         }
 
@@ -2862,8 +2853,19 @@
       const infoBtnEl = document.getElementById('info-btn');
       const infoModalEl = document.getElementById('info-modal');
       const infoCloseEl = document.getElementById('info-modal-close');
-      const openInfoModal = () => infoModalEl?.classList.remove('hidden');
-      const closeInfoModal = () => infoModalEl?.classList.add('hidden');
+      let lastInfoTrigger = null;
+      const openInfoModal = () => {
+        lastInfoTrigger = document.activeElement;
+        infoModalEl?.classList.remove('hidden');
+        infoCloseEl?.focus();
+      };
+      const closeInfoModal = () => {
+        infoModalEl?.classList.add('hidden');
+        if (lastInfoTrigger && typeof lastInfoTrigger.focus === 'function') {
+          lastInfoTrigger.focus();
+          lastInfoTrigger = null;
+        }
+      };
       infoBtnEl?.addEventListener('click', openInfoModal);
       infoCloseEl?.addEventListener('click', closeInfoModal);
       infoModalEl?.addEventListener('click', (e) => {
@@ -2893,8 +2895,20 @@
       const speciesModalLinkEl = document.getElementById('species-modal-link');
       const speciesModalLinkLabelEl = document.getElementById('species-modal-link-label');
       let speciesReqId = 0;
+      let speciesModalAbort = null;
+      let lastSpeciesTrigger = null;
 
-      const closeSpeciesModal = () => speciesModalEl?.classList.add('hidden');
+      const closeSpeciesModal = () => {
+        if (speciesModalAbort) {
+          speciesModalAbort.abort();
+          speciesModalAbort = null;
+        }
+        speciesModalEl?.classList.add('hidden');
+        if (lastSpeciesTrigger && typeof lastSpeciesTrigger.focus === 'function') {
+          lastSpeciesTrigger.focus();
+          lastSpeciesTrigger = null;
+        }
+      };
       speciesModalCloseEl?.addEventListener('click', closeSpeciesModal);
       speciesModalEl?.addEventListener('click', (e) => {
         if (e.target === speciesModalEl) closeSpeciesModal();
@@ -2907,9 +2921,8 @@
 
       const stripHtml = (raw) => {
         if (!raw) return '';
-        const tmp = document.createElement('div');
-        tmp.innerHTML = raw;
-        return (tmp.textContent || tmp.innerText || '').replace(/\s+/g, ' ').trim();
+        const doc = new DOMParser().parseFromString(String(raw), 'text/html');
+        return (doc.body?.textContent || '').replace(/\s+/g, ' ').trim();
       };
 
       const extractWikiFileTitle = (data) => {
@@ -2931,10 +2944,10 @@
         }
       };
 
-      const queryImageCreditApi = async (host, fileTitle) => {
+      const queryImageCreditApi = async (host, fileTitle, signal) => {
         const title = fileTitle.startsWith('File:') ? fileTitle : `File:${fileTitle}`;
         const url = `${host}/w/api.php?action=query&titles=${encodeURIComponent(title)}&prop=imageinfo&iiprop=extmetadata&format=json&origin=*`;
-        const res = await fetch(url);
+        const res = await fetch(url, { signal });
         if (!res.ok) return '';
         const data = await res.json();
         const pages = data?.query?.pages || {};
@@ -2947,7 +2960,7 @@
         return [artist, license].filter(Boolean).join(' · ');
       };
 
-      const fetchWikiImageCredit = async (fileTitle, lang) => {
+      const fetchWikiImageCredit = async (fileTitle, lang, signal) => {
         if (!fileTitle) return '';
         const hosts = [
           'https://commons.wikimedia.org',
@@ -2955,7 +2968,7 @@
         ];
         for (const host of hosts) {
           try {
-            const credit = await queryImageCreditApi(host, fileTitle);
+            const credit = await queryImageCreditApi(host, fileTitle, signal);
             if (credit) return credit;
           } catch {
             // Try next host
@@ -2964,11 +2977,11 @@
         return '';
       };
 
-      const fetchWikiSummary = async (query, lang) => {
+      const fetchWikiSummary = async (query, lang, signal) => {
         const key = `${lang}:${query.toLowerCase()}`;
         if (wikiCache.has(key)) return wikiCache.get(key);
         const url = `https://${lang}.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(query.replace(/ /g, '_'))}`;
-        const res = await fetch(url);
+        const res = await fetch(url, { signal });
         if (!res.ok) {
           wikiCache.set(key, null);
           return null;
@@ -2980,7 +2993,7 @@
         }
         const thumb = data.thumbnail?.source || '';
         const fileTitle = extractWikiFileTitle(data);
-        const credit = thumb ? await fetchWikiImageCredit(fileTitle, lang) : '';
+        const credit = thumb ? await fetchWikiImageCredit(fileTitle, lang, signal) : '';
         const entry = {
           extract: data.extract,
           description: data.description || '',
@@ -2993,9 +3006,13 @@
         return entry;
       };
 
-      const openSpeciesModal = async (obsId) => {
+      const openSpeciesModal = async (obsId, triggerEl = null) => {
         const obs = state.obsMap.get(String(obsId));
         if (!obs || !speciesModalEl) return;
+        if (speciesModalAbort) speciesModalAbort.abort();
+        speciesModalAbort = new AbortController();
+        const { signal } = speciesModalAbort;
+        lastSpeciesTrigger = triggerEl || document.activeElement;
         const reqId = ++speciesReqId;
 
         speciesModalTitleEl.textContent = obs._title || '';
@@ -3019,12 +3036,12 @@
 
         try {
           for (const q of candidates) {
-            result = await fetchWikiSummary(q, state.lang);
+            result = await fetchWikiSummary(q, state.lang, signal);
             if (result) break;
           }
           if (!result && state.lang !== 'en') {
             for (const q of candidates) {
-              result = await fetchWikiSummary(q, 'en');
+              result = await fetchWikiSummary(q, 'en', signal);
               if (result) {
                 usedFallbackEn = true;
                 break;

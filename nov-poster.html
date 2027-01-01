@@ -847,7 +847,6 @@
         fileInput: document.getElementById('file-input'),
         importDropBtn: document.getElementById('import-drop-btn'),
         demoBtn: document.getElementById('demo-btn'),
-        pngBtn: document.getElementById('png-btn'),
         pdfBtn: document.getElementById('pdf-btn'),
         titleInput: document.getElementById('title-input'),
         subtitleInput: document.getElementById('subtitle-input'),
@@ -983,6 +982,11 @@
         if (!features.length) throw new Error('no-valid-features');
 
         state.metadata = data.metadata && typeof data.metadata === 'object' ? data.metadata : null;
+        state.titleEdited = false;
+        if (state.metadata?.language && SUPPORTED_LANGS.includes(state.metadata.language) && state.metadata.language !== state.lang) {
+          state.lang = state.metadata.language;
+          dom.langSelect.value = state.lang;
+        }
         if (state.metadata?.filters?.observer) {
           dom.subtitleInput.value = `${I18N[state.lang].observerPrefix}${state.metadata.filters.observer}`;
           state.subtitle = dom.subtitleInput.value;
@@ -1400,7 +1404,7 @@
         esc, cols: state.cols, title: state.title, subtitle: state.subtitle, showCredits: state.showCredits,
         totals: totalsText(), photoWord: UI[state.lang].photo,
         option: (key) => formatOptions[key],
-        photo: (it, size) => (/inaturalist/.test(it.photos[chosen(it)]) ? it.photos[chosen(it)].replace(/\/(original|large|medium)\./, `/${state.hd ? 'large' : size}.`) : it.photos[chosen(it)]),
+        photo: (it, size) => { const url = it?.photos?.[chosen(it)] || ''; return /inaturalist/.test(url) ? url.replace(/\/(original|large|medium)\./, `/${state.hd ? 'large' : size}.`) : url; },
         credit: (it) => shortCredit(it.credits[chosen(it)]) || UI[state.lang].noCredit,
         badge: checkBadge,
         dates: datesText,
@@ -1414,8 +1418,13 @@
           ${[['data-move-prev', '‹'], ['data-move-next', '›'], ['data-hide', '×']].map(([a, sign]) => `<button type="button" ${a}="${esc(it.uid)}" class="w-5 h-5 rounded bg-black/75 text-white text-xs cursor-pointer">${sign}</button>`).join('')}</div>`,
       });
 
+      let lastFormatControlsKey = '';
       const render = () => {
-        refreshFormatControls();
+        const fmtKey = `${state.lang}:${state.mode}`;
+        if (fmtKey !== lastFormatControlsKey) {
+          refreshFormatControls();
+          lastFormatControlsKey = fmtKey;
+        }
         dom.printRoot.classList.toggle('photo-fit-contain', state.fitPhotos);
         const list = visibleItems();
         const legend = checkLegend(list);
@@ -1432,7 +1441,6 @@
         }
 
         const groups = groupItems(list);
-        const headerGroupCount = countDistinctTaxonGroups(list);
         const gridStyle = `grid-template-columns: repeat(${state.cols}, minmax(0, 1fr));`;
 
         if (FORMATS[state.mode]) {
@@ -1480,7 +1488,6 @@
           dom.printRoot.innerHTML = pages.map((p) => {
             const { withPhoto, noPhoto } = partitionByPhoto(p.items);
             const shape = calendarGridShape(withPhoto.length || p.items.length);
-            const taxonCount = countDistinctTaxonGroups(p.items);
             return `
               <section class="sheet calendar-sheet sheet-shadow bg-white rounded-2xl p-5 sm:p-6 w-full max-w-[780px] flex flex-col gap-3">
                 <div class="flex items-end justify-between gap-2 border-b border-stone-200 pb-2 shrink-0">
@@ -1511,7 +1518,6 @@
               }))
             : groups;
 
-          const bookletGroupCount = countDistinctTaxonGroups(list);
 
           dom.printRoot.innerHTML = pages.map((p, idx) => {
             const { withPhoto, noPhoto } = partitionByPhoto(p.items);
@@ -1714,8 +1720,19 @@
       const infoBtnEl = document.getElementById('info-btn');
       const infoModalEl = document.getElementById('info-modal');
       const infoCloseEl = document.getElementById('info-modal-close');
-      const openInfoModal = () => infoModalEl?.classList.remove('hidden');
-      const closeInfoModal = () => infoModalEl?.classList.add('hidden');
+      let lastInfoTrigger = null;
+      const openInfoModal = () => {
+        lastInfoTrigger = document.activeElement;
+        infoModalEl?.classList.remove('hidden');
+        infoCloseEl?.focus();
+      };
+      const closeInfoModal = () => {
+        infoModalEl?.classList.add('hidden');
+        if (lastInfoTrigger && typeof lastInfoTrigger.focus === 'function') {
+          lastInfoTrigger.focus();
+          lastInfoTrigger = null;
+        }
+      };
       infoBtnEl?.addEventListener('click', openInfoModal);
       infoCloseEl?.addEventListener('click', closeInfoModal);
       infoModalEl?.addEventListener('click', (e) => {
