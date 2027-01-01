@@ -108,11 +108,7 @@
       <div class="grid grid-cols-2 gap-2.5">
         <div>
           <label id="label-mode" for="mode-select" class="block text-xs font-semibold text-stone-600 mb-1">Format</label>
-          <select id="mode-select" class="w-full px-2.5 py-2 bg-white border border-stone-200 rounded-xl text-xs font-semibold text-stone-700">
-            <option value="poster">Poster (1 planche)</option>
-            <option value="booklet">Livret (fiches / page)</option>
-            <option value="calendar">Calendrier (1 page carrée / mois)</option>
-          </select>
+          <select id="mode-select" class="w-full px-2.5 py-2 bg-white border border-stone-200 rounded-xl text-xs font-semibold text-stone-700"></select>
         </div>
         <div>
           <label id="label-group" for="group-select" class="block text-xs font-semibold text-stone-600 mb-1">Regroupement</label>
@@ -416,9 +412,6 @@
           subtitlePlaceholder: 'Ex. Gap • Printemps–Été 2026',
           observerPrefix: 'Observateur : ',
           labelMode: 'Format',
-          modePoster: 'Poster (1 planche)',
-          modeBooklet: 'Livret (fiches / page)',
-          modeCalendar: 'Calendrier (1 page carrée / mois)',
           labelGroup: 'Regroupement',
           groupNone: 'Aucun (grille)',
           groupTaxon: 'Groupe taxonomique',
@@ -443,17 +436,17 @@
           noYear: 'Sans année',
           noMonth: 'Sans mois',
           noDate: 'Sans date',
-          other: 'Autres',
-          observation: 'Observation',
           pageLabel: (n) => `Page ${n}`,
-          cardWord: (n) => n > 1 ? 'fiches' : 'fiche',
-          obsBadge: (n) => `${n} observation${n > 1 ? 's' : ''}`,
-          taxonBadge: (n) => `${n} groupe${n > 1 ? 's' : ''} taxonomique${n > 1 ? 's' : ''}`,
+          cardWord: (n) => (n > 1 ? 'fiches' : 'fiche'),
           changePhoto: (i, len) => `Changer de photo (${i}/${len})`,
           movePrev: 'Déplacer avant',
           moveNext: 'Déplacer après',
           hideBtn: 'Masquer',
           invalidGeoJson: 'Fichier GeoJSON invalide.',
+          preparingPrint: 'Préparation…',
+          printTimeout: 'Certaines images mettent trop de temps à charger. Réessaie avec une connexion plus stable.',
+          printFailedCount: (n) => `${n} image(s) n’ont pas pu être chargées. Vérifie la connexion avant l’impression.`,
+          printError: 'La préparation de l’impression a échoué. Réessaie.',
           infoTitle: 'À propos',
           infoClose: 'Fermer',
           infoNovDesc: 'Explorez en temps réel les observations iNaturalist et GBIF par observateur, zone géographique, groupe taxonomique ou statut de validation, avec carte interactive et export CSV / GeoJSON.',
@@ -461,6 +454,26 @@
           infoComplement: 'Les deux outils sont complémentaires : filtrez et exportez vos données en GeoJSON dans Nature Observations Viewer, puis ouvrez-les dans Nature Poster & Booklet Studio pour la mise en page.',
           infoLicense: 'Outils libres et open source disponibles sur GitHub :',
           infoCredits: 'Développé par Camille Monchicourt avec l’assistance des IA Gemini et Claude.',
+          hd: 'Photos haute définition (PDF plus lourd)',
+          fitPhotos: 'Afficher les photos entières (sans recadrage)',
+          showIcons: 'Afficher les pictos de groupe',
+          showLocality: 'Afficher la localité',
+          showObserver: 'Afficher l’observateur',
+          hint: 'Survolez une vignette pour la déplacer (‹ ›), la retirer (×) ou changer de photo (1/3) quand il y en a plusieurs.',
+          of: 'de',
+          observations: (n) => `${n} ${n > 1 ? 'observations' : 'observation'}`,
+          species: (n) => `${n} ${n > 1 ? 'espèces' : 'espèce'}`,
+          groups: (n) => `${n} ${n > 1 ? 'groupes' : 'groupe'}`,
+          showCredits: 'Afficher les crédits photos',
+          showStatus: 'Afficher le statut d’identification',
+          validated: 'Identification validée',
+          pending: 'À confirmer',
+          observer: 'Observé par',
+          photo: 'Photo',
+          noCredit: 'crédit non précisé',
+          merge: 'Regrouper par espèce',
+          free: 'Masquer les photos « tous droits réservés »',
+          partial: (n, total) => `Attention : export partiel (${n} / ${total}).`,
           months: ['Janvier', 'Février', 'Mars', 'Avril', 'Mai', 'Juin', 'Juillet', 'Août', 'Septembre', 'Octobre', 'Novembre', 'Décembre'],
           taxa: {
             Birds: 'Oiseaux',
@@ -489,9 +502,6 @@
           subtitlePlaceholder: 'e.g. Gap • Spring–Summer 2026',
           observerPrefix: 'Observer: ',
           labelMode: 'Layout',
-          modePoster: 'Poster (1 sheet)',
-          modeBooklet: 'Booklet (cards / page)',
-          modeCalendar: 'Calendar (1 square page / month)',
           labelGroup: 'Grouping',
           groupNone: 'None (grid)',
           groupTaxon: 'Taxonomic group',
@@ -516,17 +526,17 @@
           noYear: 'No year',
           noMonth: 'No month',
           noDate: 'No date',
-          other: 'Other',
-          observation: 'Observation',
           pageLabel: (n) => `Page ${n}`,
-          cardWord: (n) => n > 1 ? 'cards' : 'card',
-          obsBadge: (n) => `${n} observation${n > 1 ? 's' : ''}`,
-          taxonBadge: (n) => `${n} taxonomic group${n > 1 ? 's' : ''}`,
+          cardWord: (n) => (n > 1 ? 'cards' : 'card'),
           changePhoto: (i, len) => `Change photo (${i}/${len})`,
           movePrev: 'Move earlier',
           moveNext: 'Move later',
           hideBtn: 'Hide',
           invalidGeoJson: 'Invalid GeoJSON file.',
+          preparingPrint: 'Preparing…',
+          printTimeout: 'Some images are taking too long to load. Please try again with a more stable connection.',
+          printFailedCount: (n) => `${n} image(s) could not be loaded. Check your connection before printing.`,
+          printError: 'Print preparation failed. Please try again.',
           infoTitle: 'About',
           infoClose: 'Close',
           infoNovDesc: 'Explore real-time iNaturalist and GBIF observations by observer, map area, taxonomic group, or validation status, with an interactive map and CSV / GeoJSON export.',
@@ -534,6 +544,26 @@
           infoComplement: 'Both tools work together: filter and export your observations as GeoJSON in Nature Observations Viewer, then open the file in Nature Poster & Booklet Studio for layout and printing.',
           infoLicense: 'Free and open-source tools available on GitHub:',
           infoCredits: 'Developed by Camille Monchicourt with the assistance of Gemini and Claude AI.',
+          hd: 'High-resolution photos (larger PDF)',
+          fitPhotos: 'Show full photos (no cropping)',
+          showIcons: 'Show group icons',
+          showLocality: 'Show locality',
+          showObserver: 'Show observer',
+          hint: 'Hover over a card to move it (‹ ›), remove it (×) or change its photo (1/3) when there are several.',
+          of: 'in',
+          observations: (n) => `${n} ${n > 1 ? 'observations' : 'observation'}`,
+          species: (n) => `${n} species`,
+          groups: (n) => `${n} ${n > 1 ? 'groups' : 'group'}`,
+          showCredits: 'Show photo credits',
+          showStatus: 'Show identification status',
+          validated: 'Validated identification',
+          pending: 'To be confirmed',
+          observer: 'Observed by',
+          photo: 'Photo',
+          noCredit: 'credit not specified',
+          merge: 'Group by species',
+          free: 'Hide “all rights reserved” photos',
+          partial: (n, total) => `Warning: partial export (${n} / ${total}).`,
           months: ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'],
           taxa: {
             Birds: 'Birds',
@@ -562,9 +592,6 @@
           subtitlePlaceholder: 'Ej. Gap • Primavera–Verano 2026',
           observerPrefix: 'Observador: ',
           labelMode: 'Formato',
-          modePoster: 'Póster (1 lámina)',
-          modeBooklet: 'Folleto (fichas / página)',
-          modeCalendar: 'Calendario (1 página cuadrada / mes)',
           labelGroup: 'Agrupación',
           groupNone: 'Ninguna (cuadrícula)',
           groupTaxon: 'Grupo taxonómico',
@@ -589,17 +616,17 @@
           noYear: 'Sin año',
           noMonth: 'Sin mes',
           noDate: 'Sin fecha',
-          other: 'Otros',
-          observation: 'Observación',
           pageLabel: (n) => `Página ${n}`,
-          cardWord: (n) => n > 1 ? 'fichas' : 'ficha',
-          obsBadge: (n) => `${n} observaci${n > 1 ? 'ones' : 'ón'}`,
-          taxonBadge: (n) => `${n} grupo${n > 1 ? 's' : ''} taxonómic${n > 1 ? 'os' : 'o'}`,
+          cardWord: (n) => (n > 1 ? 'fichas' : 'ficha'),
           changePhoto: (i, len) => `Cambiar foto (${i}/${len})`,
           movePrev: 'Mover antes',
           moveNext: 'Mover después',
           hideBtn: 'Ocultar',
           invalidGeoJson: 'Archivo GeoJSON no válido.',
+          preparingPrint: 'Preparando…',
+          printTimeout: 'Algunas imágenes tardan demasiado en cargarse. Inténtalo de nuevo con una conexión más estable.',
+          printFailedCount: (n) => `${n} imagen(es) no se pudieron cargar. Revisa la conexión antes de imprimir.`,
+          printError: 'Falló la preparación de la impresión. Inténtalo de nuevo.',
           infoTitle: 'Acerca de',
           infoClose: 'Cerrar',
           infoNovDesc: 'Explora en tiempo real las observaciones de iNaturalist y GBIF por observador, zona geográfica, grupo taxonómico o estado de validación, con mapa interactivo y exportación CSV / GeoJSON.',
@@ -607,6 +634,26 @@
           infoComplement: 'Ambas herramientas son complementarias: filtra y exporta tus datos en GeoJSON en Nature Observations Viewer, y luego ábrelos en Nature Poster & Booklet Studio para la maquetación.',
           infoLicense: 'Herramientas libres y de código abierto disponibles en GitHub:',
           infoCredits: 'Desarrollado por Camille Monchicourt con la asistencia de las IA Gemini y Claude.',
+          hd: 'Fotos en alta resolución (PDF más pesado)',
+          fitPhotos: 'Mostrar fotos completas (sin recortar)',
+          showIcons: 'Mostrar iconos de grupo',
+          showLocality: 'Mostrar la localidad',
+          showObserver: 'Mostrar el observador',
+          hint: 'Pase el cursor por una tarjeta para moverla (‹ ›), quitarla (×) o cambiar de foto (1/3) si hay varias.',
+          of: 'de',
+          observations: (n) => `${n} ${n > 1 ? 'observaciones' : 'observación'}`,
+          species: (n) => `${n} ${n > 1 ? 'especies' : 'especie'}`,
+          groups: (n) => `${n} ${n > 1 ? 'grupos' : 'grupo'}`,
+          showCredits: 'Mostrar créditos de las fotos',
+          showStatus: 'Mostrar el estado de identificación',
+          validated: 'Identificación validada',
+          pending: 'Por confirmar',
+          observer: 'Observado por',
+          photo: 'Foto',
+          noCredit: 'crédito no indicado',
+          merge: 'Agrupar por especie',
+          free: 'Ocultar fotos con todos los derechos reservados',
+          partial: (n, total) => `Atención: exportación parcial (${n} / ${total}).`,
           months: ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'],
           taxa: {
             Birds: 'Aves',
@@ -635,9 +682,6 @@
           subtitlePlaceholder: 'z. B. Gap • Frühjahr–Sommer 2026',
           observerPrefix: 'Beobachter: ',
           labelMode: 'Format',
-          modePoster: 'Poster (1 Bogen)',
-          modeBooklet: 'Heft (Karten / Seite)',
-          modeCalendar: 'Kalender (1 quadratische Seite / Monat)',
           labelGroup: 'Gruppierung',
           groupNone: 'Keine (Raster)',
           groupTaxon: 'Taxonomische Gruppe',
@@ -662,17 +706,17 @@
           noYear: 'Ohne Jahr',
           noMonth: 'Ohne Monat',
           noDate: 'Ohne Datum',
-          other: 'Sonstige',
-          observation: 'Beobachtung',
           pageLabel: (n) => `Seite ${n}`,
-          cardWord: (n) => n > 1 ? 'Karten' : 'Karte',
-          obsBadge: (n) => `${n} Beobachtung${n > 1 ? 'en' : ''}`,
-          taxonBadge: (n) => `${n} taxonomische Gruppe${n > 1 ? 'n' : ''}`,
+          cardWord: (n) => (n > 1 ? 'Karten' : 'Karte'),
           changePhoto: (i, len) => `Foto wechseln (${i}/${len})`,
           movePrev: 'Nach vorne',
           moveNext: 'Nach hinten',
           hideBtn: 'Ausblenden',
           invalidGeoJson: 'Ungültige GeoJSON-Datei.',
+          preparingPrint: 'Vorbereitung…',
+          printTimeout: 'Einige Bilder brauchen zu lange zum Laden. Bitte versuche es mit einer stabileren Verbindung erneut.',
+          printFailedCount: (n) => `${n} Bild(er) konnten nicht geladen werden. Prüfe vor dem Drucken die Verbindung.`,
+          printError: 'Druckvorbereitung fehlgeschlagen. Bitte erneut versuchen.',
           infoTitle: 'Über diese Tools',
           infoClose: 'Schließen',
           infoNovDesc: 'Erkunde iNaturalist- und GBIF-Beobachtungen in Echtzeit nach Beobachter, Kartenausschnitt, taxonomischer Gruppe oder Bestätigungsstatus – mit interaktiver Karte und CSV-/GeoJSON-Export.',
@@ -680,6 +724,26 @@
           infoComplement: 'Beide Tools ergänzen sich: Filtere und exportiere deine Beobachtungen als GeoJSON im Nature Observations Viewer und öffne sie anschließend im Nature Poster & Booklet Studio für das Layout.',
           infoLicense: 'Freie Open-Source-Tools auf GitHub:',
           infoCredits: 'Entwickelt von Camille Monchicourt mit Unterstützung der KIs Gemini und Claude.',
+          hd: 'Hochauflösende Fotos (größeres PDF)',
+          fitPhotos: 'Fotos vollständig anzeigen (ohne Zuschnitt)',
+          showIcons: 'Gruppensymbole anzeigen',
+          showLocality: 'Ort anzeigen',
+          showObserver: 'Beobachter anzeigen',
+          hint: 'Karte überfahren, um sie zu verschieben (‹ ›), zu entfernen (×) oder das Foto zu wechseln (1/3), wenn es mehrere gibt.',
+          of: 'aus',
+          observations: (n) => `${n} ${n > 1 ? 'Beobachtungen' : 'Beobachtung'}`,
+          species: (n) => `${n} ${n > 1 ? 'Arten' : 'Art'}`,
+          groups: (n) => `${n} ${n > 1 ? 'Gruppen' : 'Gruppe'}`,
+          showCredits: 'Bildnachweise anzeigen',
+          showStatus: 'Bestimmungsstatus anzeigen',
+          validated: 'Bestimmung bestätigt',
+          pending: 'Noch zu bestätigen',
+          observer: 'Beobachtet von',
+          photo: 'Foto',
+          noCredit: 'Urheber nicht angegeben',
+          merge: 'Nach Art gruppieren',
+          free: 'Fotos mit allen Rechten vorbehalten ausblenden',
+          partial: (n, total) => `Achtung: unvollständiger Export (${n} / ${total}).`,
           months: ['Januar', 'Februar', 'März', 'April', 'Mai', 'Juni', 'Juli', 'August', 'September', 'Oktober', 'November', 'Dezember'],
           taxa: {
             Birds: 'Vögel',
@@ -708,9 +772,6 @@
           subtitlePlaceholder: 'Es. Gap • Primavera–Estate 2026',
           observerPrefix: 'Osservatore: ',
           labelMode: 'Formato',
-          modePoster: 'Poster (1 tavola)',
-          modeBooklet: 'Opuscolo (schede / pagina)',
-          modeCalendar: 'Calendario (1 pagina quadrata / mese)',
           labelGroup: 'Raggruppamento',
           groupNone: 'Nessuno (griglia)',
           groupTaxon: 'Gruppo tassonomico',
@@ -735,17 +796,17 @@
           noYear: 'Senza anno',
           noMonth: 'Senza mese',
           noDate: 'Senza data',
-          other: 'Altri',
-          observation: 'Osservazione',
           pageLabel: (n) => `Pagina ${n}`,
-          cardWord: (n) => n > 1 ? 'schede' : 'scheda',
-          obsBadge: (n) => `${n} osservazion${n > 1 ? 'i' : 'e'}`,
-          taxonBadge: (n) => `${n} grupp${n > 1 ? 'i' : 'o'} tassonomic${n > 1 ? 'i' : 'o'}`,
+          cardWord: (n) => (n > 1 ? 'schede' : 'scheda'),
           changePhoto: (i, len) => `Cambia foto (${i}/${len})`,
           movePrev: 'Sposta prima',
           moveNext: 'Sposta dopo',
           hideBtn: 'Nascondi',
           invalidGeoJson: 'File GeoJSON non valido.',
+          preparingPrint: 'Preparazione…',
+          printTimeout: 'Alcune immagini impiegano troppo tempo a caricarsi. Riprova con una connessione più stabile.',
+          printFailedCount: (n) => `${n} immagine/i non caricata/e. Controlla la connessione prima di stampare.`,
+          printError: 'Preparazione della stampa non riuscita. Riprova.',
           infoTitle: 'Informazioni',
           infoClose: 'Chiudi',
           infoNovDesc: 'Esplora in tempo reale le osservazioni di iNaturalist e GBIF per osservatore, area geografica, gruppo tassonomico o stato di validazione, con mappa interattiva ed esportazione CSV / GeoJSON.',
@@ -753,6 +814,26 @@
           infoComplement: 'I due strumenti sono complementari: filtra ed esporta i dati in GeoJSON in Nature Observations Viewer, poi aprili in Nature Poster & Booklet Studio per l’impaginazione.',
           infoLicense: 'Strumenti liberi e open source disponibili su GitHub:',
           infoCredits: 'Sviluppato da Camille Monchicourt con l’assistenza delle IA Gemini e Claude.',
+          hd: 'Foto ad alta risoluzione (PDF più pesante)',
+          fitPhotos: 'Mostra foto intere (senza ritaglio)',
+          showIcons: 'Mostra le icone dei gruppi',
+          showLocality: 'Mostra la località',
+          showObserver: 'Mostra l’osservatore',
+          hint: 'Passare sopra una scheda per spostarla (‹ ›), rimuoverla (×) o cambiare foto (1/3) quando ce ne sono diverse.',
+          of: 'di',
+          observations: (n) => `${n} ${n > 1 ? 'osservazioni' : 'osservazione'}`,
+          species: (n) => `${n} specie`,
+          groups: (n) => `${n} ${n > 1 ? 'gruppi' : 'gruppo'}`,
+          showCredits: 'Mostra i crediti fotografici',
+          showStatus: 'Mostra lo stato di identificazione',
+          validated: 'Identificazione convalidata',
+          pending: 'Da confermare',
+          observer: 'Osservato da',
+          photo: 'Foto',
+          noCredit: 'credito non indicato',
+          merge: 'Raggruppa per specie',
+          free: 'Nascondi foto con tutti i diritti riservati',
+          partial: (n, total) => `Attenzione: esportazione parziale (${n} / ${total}).`,
           months: ['Gennaio', 'Febbraio', 'Marzo', 'Aprile', 'Maggio', 'Giugno', 'Luglio', 'Agosto', 'Settembre', 'Ottobre', 'Novembre', 'Dicembre'],
           taxa: {
             Birds: 'Uccelli',
@@ -774,7 +855,7 @@
       const detectLang = () => {
         const candidates = [
           ...(Array.isArray(navigator.languages) ? navigator.languages : []),
-          navigator.language || ''
+          navigator.language || '',
         ];
         for (const raw of candidates) {
           const code = String(raw).toLowerCase().slice(0, 2);
@@ -783,30 +864,20 @@
         return 'en';
       };
 
-      const getTaxonLabel = (groupKey) => {
-        const dict = I18N[state.lang] || I18N.en;
-        return dict.taxa[groupKey] || groupKey || dict.other;
-      };
-
-
+      // Visual metadata only; translated labels live exclusively in I18N[lang].taxa
       const TAXON_META = {
-        Birds: { icon: '🐦', color: '#0066ff', label: 'Oiseaux' },
-        Mammals: { icon: '🦊', color: '#b45309', label: 'Mammifères' },
-        'Reptiles & amphibians': { icon: '🦎', color: '#15803d', label: 'Reptiles & amphibiens' },
-        Fish: { icon: '🐟', color: '#1e1b4b', label: 'Poissons' },
-        Insects: { icon: '🦋', color: '#ff6d00', label: 'Insectes' },
-        Arachnids: { icon: '🕷️', color: '#7e22ce', label: 'Araignées' },
-        Crustaceans: { icon: '🦀', color: '#dc2626', label: 'Crustacés' },
-        Molluscs: { icon: '🐌', color: '#0891b2', label: 'Mollusques' },
-        Plants: { icon: '🌿', color: '#16a34a', label: 'Plantes' },
-        Fungi: { icon: '🍄', color: '#e11d48', label: 'Champignons' },
-        'Other animals': { icon: '🐾', color: '#64748b', label: 'Autres animaux' },
+        Birds: { icon: '🐦', color: '#0066ff' },
+        Mammals: { icon: '🦊', color: '#b45309' },
+        'Reptiles & amphibians': { icon: '🦎', color: '#15803d' },
+        Fish: { icon: '🐟', color: '#1e1b4b' },
+        Insects: { icon: '🦋', color: '#ff6d00' },
+        Arachnids: { icon: '🕷️', color: '#7e22ce' },
+        Crustaceans: { icon: '🦀', color: '#dc2626' },
+        Molluscs: { icon: '🐌', color: '#0891b2' },
+        Plants: { icon: '🌿', color: '#16a34a' },
+        Fungi: { icon: '🍄', color: '#e11d48' },
+        'Other animals': { icon: '🐾', color: '#64748b' },
       };
-
-      const MONTH_LABELS = [
-        'Janvier', 'Février', 'Mars', 'Avril', 'Mai', 'Juin',
-        'Juillet', 'Août', 'Septembre', 'Octobre', 'Novembre', 'Décembre'
-      ];
 
       const state = {
         merge: true,
@@ -861,88 +932,45 @@
         toast: document.getElementById('toast'),
         dropzone: document.getElementById('dropzone'),
         printRoot: document.getElementById('print-root'),
+        formatOptions: document.getElementById('format-options'),
+        hoverHint: document.getElementById('hover-hint'),
+        labelHd: document.getElementById('label-hd'),
+        labelFitPhotos: document.getElementById('label-fit-photos'),
+        labelIcons: document.getElementById('label-icons'),
+        labelLocality: document.getElementById('label-locality'),
+        labelObserver: document.getElementById('label-observer'),
+        labelCredits: document.getElementById('label-credits'),
+        labelStatus: document.getElementById('label-status'),
+        labelMerge: document.getElementById('label-merge'),
+        labelFree: document.getElementById('label-free'),
+        infoBtn: document.getElementById('info-btn'),
+        infoModal: document.getElementById('info-modal'),
+        infoModalTitle: document.getElementById('info-modal-title'),
+        infoModalClose: document.getElementById('info-modal-close'),
+        infoNovDesc: document.getElementById('info-nov-desc'),
+        infoPosterDesc: document.getElementById('info-poster-desc'),
+        infoComplement: document.getElementById('info-complement'),
+        infoLicense: document.getElementById('info-license'),
+        infoCredits: document.getElementById('info-credits'),
       };
 
+      const dict = () => I18N[state.lang] || I18N.en;
       const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({
-        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
       }[c]));
+      const getTaxonLabel = (groupKey) => dict().taxa[groupKey] || groupKey || '';
+      const taxonIcon = (group) => (state.showIcons ? TAXON_META[group]?.icon || '🔍' : '');
+      const hasPhoto = (it) => Array.isArray(it.photos) && it.photos.length > 0;
+      const chosenIndex = (it) => (state.photoChoice.get(it.uid) || 0) % (it.photos.length || 1);
+      const currentPhoto = (it) => it?.photos?.[chosenIndex(it)] || '';
 
-
-      const UI = {
-        fr: { hd: 'Photos haute définition (PDF plus lourd)', fitPhotos: 'Afficher les photos entières (sans recadrage)', showIcons: 'Afficher les pictos de groupe', showLocality: 'Afficher la localité', showObserver: 'Afficher l’observateur', hint: 'Survolez une vignette pour la déplacer (‹ ›), la retirer (×) ou changer de photo (1/3) quand il y en a plusieurs.', of: 'de', observations: (n) => `${n} ${n > 1 ? 'observations' : 'observation'}`, species: (n) => `${n} ${n > 1 ? 'espèces' : 'espèce'}`, groups: (n) => `${n} ${n > 1 ? 'groupes' : 'groupe'}`, showCredits: 'Afficher les crédits photos', showStatus: 'Afficher le statut d’identification', validated: 'Identification validée', pending: 'À confirmer', observer: 'Observé par', photo: 'Photo', noCredit: 'crédit non précisé', merge: 'Regrouper par espèce', free: 'Masquer les photos « tous droits réservés »', poster: 'Poster (planche continue)', partial: (n, total) => `Attention : export partiel (${n} / ${total}).` },
-        en: { hd: 'High-resolution photos (larger PDF)', fitPhotos: 'Show full photos (no cropping)', showIcons: 'Show group icons', showLocality: 'Show locality', showObserver: 'Show observer', hint: 'Hover over a card to move it (‹ ›), remove it (×) or change its photo (1/3) when there are several.', of: 'in', observations: (n) => `${n} ${n > 1 ? 'observations' : 'observation'}`, species: (n) => `${n} ${n > 1 ? 'species' : 'species'}`, groups: (n) => `${n} ${n > 1 ? 'groups' : 'group'}`, showCredits: 'Show photo credits', showStatus: 'Show identification status', validated: 'Validated identification', pending: 'To be confirmed', observer: 'Observed by', photo: 'Photo', noCredit: 'credit not specified', merge: 'Group by species', free: 'Hide “all rights reserved” photos', poster: 'Poster (continuous sheet)', partial: (n, total) => `Warning: partial export (${n} / ${total}).` },
-        es: { hd: 'Fotos en alta resolución (PDF más pesado)', fitPhotos: 'Mostrar fotos completas (sin recortar)', showIcons: 'Mostrar iconos de grupo', showLocality: 'Mostrar la localidad', showObserver: 'Mostrar el observador', hint: 'Pase el cursor por una tarjeta para moverla (‹ ›), quitarla (×) o cambiar de foto (1/3) si hay varias.', of: 'de', observations: (n) => `${n} ${n > 1 ? 'observaciones' : 'observación'}`, species: (n) => `${n} ${n > 1 ? 'especies' : 'especie'}`, groups: (n) => `${n} ${n > 1 ? 'grupos' : 'grupo'}`, showCredits: 'Mostrar créditos de las fotos', showStatus: 'Mostrar el estado de identificación', validated: 'Identificación validada', pending: 'Por confirmar', observer: 'Observado por', photo: 'Foto', noCredit: 'crédito no indicado', merge: 'Agrupar por especie', free: 'Ocultar fotos con todos los derechos reservados', poster: 'Póster (lámina continua)', partial: (n, total) => `Atención: exportación parcial (${n} / ${total}).` },
-        de: { hd: 'Hochauflösende Fotos (größeres PDF)', fitPhotos: 'Fotos vollständig anzeigen (ohne Zuschnitt)', showIcons: 'Gruppensymbole anzeigen', showLocality: 'Ort anzeigen', showObserver: 'Beobachter anzeigen', hint: 'Karte überfahren, um sie zu verschieben (‹ ›), zu entfernen (×) oder das Foto zu wechseln (1/3), wenn es mehrere gibt.', of: 'aus', observations: (n) => `${n} ${n > 1 ? 'Beobachtungen' : 'Beobachtung'}`, species: (n) => `${n} ${n > 1 ? 'Arten' : 'Art'}`, groups: (n) => `${n} ${n > 1 ? 'Gruppen' : 'Gruppe'}`, showCredits: 'Bildnachweise anzeigen', showStatus: 'Bestimmungsstatus anzeigen', validated: 'Bestimmung bestätigt', pending: 'Noch zu bestätigen', observer: 'Beobachtet von', photo: 'Foto', noCredit: 'Urheber nicht angegeben', merge: 'Nach Art gruppieren', free: 'Fotos mit allen Rechten vorbehalten ausblenden', poster: 'Poster (fortlaufend)', partial: (n, total) => `Achtung: unvollständiger Export (${n} / ${total}).` },
-        it: { hd: 'Foto ad alta risoluzione (PDF più pesante)', fitPhotos: 'Mostra foto intere (senza ritaglio)', showIcons: 'Mostra le icone dei gruppi', showLocality: 'Mostra la località', showObserver: 'Mostra l’osservatore', hint: 'Passare sopra una scheda per spostarla (‹ ›), rimuoverla (×) o cambiare foto (1/3) quando ce ne sono diverse.', of: 'di', observations: (n) => `${n} ${n > 1 ? 'osservazioni' : 'osservazione'}`, species: (n) => `${n} ${n > 1 ? 'specie' : 'specie'}`, groups: (n) => `${n} ${n > 1 ? 'gruppi' : 'gruppo'}`, showCredits: 'Mostra i crediti fotografici', showStatus: 'Mostra lo stato di identificazione', validated: 'Identificazione convalidata', pending: 'Da confermare', observer: 'Osservato da', photo: 'Foto', noCredit: 'credito non indicato', merge: 'Raggruppa per specie', free: 'Nascondi foto con tutti i diritti riservati', poster: 'Poster (foglio continuo)', partial: (n, total) => `Attenzione: esportazione parziale (${n} / ${total}).` },
-      };
-
-      const applyLanguage = (lang) => {
-        state.lang = SUPPORTED_LANGS.includes(lang) ? lang : 'en';
-        const t = I18N[state.lang];
-        document.documentElement.lang = state.lang;
-        document.title = t.pageTitle;
-        dom.langSelect.value = state.lang;
-        dom.appTitle.textContent = t.appTitle;
-        dom.appSubtitle.textContent = t.appSubtitle;
-        dom.importLabel.textContent = t.importBtn;
-        dom.demoBtn.textContent = t.demoBtn;
-        dom.pdfBtn.textContent = t.pdfBtn;
-        dom.labelTitle.textContent = t.labelTitle;
-        dom.labelSubtitle.textContent = t.labelSubtitle;
-        dom.subtitleInput.placeholder = t.subtitlePlaceholder;
-        dom.labelMode.textContent = t.labelMode;
-        dom.modeSelect.options[0].textContent = UI[state.lang].poster;
-        document.getElementById('label-hd').textContent = UI[state.lang].hd;
-        document.getElementById('label-fit-photos').textContent = UI[state.lang].fitPhotos;
-        document.getElementById('label-icons').textContent = UI[state.lang].showIcons;
-        document.getElementById('label-locality').textContent = UI[state.lang].showLocality;
-        document.getElementById('label-observer').textContent = UI[state.lang].showObserver;
-        document.getElementById('hover-hint').textContent = UI[state.lang].hint;
-        document.getElementById('label-credits').textContent = UI[state.lang].showCredits;
-        document.getElementById('label-status').textContent = UI[state.lang].showStatus;
-        document.getElementById('label-merge').textContent = UI[state.lang].merge;
-        document.getElementById('label-free').textContent = UI[state.lang].free;
-        dom.modeSelect.options[1].textContent = t.modeBooklet;
-        dom.modeSelect.options[2].textContent = t.modeCalendar;
-        dom.labelGroup.textContent = t.labelGroup;
-        dom.groupSelect.options[0].textContent = t.groupNone;
-        dom.groupSelect.options[1].textContent = t.groupTaxon;
-        dom.groupSelect.options[2].textContent = t.groupDate;
-        dom.groupSelect.options[3].textContent = t.groupYear;
-        dom.groupSelect.options[4].textContent = t.groupMonth;
-        dom.labelCols.textContent = t.labelCols;
-        Array.from(dom.colsSelect.options).forEach((opt) => {
-          opt.textContent = `${opt.value} ${t.colUnit}`;
-        });
-        dom.labelSort.textContent = t.labelSort;
-        dom.sortSelect.options[0].textContent = t.sortManual;
-        dom.sortSelect.options[1].textContent = t.sortDateDesc;
-        dom.sortSelect.options[2].textContent = t.sortDateAsc;
-        dom.sortSelect.options[3].textContent = t.sortNameAsc;
-        dom.labelShowNoPhoto.textContent = t.labelShowNoPhoto;
-        dom.restoreBtn.textContent = t.restoreBtn;
-
-        if (!state.titleEdited) {
-          state.title = t.defaultTitle;
-          dom.titleInput.value = t.defaultTitle;
-        }
-        const infoBtn = document.getElementById('info-btn');
-        const infoModal = document.getElementById('info-modal');
-        if (infoBtn) {
-          infoBtn.title = t.infoTitle;
-          infoBtn.setAttribute('aria-label', t.infoTitle);
-        }
-        if (infoModal) {
-          document.getElementById('info-modal-title').textContent = t.infoTitle;
-          document.getElementById('info-modal-close').setAttribute('aria-label', t.infoClose);
-          document.getElementById('info-nov-desc').textContent = t.infoNovDesc;
-          document.getElementById('info-poster-desc').textContent = t.infoPosterDesc;
-          document.getElementById('info-complement').textContent = t.infoComplement;
-          document.getElementById('info-license').textContent = t.infoLicense;
-          document.getElementById('info-credits').textContent = t.infoCredits;
-        }
-
-        render();
+      // Unified iNaturalist image sizing helper
+      const sizedUrl = (url, sizeOrCols) => {
+        if (!url || !/inaturalist/.test(url)) return url;
+        const target = typeof sizeOrCols === 'string'
+          ? (state.hd ? 'large' : sizeOrCols)
+          : (state.hd || sizeOrCols < 3 ? 'large' : 'medium');
+        return url.replace(/\/(original|large|medium)\./, `/${target}.`);
       };
 
       const showToast = (msg) => {
@@ -952,9 +980,7 @@
 
       // Empty slots are kept so that each credit stays aligned with its photo
       const splitPipe = (raw) => String(raw || '').split('|').map((s) => s.trim());
-      const printUrl = (url) => (/inaturalist/.test(url) ? url.replace('/original.', '/large.') : url);
       const isReserved = (credit) => /all rights reserved|tous droits réservés/i.test(credit);
-      // "(c) Jane Doe, some rights reserved (CC BY-NC)" or a licence URL -> "© Jane Doe · CC BY-NC"
       const shortCredit = (raw) => {
         const text = String(raw || '').trim();
         if (!text) return '';
@@ -984,11 +1010,10 @@
         state.metadata = data.metadata && typeof data.metadata === 'object' ? data.metadata : null;
         state.titleEdited = false;
         if (state.metadata?.language && SUPPORTED_LANGS.includes(state.metadata.language) && state.metadata.language !== state.lang) {
-          state.lang = state.metadata.language;
-          dom.langSelect.value = state.lang;
+          applyLanguage(state.metadata.language, { shouldRender: false });
         }
         if (state.metadata?.filters?.observer) {
-          dom.subtitleInput.value = `${I18N[state.lang].observerPrefix}${state.metadata.filters.observer}`;
+          dom.subtitleInput.value = `${dict().observerPrefix}${state.metadata.filters.observer}`;
           state.subtitle = dom.subtitleInput.value;
         }
         state.hiddenIds.clear();
@@ -997,11 +1022,8 @@
           const p = f.properties || {};
           const allCredits = splitPipe(p.mediaCredits);
           const media = splitPipe(p.associatedMedia)
-            .map((url, i) => ({ url: printUrl(url), credit: allCredits[i] || '' }))
+            .map((url, i) => ({ url: sizedUrl(url, 'large'), credit: allCredits[i] || '' }))
             .filter((m) => /^https?:\/\//.test(m.url));
-          const photos = media.map((m) => m.url);
-          const credits = media.map((m) => m.credit);
-          // The map poster expects GeoJSON Point coordinates: [longitude, latitude].
           const rawCoords = f.geometry?.type === 'Point' ? f.geometry.coordinates : null;
           const coords = Array.isArray(rawCoords) && rawCoords.length >= 2 &&
             Number.isFinite(Number(rawCoords[0])) && Number.isFinite(Number(rawCoords[1])) &&
@@ -1019,12 +1041,12 @@
             locality: p.locality || '',
             url: p.references || '',
             coords,
-            photos,
-            credits,
+            photos: media.map((m) => m.url),
+            credits: media.map((m) => m.credit),
           };
         });
         const total = state.metadata?.total_results;
-        showToast(total > features.length ? UI[state.lang].partial(features.length, total) : '');
+        showToast(total > features.length ? dict().partial(features.length, total) : '');
         render();
       };
 
@@ -1095,8 +1117,12 @@
         ],
       };
 
+      const monthIndex = (date) => {
+        const m = Number(/^\d{4}-(\d{2})/.exec(date || '')?.[1]);
+        return m >= 1 && m <= 12 ? m - 1 : 99;
+      };
       const periodOf = (date) => {
-        if (state.mode === 'calendar' || FORMATS[state.mode]?.byMonth || state.groupBy === 'month') return date.slice(5, 7);
+        if (FORMATS[state.mode]?.byMonth || state.groupBy === 'month') return date.slice(5, 7);
         if (state.groupBy === 'year') return date.slice(0, 4);
         return state.groupBy === 'date' ? date : '';
       };
@@ -1105,7 +1131,6 @@
         'date-asc': (a, b) => a.date.localeCompare(b.date),
         'name-asc': (a, b) => a.title.localeCompare(b.title, state.lang),
       })[state.sort];
-      const observationCount = (items) => items.reduce((n, it) => n + it.ids.length, 0);
 
       const speciesKey = (it) => it.scientificName || it.title;
       const visibleItems = () => {
@@ -1127,37 +1152,40 @@
         const list = [...entries.values()].map((e) => {
           const media = e.media.sort((a, b) => b.date.localeCompare(a.date));
           const dates = [...e.dates].sort();
-          return { ...e, dates, places: [...e.places], date: dates[dates.length - 1] || '',
+          return {
+            ...e,
+            dates,
+            places: [...e.places],
+            date: dates[dates.length - 1] || '',
             observer: [...e.observers].slice(0, 3).join(', ') + (e.observers.size > 3 ? ` (+${e.observers.size - 3})` : ''),
             check: state.merge && validated.has(speciesKey(e)) ? 'ok' : e.status === 'research' && !state.merge ? 'ok' : e.pending ? 'pending' : '',
-            photos: media.map((m) => m.url), credits: media.map((m) => m.credit) };
-        }).filter((e) => (state.showNoPhoto || hasPhoto(e)));
+            photos: media.map((m) => m.url),
+            credits: media.map((m) => m.credit),
+          };
+        }).filter((e) => state.showNoPhoto || hasPhoto(e));
         return compare() ? list.sort(compare()) : list;
       };
 
       const checkBadge = (it) => {
         if (!state.showStatus || !it.check) return '';
         const ok = it.check === 'ok';
-        const label = UI[state.lang][ok ? 'validated' : 'pending'];
+        const label = dict()[ok ? 'validated' : 'pending'];
         return `<span class="shrink-0 text-[10px] font-semibold leading-none ${ok ? 'text-emerald-500' : 'text-amber-500'}" title="${esc(label)}" aria-label="${esc(label)}">${ok ? '✓' : '?'}</span>`;
       };
       const checkLegend = (items) => {
         const shown = ['ok', 'pending'].filter((c) => items.some((it) => it.check === c));
         if (!state.showStatus || !shown.length) return '';
         return `<div class="flex flex-wrap justify-end gap-3 -mt-3 text-[9px] text-stone-400">${shown
-          .map((c) => `<span class="flex items-center gap-1">${checkBadge({ check: c })}${esc(UI[state.lang][c === 'ok' ? 'validated' : 'pending'])}</span>`).join('')}</div>`;
+          .map((c) => `<span class="flex items-center gap-1">${checkBadge({ check: c })}${esc(dict()[c === 'ok' ? 'validated' : 'pending'])}</span>`).join('')}</div>`;
       };
-      const photoLine = (credit) => `${UI[state.lang].photo} : ${shortCredit(credit) || UI[state.lang].noCredit}`;
-
+      const photoLine = (credit) => `${dict().photo} : ${shortCredit(credit) || dict().noCredit}`;
       const placesText = (it, max) => (it.places.length > max
         ? `${it.places.slice(0, max).join(' · ')} (+${it.places.length - max})`
         : it.places.join(' · '));
-      const taxonIcon = (group) => (state.showIcons ? TAXON_META[group]?.icon || '🔍' : '');
 
-      // Totals depend only on the observations kept, never on the display options
       const totalsText = (month) => {
         const kept = state.items.filter((it) => !state.hiddenIds.has(it.uid) && (month === undefined || monthIndex(it.date) === month));
-        const t = UI[state.lang];
+        const t = dict();
         const species = new Set(kept.map(speciesKey)).size;
         const groups = new Set(kept.map((it) => it.taxonGroup)).size;
         return {
@@ -1165,32 +1193,43 @@
           species: t.species(species) + (state.showIcons ? ` ${t.of} ${t.groups(groups)}` : ''),
         };
       };
-      const monthIndex = (date) => {
-        const m = Number(/^\d{4}-(\d{2})/.exec(date || '')?.[1]);
-        return m >= 1 && m <= 12 ? m - 1 : 99;
-      };
       const badgesHtml = (totals) => `
             <span class="px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">${esc(totals.observations)}</span>
             <span class="px-2.5 py-1 rounded-full bg-stone-100 text-stone-700 border border-stone-200">${esc(totals.species)}</span>`;
 
-      // iNaturalist sizes: medium (500 px) is enough from 3 columns on A4, large (1024 px) above that
-      const sizedUrl = (url, cols) => (/inaturalist/.test(url)
-        ? url.replace(/\/(original|large|medium)\./, state.hd || cols < 3 ? '/large.' : '/medium.')
-        : url);
-
       const datesText = (it) => {
         const format = (d) => { const day = new Date(`${d}T12:00:00`); return Number.isNaN(day.getTime()) ? d : day.toLocaleDateString(state.lang); };
-        if (!it.dates.length) return I18N[state.lang].unknownDate;
+        if (!it.dates.length) return dict().unknownDate;
         const shown = it.dates.slice(-4).map(format).join(' · ');
         return it.dates.length > 4 ? `${shown} (+${it.dates.length - 4})` : shown;
       };
 
-      const countDistinctTaxonGroups = (list) => {
-        return new Set(list.map((it) => getTaxonLabel(it.taxonGroup))).size;
+      const partitionByPhoto = (items) => ({
+        withPhoto: items.filter(hasPhoto),
+        noPhoto: items.filter((it) => !hasPhoto(it)),
+      });
+
+      const groupByMonth = (list) => {
+        const t = dict();
+        const map = new Map();
+        list.forEach((it) => {
+          const idx = monthIndex(it.date);
+          if (!map.has(idx)) map.set(idx, []);
+          map.get(idx).push(it);
+        });
+        return Array.from(map.entries())
+          .sort(([a], [b]) => a - b)
+          .map(([month, items]) => ({
+            month,
+            label: month < 12 ? t.months[month] : t.noMonth,
+            icon: '',
+            items,
+          }));
       };
 
       const groupItems = (list) => {
         if (state.groupBy === 'none') return [{ label: '', icon: '', items: list }];
+        if (state.groupBy === 'month') return groupByMonth(list);
 
         if (state.groupBy === 'taxonGroup') {
           const map = new Map();
@@ -1204,60 +1243,46 @@
         }
 
         if (state.groupBy === 'year') {
+          const noY = dict().noYear;
           const map = new Map();
           list.forEach((it) => {
             const m = /^(\d{4})/.exec(it.date || '');
-            const key = m ? m[1] : I18N[state.lang].noYear;
+            const key = m ? m[1] : noY;
             if (!map.has(key)) map.set(key, []);
             map.get(key).push(it);
           });
           return Array.from(map.entries())
-            .sort(([a], [b]) => {
-              const noY = I18N[state.lang].noYear;
-              if (a === noY) return 1;
-              if (b === noY) return -1;
-              return b.localeCompare(a);
-            })
+            .sort(([a], [b]) => (a === noY ? 1 : b === noY ? -1 : b.localeCompare(a)))
             .map(([label, items]) => ({ label, icon: '', items }));
         }
 
-        if (state.groupBy === 'month') {
-          const map = new Map();
-          list.forEach((it) => {
-            const m = /^\d{4}-(\d{2})/.exec(it.date || '');
-            const idx = m ? Number(m[1]) - 1 : -1;
-            const key = idx >= 0 && idx < 12 ? idx : 99;
-            if (!map.has(key)) map.set(key, []);
-            map.get(key).push(it);
-          });
-          return Array.from(map.entries())
-            .sort(([a], [b]) => a - b)
-            .map(([idx, items]) => ({
-              label: idx < 12 ? I18N[state.lang].months[idx] : I18N[state.lang].noMonth,
-              icon: '',
-              items,
-            }));
-        }
-
-        // Default: exact date
+        const noD = dict().noDate;
         const map = new Map();
         list.forEach((it) => {
-          const key = it.date || I18N[state.lang].noDate;
+          const key = it.date || noD;
           if (!map.has(key)) map.set(key, []);
           map.get(key).push(it);
         });
         return Array.from(map.entries()).map(([label, items]) => ({ label, icon: '', items }));
       };
 
-      const hasPhoto = (it) => Array.isArray(it.photos) && it.photos.length > 0;
-      const partitionByPhoto = (items) => ({
-        withPhoto: items.filter(hasPhoto),
-        noPhoto: items.filter((it) => !hasPhoto(it)),
-      });
+      // Shared hover/touch controls for every tile across built-in and add-on formats
+      const tileControls = (it, { size = 'sm', pos = 'top-2 right-2' } = {}) => {
+        const t = dict();
+        const pIdx = chosenIndex(it);
+        const hasMulti = it.photos.length > 1;
+        const btnCls = size === 'xs' ? 'w-5 h-5 text-[10px]' : 'w-6 h-6 text-xs';
+        return `<div class="no-print absolute ${pos} flex items-center gap-1 opacity-0 group-hover:opacity-100 transition">
+          ${hasMulti ? `<button type="button" data-cycle="${esc(it.uid)}" title="${esc(t.changePhoto(pIdx + 1, it.photos.length))}" class="px-1.5 py-0.5 rounded-md bg-black/75 text-white text-[10px] font-semibold cursor-pointer">${pIdx + 1}/${it.photos.length}</button>` : ''}
+          <button type="button" data-move-prev="${esc(it.uid)}" title="${esc(t.movePrev)}" class="${btnCls} rounded-md bg-black/75 text-white font-bold cursor-pointer">‹</button>
+          <button type="button" data-move-next="${esc(it.uid)}" title="${esc(t.moveNext)}" class="${btnCls} rounded-md bg-black/75 text-white font-bold cursor-pointer">›</button>
+          <button type="button" data-hide="${esc(it.uid)}" title="${esc(t.hideBtn)}" class="${btnCls} rounded-md bg-red-600/90 text-white font-bold cursor-pointer">×</button>
+        </div>`;
+      };
 
       const noPhotoComplementHtml = (items, dense = false) => {
         if (!state.showNoPhoto || !items.length) return '';
-        const t = I18N[state.lang] || I18N.en;
+        const t = dict();
         const chips = items.map((it) => {
           const icon = taxonIcon(it.taxonGroup);
           const label = getTaxonLabel(it.taxonGroup);
@@ -1280,33 +1305,28 @@
       };
 
       const cardHtml = (it, compact = false) => {
-        const meta = { icon: taxonIcon(it.taxonGroup), color: TAXON_META[it.taxonGroup]?.color || '#475569', label: getTaxonLabel(it.taxonGroup) };
-        const pIdx = (state.photoChoice.get(it.uid) || 0) % (it.photos.length || 1);
-        const photoUrl = it.photos[pIdx] || '';
-        const hasMulti = it.photos.length > 1;
+        const icon = taxonIcon(it.taxonGroup);
+        const label = getTaxonLabel(it.taxonGroup);
+        const pIdx = chosenIndex(it);
+        const photoUrl = currentPhoto(it);
         const imgH = compact ? 'h-40' : (state.cols === 2 ? 'h-56 sm:h-64' : 'h-36 sm:h-40');
 
         const mediaHtml = photoUrl
           ? `<img src="${esc(sizedUrl(photoUrl, state.cols))}" alt="${esc(it.title)}" loading="lazy" decoding="async" class="w-full ${imgH} object-cover bg-stone-100 block" />`
           : `<div class="w-full ${imgH} bg-stone-100 flex flex-col items-center justify-center text-stone-400 gap-1">
-               <span class="text-2xl">${meta.icon}</span>
-               <span class="text-[11px] font-medium">${esc(I18N[state.lang].noPhoto)}</span>
+               <span class="text-2xl">${icon}</span>
+               <span class="text-[11px] font-medium">${esc(dict().noPhoto)}</span>
              </div>`;
 
         return `
           <article data-uid="${esc(it.uid)}" class="obs-tile group relative bg-white rounded-xl border border-stone-200 overflow-hidden flex flex-col">
             <div class="relative">
               ${mediaHtml}
-              <div class="no-print absolute top-2 right-2 flex items-center gap-1 opacity-0 group-hover:opacity-100 transition">
-                ${hasMulti ? `<button type="button" data-cycle="${esc(it.uid)}" title="${esc(I18N[state.lang].changePhoto(pIdx + 1, it.photos.length))}" class="px-1.5 py-0.5 rounded-md bg-black/75 text-white text-[10px] font-semibold cursor-pointer">${pIdx + 1}/${it.photos.length}</button>` : ''}
-                <button type="button" data-move-prev="${esc(it.uid)}" title="${esc(I18N[state.lang].movePrev)}" class="w-6 h-6 rounded-md bg-black/75 text-white text-xs font-bold cursor-pointer">‹</button>
-                <button type="button" data-move-next="${esc(it.uid)}" title="${esc(I18N[state.lang].moveNext)}" class="w-6 h-6 rounded-md bg-black/75 text-white text-xs font-bold cursor-pointer">›</button>
-                <button type="button" data-hide="${esc(it.uid)}" title="${esc(I18N[state.lang].hideBtn)}" class="w-6 h-6 rounded-md bg-red-600/90 text-white text-xs font-bold cursor-pointer">×</button>
-              </div>
+              ${tileControls(it, { size: 'sm', pos: 'top-2 right-2' })}
             </div>
             <div class="p-2.5 flex flex-col gap-0.5">
               <div class="text-xs sm:text-sm font-semibold text-stone-900 leading-snug flex items-center gap-1.5 min-w-0">
-                <span class="shrink-0" title="${esc(meta.label)}" aria-label="${esc(meta.label)}">${meta.icon}</span>
+                <span class="shrink-0" title="${esc(label)}" aria-label="${esc(label)}">${icon}</span>
                 <span class="min-w-0 break-words">${esc(it.title)}</span>
                 ${checkBadge(it)}
               </div>
@@ -1315,7 +1335,7 @@
                 <span>${esc(datesText(it))}${it.ids.length > 1 ? ` — ${it.ids.length} obs.` : ''}</span>
               </div>
               ${state.showLocality && it.places.length ? `<div class="text-[11px] text-stone-500 break-words line-clamp-3" title="${esc(it.places.join(' · '))}">📍 ${esc(placesText(it, 3))}</div>` : ''}
-              ${state.showObserver && it.observer ? `<div class="text-[11px] text-stone-500 break-words">${esc(UI[state.lang].observer)} : ${esc(it.observer)}</div>` : ''}
+              ${state.showObserver && it.observer ? `<div class="text-[11px] text-stone-500 break-words">${esc(dict().observer)} : ${esc(it.observer)}</div>` : ''}
               ${state.showCredits && photoUrl ? `<div class="text-[9px] text-stone-400 break-words mt-0.5" title="${esc(it.credits[pIdx])}">${esc(photoLine(it.credits[pIdx]))}</div>` : ''}
             </div>
           </article>
@@ -1334,37 +1354,30 @@
         if (count <= 25) return { cols: 5, rows: 5 };
         if (count <= 30) return { cols: 6, rows: 5 };
         const cols = Math.ceil(Math.sqrt(count));
-        const rows = Math.ceil(count / cols);
-        return { cols, rows };
+        return { cols, rows: Math.ceil(count / cols) };
       };
 
       const calendarTileHtml = (it, cols) => {
-        const meta = { icon: taxonIcon(it.taxonGroup), label: getTaxonLabel(it.taxonGroup) };
-        const pIdx = (state.photoChoice.get(it.uid) || 0) % (it.photos.length || 1);
-        const photoUrl = it.photos[pIdx] || '';
-        const hasMulti = it.photos.length > 1;
+        const icon = taxonIcon(it.taxonGroup);
+        const pIdx = chosenIndex(it);
+        const photoUrl = currentPhoto(it);
         const media = photoUrl
           ? `<img src="${esc(sizedUrl(photoUrl, cols))}" alt="${esc(it.title)}" loading="lazy" decoding="async" />`
-          : `<div class="w-full h-full bg-stone-100 flex flex-col items-center justify-center text-stone-400 gap-1"><span class="text-2xl">${meta.icon}</span><span class="text-[10px] font-medium">${esc(I18N[state.lang].noPhoto)}</span></div>`;
+          : `<div class="w-full h-full bg-stone-100 flex flex-col items-center justify-center text-stone-400 gap-1"><span class="text-2xl">${icon}</span><span class="text-[10px] font-medium">${esc(dict().noPhoto)}</span></div>`;
 
         return `
           <div data-uid="${esc(it.uid)}" class="calendar-tile group relative rounded-lg overflow-hidden bg-stone-100 border border-stone-200 min-h-0">
             ${media}
             <div class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/75 via-black/30 to-transparent p-1.5 sm:p-2 text-white pointer-events-none">
               <div class="text-[10px] sm:text-xs font-semibold leading-tight flex items-center gap-1 min-w-0">
-                <span class="shrink-0">${meta.icon}</span>
+                <span class="shrink-0">${icon}</span>
                 <span class="truncate">${esc(it.title)}</span>
                 ${checkBadge(it)}
               </div>
               ${state.showLocality && it.places.length ? `<div class="text-[8px] opacity-90 truncate">📍 ${esc(placesText(it, 1))}</div>` : ''}
               <div class="text-[8px] opacity-80 break-words">${esc(state.showCredits && photoUrl ? photoLine(it.credits[pIdx]) : '')}</div>
             </div>
-            <div class="no-print absolute top-1.5 right-1.5 flex items-center gap-1 opacity-0 group-hover:opacity-100 transition">
-              ${hasMulti ? `<button type="button" data-cycle="${esc(it.uid)}" title="${esc(I18N[state.lang].changePhoto(pIdx + 1, it.photos.length))}" class="px-1.5 py-0.5 rounded-md bg-black/75 text-white text-[10px] font-semibold cursor-pointer">${pIdx + 1}/${it.photos.length}</button>` : ''}
-              <button type="button" data-move-prev="${esc(it.uid)}" title="${esc(I18N[state.lang].movePrev)}" class="w-5 h-5 rounded-md bg-black/75 text-white text-[10px] font-bold cursor-pointer">‹</button>
-              <button type="button" data-move-next="${esc(it.uid)}" title="${esc(I18N[state.lang].moveNext)}" class="w-5 h-5 rounded-md bg-black/75 text-white text-[10px] font-bold cursor-pointer">›</button>
-              <button type="button" data-hide="${esc(it.uid)}" title="${esc(I18N[state.lang].hideBtn)}" class="w-5 h-5 rounded-md bg-red-600/90 text-white text-[10px] font-bold cursor-pointer">×</button>
-            </div>
+            ${tileControls(it, { size: 'xs', pos: 'top-1.5 right-1.5' })}
           </div>
         `;
       };
@@ -1380,43 +1393,210 @@
         </div>
       `;
 
-      // ---------- Add-on formats (registered by the separate <script> blocks above) ----------
-      const FORMATS = window.POSTER_FORMATS || {};
+      // ---------- Unified format registry: built-ins + add-on <script> formats ----------
+      const BUILTIN_FORMATS = {
+        poster: {
+          label: { fr: 'Poster (planche continue)', en: 'Poster (continuous sheet)', es: 'Póster (lámina continua)', de: 'Poster (fortlaufend)', it: 'Poster (foglio continuo)' },
+          render(list, api) {
+            const gridStyle = `grid-template-columns: repeat(${api.cols}, minmax(0, 1fr));`;
+            const blocks = api.groups(list).map((g) => {
+              const { withPhoto, noPhoto } = api.partitionByPhoto(g.items);
+              return `
+                <section class="flex flex-col gap-2.5">
+                  ${g.label ? `<h3 class="text-base sm:text-lg font-bold text-stone-800 flex items-center gap-2 border-b border-stone-200 pb-1.5">${g.icon ? `<span class="text-lg leading-none">${g.icon}</span>` : ''}<span>${api.esc(g.label)}</span><span class="text-sm text-stone-400 font-medium">(${g.items.length})</span></h3>` : ''}
+                  ${withPhoto.length ? `<div class="poster-grid" style="${gridStyle}">${withPhoto.map((it) => api.card(it, false)).join('')}</div>` : ''}
+                  ${api.noPhotoComplement(noPhoto, false)}
+                </section>
+              `;
+            }).join('');
+
+            return `
+              <div id="poster-sheet" class="sheet sheet-shadow bg-white rounded-2xl p-6 sm:p-8 w-full max-w-[1120px] flex flex-col gap-6">
+                ${api.header()}
+                ${api.legend(list)}
+                ${blocks}
+              </div>
+            `;
+          },
+        },
+        booklet: {
+          label: { fr: 'Livret (fiches / page)', en: 'Booklet (cards / page)', es: 'Folleto (fichas / página)', de: 'Heft (Karten / Seite)', it: 'Opuscolo (schede / pagina)' },
+          render(list, api) {
+            const t = dict();
+            const gridStyle = `grid-template-columns: repeat(${api.cols}, minmax(0, 1fr));`;
+            const pages = state.groupBy === 'none'
+              ? Array.from({ length: Math.ceil(list.length / 12) }, (_, i) => ({
+                  label: t.pageLabel(i + 1),
+                  icon: '',
+                  items: list.slice(i * 12, (i + 1) * 12),
+                }))
+              : api.groups(list);
+
+            return pages.map((p, idx) => {
+              const { withPhoto, noPhoto } = api.partitionByPhoto(p.items);
+              return `
+                <section class="sheet sheet-shadow bg-white rounded-2xl p-6 sm:p-8 w-full max-w-[900px] flex flex-col gap-5">
+                  ${idx === 0 ? api.header() + api.legend(list) : ''}
+                  <div class="flex items-center justify-between border-b border-stone-100 pb-2">
+                    <h3 class="text-base sm:text-lg font-bold text-stone-800 flex items-center gap-2">${p.icon ? `<span class="text-lg leading-none">${p.icon}</span>` : ''}<span>${api.esc(p.label)}</span></h3>
+                    <span class="text-xs text-stone-400">${p.items.length} ${api.esc(t.cardWord(p.items.length))}</span>
+                  </div>
+                  ${withPhoto.length ? `<div class="poster-grid" style="${gridStyle}">${withPhoto.map((it) => api.card(it, true)).join('')}</div>` : ''}
+                  ${api.noPhotoComplement(noPhoto, false)}
+                </section>
+              `;
+            }).join('');
+          },
+        },
+        calendar: {
+          label: { fr: 'Calendrier (1 page carrée / mois)', en: 'Calendar (1 square page / month)', es: 'Calendario (1 página cuadrada / mes)', de: 'Kalender (1 quadratische Seite / Monat)', it: 'Calendario (1 pagina quadrata / mese)' },
+          byMonth: true,
+          render(list, api) {
+            return api.byMonth(list).map((p) => {
+              const { withPhoto, noPhoto } = api.partitionByPhoto(p.items);
+              const shape = api.calendarShape(withPhoto.length || p.items.length);
+              return `
+                <section class="sheet calendar-sheet sheet-shadow bg-white rounded-2xl p-5 sm:p-6 w-full max-w-[780px] flex flex-col gap-3">
+                  <div class="flex items-end justify-between gap-2 border-b border-stone-200 pb-2 shrink-0">
+                    <div class="min-w-0">
+                      <h2 class="text-xl sm:text-2xl font-bold text-stone-900 tracking-tight truncate">${api.esc(p.label)}</h2>
+                      ${api.title ? `<p class="text-[11px] sm:text-xs text-stone-500 truncate">${api.esc(api.title)}${api.subtitle ? ' • ' + api.esc(api.subtitle) : ''}</p>` : ''}
+                    </div>
+                    <div class="flex flex-wrap items-center gap-1.5 text-[11px] font-semibold">${badgesHtml(totalsText(p.month))}</div>
+                  </div>
+                  ${withPhoto.length ? `
+                    <div class="calendar-wall" style="grid-template-columns: repeat(${shape.cols}, minmax(0, 1fr)); grid-template-rows: repeat(${shape.rows}, minmax(0, 1fr));">
+                      ${withPhoto.map((it) => api.calendarTile(it, shape.cols)).join('')}
+                    </div>
+                  ` : ''}
+                  ${api.noPhotoComplement(noPhoto, true)}
+                  ${api.legend(p.items)}
+                </section>
+              `;
+            }).join('');
+          },
+        },
+      };
+
+      const FORMATS = { ...BUILTIN_FORMATS, ...(window.POSTER_FORMATS || {}) };
       const formatOptions = {};
       Object.entries(FORMATS).forEach(([id, f]) => {
-        dom.modeSelect.append(new Option(id, id));
-        document.head.append(Object.assign(document.createElement('style'), { textContent: `${f.css || ''}\n@media print{.sheet{-webkit-print-color-adjust:exact;print-color-adjust:exact}}` }));
+        dom.modeSelect.append(new Option(f.label?.[state.lang] || f.label?.en || id, id));
+        if (f.css) {
+          document.head.append(Object.assign(document.createElement('style'), {
+            textContent: `${f.css}\n@media print{.sheet{-webkit-print-color-adjust:exact;print-color-adjust:exact}}`,
+          }));
+        }
       });
+
       const refreshFormatControls = () => {
         Object.entries(FORMATS).forEach(([id, f]) => {
           const option = [...dom.modeSelect.options].find((o) => o.value === id);
-          if (option) option.textContent = f.label[state.lang] || f.label.en;
+          if (option) option.textContent = f.label?.[state.lang] || f.label?.en || id;
         });
-        const box = document.getElementById('format-options');
-        box.innerHTML = (FORMATS[state.mode]?.options || []).map((o) => `<label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" data-option="${o.key}" class="w-4 h-4" ${formatOptions[o.key] ? 'checked' : ''}><span>${esc(o.label[state.lang] || o.label.en)}</span></label>`).join('');
+        dom.formatOptions.innerHTML = (FORMATS[state.mode]?.options || [])
+          .map((o) => `<label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" data-option="${o.key}" class="w-4 h-4" ${formatOptions[o.key] ? 'checked' : ''}><span>${esc(o.label[state.lang] || o.label.en)}</span></label>`)
+          .join('');
       };
-      document.getElementById('format-options').addEventListener('change', (e) => {
+      dom.formatOptions.addEventListener('change', (e) => {
+        if (!e.target.dataset.option) return;
         formatOptions[e.target.dataset.option] = e.target.checked;
         render();
       });
-      const chosen = (it) => (state.photoChoice.get(it.uid) || 0) % (it.photos.length || 1);
+
       const formatApi = () => ({
-        esc, cols: state.cols, title: state.title, subtitle: state.subtitle, showCredits: state.showCredits,
-        totals: totalsText(), photoWord: UI[state.lang].photo,
+        esc,
+        cols: state.cols,
+        title: state.title,
+        subtitle: state.subtitle,
+        showCredits: state.showCredits,
+        totals: totalsText(),
+        totalsForMonth: totalsText,
+        photoWord: dict().photo,
         option: (key) => formatOptions[key],
-        photo: (it, size) => { const url = it?.photos?.[chosen(it)] || ''; return /inaturalist/.test(url) ? url.replace(/\/(original|large|medium)\./, `/${state.hd ? 'large' : size}.`) : url; },
-        credit: (it) => shortCredit(it.credits[chosen(it)]) || UI[state.lang].noCredit,
+        photo: (it, size) => sizedUrl(currentPhoto(it), size),
+        credit: (it) => shortCredit(it.credits[chosenIndex(it)]) || dict().noCredit,
         badge: checkBadge,
+        legend: checkLegend,
         dates: datesText,
         places: (it) => (state.showLocality ? placesText(it, 1) : ''),
         header: () => sheetHeaderHtml(),
-        months: I18N[state.lang].months,
+        months: dict().months,
         month: (it) => monthIndex(it.date),
+        byMonth: groupByMonth,
+        groups: groupItems,
+        partitionByPhoto,
+        noPhotoComplement: noPhotoComplementHtml,
+        card: cardHtml,
+        calendarTile: calendarTileHtml,
+        calendarShape: calendarGridShape,
         coords: (it) => state.items.filter((o) => it.ids.includes(o.uid) && o.coords).map((o) => o.coords),
-        controls: (it) => `<div class="no-print absolute top-1 right-1 flex gap-1 opacity-0 group-hover:opacity-100 transition">
-          ${it.photos.length > 1 ? `<button type="button" data-cycle="${esc(it.uid)}" class="px-1 rounded bg-black/75 text-white text-[10px] cursor-pointer">${chosen(it) + 1}/${it.photos.length}</button>` : ''}
-          ${[['data-move-prev', '‹'], ['data-move-next', '›'], ['data-hide', '×']].map(([a, sign]) => `<button type="button" ${a}="${esc(it.uid)}" class="w-5 h-5 rounded bg-black/75 text-white text-xs cursor-pointer">${sign}</button>`).join('')}</div>`,
+        controls: (it) => tileControls(it, { size: 'xs', pos: 'top-1 right-1' }),
       });
+
+      const applyLanguage = (lang, { shouldRender = true } = {}) => {
+        state.lang = SUPPORTED_LANGS.includes(lang) ? lang : 'en';
+        const t = dict();
+        document.documentElement.lang = state.lang;
+        document.title = t.pageTitle;
+        dom.langSelect.value = state.lang;
+        dom.appTitle.textContent = t.appTitle;
+        dom.appSubtitle.textContent = t.appSubtitle;
+        dom.importLabel.textContent = t.importBtn;
+        dom.demoBtn.textContent = t.demoBtn;
+        dom.pdfBtn.textContent = t.pdfBtn;
+        dom.labelTitle.textContent = t.labelTitle;
+        dom.labelSubtitle.textContent = t.labelSubtitle;
+        dom.subtitleInput.placeholder = t.subtitlePlaceholder;
+        dom.labelMode.textContent = t.labelMode;
+        dom.labelHd.textContent = t.hd;
+        dom.labelFitPhotos.textContent = t.fitPhotos;
+        dom.labelIcons.textContent = t.showIcons;
+        dom.labelLocality.textContent = t.showLocality;
+        dom.labelObserver.textContent = t.showObserver;
+        dom.hoverHint.textContent = t.hint;
+        dom.labelCredits.textContent = t.showCredits;
+        dom.labelStatus.textContent = t.showStatus;
+        dom.labelMerge.textContent = t.merge;
+        dom.labelFree.textContent = t.free;
+        dom.labelGroup.textContent = t.labelGroup;
+        dom.groupSelect.options[0].textContent = t.groupNone;
+        dom.groupSelect.options[1].textContent = t.groupTaxon;
+        dom.groupSelect.options[2].textContent = t.groupDate;
+        dom.groupSelect.options[3].textContent = t.groupYear;
+        dom.groupSelect.options[4].textContent = t.groupMonth;
+        dom.labelCols.textContent = t.labelCols;
+        Array.from(dom.colsSelect.options).forEach((opt) => {
+          opt.textContent = `${opt.value} ${t.colUnit}`;
+        });
+        dom.labelSort.textContent = t.labelSort;
+        dom.sortSelect.options[0].textContent = t.sortManual;
+        dom.sortSelect.options[1].textContent = t.sortDateDesc;
+        dom.sortSelect.options[2].textContent = t.sortDateAsc;
+        dom.sortSelect.options[3].textContent = t.sortNameAsc;
+        dom.labelShowNoPhoto.textContent = t.labelShowNoPhoto;
+        dom.restoreBtn.textContent = t.restoreBtn;
+
+        if (!state.titleEdited) {
+          state.title = t.defaultTitle;
+          dom.titleInput.value = t.defaultTitle;
+        }
+        if (dom.infoBtn) {
+          dom.infoBtn.title = t.infoTitle;
+          dom.infoBtn.setAttribute('aria-label', t.infoTitle);
+        }
+        if (dom.infoModal) {
+          dom.infoModalTitle.textContent = t.infoTitle;
+          dom.infoModalClose.setAttribute('aria-label', t.infoClose);
+          dom.infoNovDesc.textContent = t.infoNovDesc;
+          dom.infoPosterDesc.textContent = t.infoPosterDesc;
+          dom.infoComplement.textContent = t.infoComplement;
+          dom.infoLicense.textContent = t.infoLicense;
+          dom.infoCredits.textContent = t.infoCredits;
+        }
+
+        if (shouldRender) render();
+      };
 
       let lastFormatControlsKey = '';
       const render = () => {
@@ -1427,113 +1607,20 @@
         }
         dom.printRoot.classList.toggle('photo-fit-contain', state.fitPhotos);
         const list = visibleItems();
-        const legend = checkLegend(list);
-        dom.summaryCount.textContent = I18N[state.lang].summaryCount(state.items.length - state.hiddenIds.size, state.hiddenIds.size);
+        dom.summaryCount.textContent = dict().summaryCount(state.items.length - state.hiddenIds.size, state.hiddenIds.size);
 
         if (!list.length) {
           dom.printRoot.innerHTML = `
             <div class="bg-white rounded-2xl border border-stone-200 p-10 text-center max-w-lg w-full">
-              <p class="text-base font-semibold text-stone-800">${esc(I18N[state.lang].emptyTitle)}</p>
-              <p class="text-xs text-stone-500 mt-1">${I18N[state.lang].emptyHint}</p>
+              <p class="text-base font-semibold text-stone-800">${esc(dict().emptyTitle)}</p>
+              <p class="text-xs text-stone-500 mt-1">${dict().emptyHint}</p>
             </div>
           `;
           return;
         }
 
-        const groups = groupItems(list);
-        const gridStyle = `grid-template-columns: repeat(${state.cols}, minmax(0, 1fr));`;
-
-        if (FORMATS[state.mode]) {
-          dom.printRoot.innerHTML = FORMATS[state.mode].render(list, formatApi());
-          return;
-        }
-
-        if (state.mode === 'poster') {
-          const blocks = groups.map((g) => {
-            const { withPhoto, noPhoto } = partitionByPhoto(g.items);
-            return `
-              <section class="flex flex-col gap-2.5">
-                ${g.label ? `<h3 class="text-base sm:text-lg font-bold text-stone-800 flex items-center gap-2 border-b border-stone-200 pb-1.5">${g.icon ? `<span class="text-lg leading-none">${g.icon}</span>` : ''}<span>${esc(g.label)}</span><span class="text-sm text-stone-400 font-medium">(${g.items.length})</span></h3>` : ''}
-                ${withPhoto.length ? `<div class="poster-grid" style="${gridStyle}">${withPhoto.map((it) => cardHtml(it, false)).join('')}</div>` : ''}
-                ${noPhotoComplementHtml(noPhoto, false)}
-              </section>
-            `;
-          }).join('');
-
-          dom.printRoot.innerHTML = `
-            <div id="poster-sheet" class="sheet sheet-shadow bg-white rounded-2xl p-6 sm:p-8 w-full max-w-[1120px] flex flex-col gap-6">
-              ${sheetHeaderHtml()}
-              ${legend}
-              ${blocks}
-            </div>
-          `;
-        } else if (state.mode === 'calendar') {
-          // Calendar mode: 1 square page per month (all years combined), adaptive photo wall
-          const byMonth = new Map();
-          list.forEach((it) => {
-            const m = /^\d{4}-(\d{2})/.exec(it.date || '');
-            const idx = m ? Number(m[1]) - 1 : -1;
-            const key = idx >= 0 && idx < 12 ? idx : 99;
-            if (!byMonth.has(key)) byMonth.set(key, []);
-            byMonth.get(key).push(it);
-          });
-          const pages = Array.from(byMonth.entries())
-            .sort(([a], [b]) => a - b)
-            .map(([idx, items]) => ({
-              month: idx,
-              label: idx < 12 ? I18N[state.lang].months[idx] : I18N[state.lang].noMonth,
-              items,
-            }));
-
-          dom.printRoot.innerHTML = pages.map((p) => {
-            const { withPhoto, noPhoto } = partitionByPhoto(p.items);
-            const shape = calendarGridShape(withPhoto.length || p.items.length);
-            return `
-              <section class="sheet calendar-sheet sheet-shadow bg-white rounded-2xl p-5 sm:p-6 w-full max-w-[780px] flex flex-col gap-3">
-                <div class="flex items-end justify-between gap-2 border-b border-stone-200 pb-2 shrink-0">
-                  <div class="min-w-0">
-                    <h2 class="text-xl sm:text-2xl font-bold text-stone-900 tracking-tight truncate">${esc(p.label)}</h2>
-                    ${state.title ? `<p class="text-[11px] sm:text-xs text-stone-500 truncate">${esc(state.title)}${state.subtitle ? ' • ' + esc(state.subtitle) : ''}</p>` : ''}
-                  </div>
-                  <div class="flex flex-wrap items-center gap-1.5 text-[11px] font-semibold">${badgesHtml(totalsText(p.month))}
-                  </div>
-                </div>
-                ${withPhoto.length ? `
-                  <div class="calendar-wall" style="grid-template-columns: repeat(${shape.cols}, minmax(0, 1fr)); grid-template-rows: repeat(${shape.rows}, minmax(0, 1fr));">
-                    ${withPhoto.map((it) => calendarTileHtml(it, shape.cols)).join('')}
-                  </div>
-                ` : ''}
-                ${noPhotoComplementHtml(noPhoto, true)}
-                ${checkLegend(p.items)}
-              </section>
-            `;
-          }).join('');
-        } else {
-          // Booklet mode: 1 sheet per group (or chunks of 12 when ungrouped)
-          const pages = state.groupBy === 'none'
-            ? Array.from({ length: Math.ceil(list.length / 12) }, (_, i) => ({
-                label: I18N[state.lang].pageLabel(i + 1),
-                icon: '',
-                items: list.slice(i * 12, (i + 1) * 12),
-              }))
-            : groups;
-
-
-          dom.printRoot.innerHTML = pages.map((p, idx) => {
-            const { withPhoto, noPhoto } = partitionByPhoto(p.items);
-            return `
-              <section class="sheet sheet-shadow bg-white rounded-2xl p-6 sm:p-8 w-full max-w-[900px] flex flex-col gap-5">
-                ${idx === 0 ? sheetHeaderHtml() + legend : ''}
-                <div class="flex items-center justify-between border-b border-stone-100 pb-2">
-                  <h3 class="text-base sm:text-lg font-bold text-stone-800 flex items-center gap-2">${p.icon ? `<span class="text-lg leading-none">${p.icon}</span>` : ''}<span>${esc(p.label)}</span></h3>
-                  <span class="text-xs text-stone-400">${p.items.length} ${esc(I18N[state.lang].cardWord(p.items.length))}</span>
-                </div>
-                ${withPhoto.length ? `<div class="poster-grid" style="${gridStyle}">${withPhoto.map((it) => cardHtml(it, true)).join('')}</div>` : ''}
-                ${noPhotoComplementHtml(noPhoto, false)}
-              </section>
-            `;
-          }).join('');
-        }
+        const format = FORMATS[state.mode] || FORMATS.poster;
+        dom.printRoot.innerHTML = format.render(list, formatApi());
       };
 
       const swapManual = (uid, delta) => {
@@ -1543,7 +1630,7 @@
         const list = visibleItems();
         const moved = new Set(list.find((e) => e.uid === uid).ids);
         const target = list.find((e) => e.uid === neighbour.dataset.uid).ids;
-        if (compare()) state.items.sort(compare()); // keep the current order as the manual starting point
+        if (compare()) state.items.sort(compare());
         state.sort = 'manual';
         dom.sortSelect.value = 'manual';
         const block = state.items.filter((it) => moved.has(it.uid));
@@ -1559,7 +1646,7 @@
         const accepted = /\.(geojson|json)$/i.test(f.name) ||
           ['application/geo+json', 'application/json'].includes(f.type);
         if (!accepted) {
-          showToast(I18N[state.lang].invalidGeoJson);
+          showToast(dict().invalidGeoJson);
           return;
         }
         try {
@@ -1567,54 +1654,40 @@
           dom.fileInput.value = '';
         } catch (error) {
           console.warn('GeoJSON import failed:', error);
-          showToast(I18N[state.lang].invalidGeoJson);
+          showToast(dict().invalidGeoJson);
         }
+      };
+
+      const bindDropzone = (el, activeClasses, stopPropagation = false) => {
+        el.addEventListener('dragover', (e) => {
+          e.preventDefault();
+          if (stopPropagation) e.stopPropagation();
+          el.classList.add(...activeClasses);
+        });
+        el.addEventListener('dragleave', () => {
+          el.classList.remove(...activeClasses);
+        });
+        el.addEventListener('drop', (e) => {
+          e.preventDefault();
+          if (stopPropagation) e.stopPropagation();
+          el.classList.remove(...activeClasses);
+          handleFile(e.dataTransfer?.files?.[0]);
+        });
       };
 
       // Events
       dom.fileInput.addEventListener('change', (e) => handleFile(e.target.files?.[0]));
-
-      // Drag & drop on preview dropzone
-      dom.dropzone.addEventListener('dragover', (e) => {
-        e.preventDefault();
-        dom.dropzone.classList.add('border-emerald-500', 'bg-emerald-50/40');
-      });
-      dom.dropzone.addEventListener('dragleave', () => {
-        dom.dropzone.classList.remove('border-emerald-500', 'bg-emerald-50/40');
-      });
-      dom.dropzone.addEventListener('drop', (e) => {
-        e.preventDefault();
-        dom.dropzone.classList.remove('border-emerald-500', 'bg-emerald-50/40');
-        handleFile(e.dataTransfer?.files?.[0]);
-      });
-
-      // Drag & drop directly on the "Importer un GeoJSON" button
-      dom.importDropBtn.addEventListener('dragover', (e) => {
-        e.preventDefault();
-        e.stopPropagation();
-        dom.importDropBtn.classList.add('ring-2', 'ring-emerald-300', 'scale-[1.02]');
-      });
-      dom.importDropBtn.addEventListener('dragleave', () => {
-        dom.importDropBtn.classList.remove('ring-2', 'ring-emerald-300', 'scale-[1.02]');
-      });
-      dom.importDropBtn.addEventListener('drop', (e) => {
-        e.preventDefault();
-        e.stopPropagation();
-        dom.importDropBtn.classList.remove('ring-2', 'ring-emerald-300', 'scale-[1.02]');
-        handleFile(e.dataTransfer?.files?.[0]);
-      });
-
+      bindDropzone(dom.dropzone, ['border-emerald-500', 'bg-emerald-50/40']);
+      bindDropzone(dom.importDropBtn, ['ring-2', 'ring-emerald-300', 'scale-[1.02]'], true);
       dom.demoBtn.addEventListener('click', () => parseGeoJson(JSON.stringify(DEMO_GEOJSON)));
 
-      // Load visible photos lazily for a lighter preview, then force all print assets
-      // to load before opening the browser print dialog. A timeout avoids a stuck UI.
       const preparePrint = async () => {
         const button = dom.pdfBtn;
         const originalLabel = button.textContent;
         button.disabled = true;
         button.setAttribute('aria-busy', 'true');
         button.classList.add('opacity-60', 'cursor-wait');
-        button.textContent = state.lang === 'fr' ? 'Préparation…' : 'Preparing…';
+        button.textContent = dict().preparingPrint;
 
         try {
           if (document.fonts?.ready) await document.fonts.ready;
@@ -1622,7 +1695,6 @@
           images.forEach((img) => { img.loading = 'eager'; });
 
           const loadAll = Promise.all(images.map(async (img) => {
-            // Register listeners before checking complete to avoid missing a fast load event.
             const loaded = await new Promise((resolve) => {
               let settled = false;
               const finish = () => {
@@ -1650,24 +1722,18 @@
           clearTimeout(timeoutId);
 
           if (timedOut.timeout) {
-            showToast(state.lang === 'fr'
-              ? 'Certaines images mettent trop de temps à charger. Réessaie avec une connexion plus stable.'
-              : 'Some images are taking too long to load. Please try again with a more stable connection.');
+            showToast(dict().printTimeout);
             return;
           }
           const failed = timedOut.results.filter((ok) => !ok).length;
           if (failed) {
-            showToast(state.lang === 'fr'
-              ? `${failed} image(s) n’ont pas pu être chargées. Vérifie la connexion avant l’impression.`
-              : `${failed} image(s) could not be loaded. Check your connection before printing.`);
+            showToast(dict().printFailedCount(failed));
             return;
           }
           window.print();
         } catch (error) {
           console.error('Print preparation failed:', error);
-          showToast(state.lang === 'fr'
-            ? 'La préparation de l’impression a échoué. Réessaie.'
-            : 'Print preparation failed. Please try again.');
+          showToast(dict().printError);
         } finally {
           button.disabled = false;
           button.removeAttribute('aria-busy');
@@ -1717,34 +1783,31 @@
       });
 
       // Info / About modal controls
-      const infoBtnEl = document.getElementById('info-btn');
-      const infoModalEl = document.getElementById('info-modal');
-      const infoCloseEl = document.getElementById('info-modal-close');
       let lastInfoTrigger = null;
       const openInfoModal = () => {
         lastInfoTrigger = document.activeElement;
-        infoModalEl?.classList.remove('hidden');
-        infoCloseEl?.focus();
+        dom.infoModal?.classList.remove('hidden');
+        dom.infoModalClose?.focus();
       };
       const closeInfoModal = () => {
-        infoModalEl?.classList.add('hidden');
+        dom.infoModal?.classList.add('hidden');
         if (lastInfoTrigger && typeof lastInfoTrigger.focus === 'function') {
           lastInfoTrigger.focus();
           lastInfoTrigger = null;
         }
       };
-      infoBtnEl?.addEventListener('click', openInfoModal);
-      infoCloseEl?.addEventListener('click', closeInfoModal);
-      infoModalEl?.addEventListener('click', (e) => {
-        if (e.target === infoModalEl) closeInfoModal();
+      dom.infoBtn?.addEventListener('click', openInfoModal);
+      dom.infoModalClose?.addEventListener('click', closeInfoModal);
+      dom.infoModal?.addEventListener('click', (e) => {
+        if (e.target === dom.infoModal) closeInfoModal();
       });
       document.addEventListener('keydown', (e) => {
-        if (e.key === 'Escape' && infoModalEl && !infoModalEl.classList.contains('hidden')) {
+        if (e.key === 'Escape' && dom.infoModal && !dom.infoModal.classList.contains('hidden')) {
           closeInfoModal();
         }
       });
 
-      // Boot with demo so the layout is immediately inspectable
+      // Boot: single render after language initialization
       applyLanguage(state.lang);
     })();
   </script>
